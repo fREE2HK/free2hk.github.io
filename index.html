@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Anything Rhythm v 0.30a2159 — 萬物皆可擷取節奏</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070913;
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 15%, #161b3a 0%, #070913 55%, #04050c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+    }
+    .lane-btn {
+      transition: transform 60ms ease, filter 60ms ease, box-shadow 80ms ease;
+      touch-action: manipulation;
+    }
+    .lane-btn.active {
+      transform: translateY(2px) scale(0.97);
+      filter: brightness(1.35);
+    }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Header -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300 bg-clip-text text-transparent">
+              Pulse Anything Rhythm
+            </h1>
+            <span id="appVersionBadge" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+              v 0.30a2159
+            </span>
+          </div>
+          <p class="text-[11px] font-medium tracking-wider text-fuchsia-300/90">萬物皆可擷取節奏</p>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5 max-w-[280px] sm:max-w-lg">
+            <span class="text-slate-500 shrink-0">擷取分頁／曲目：</span>
+            <span id="capturedTrackName" class="text-sky-300 font-medium truncate">尚未擷取分頁（內建電音待機中）</span>
+            <input id="customTrackInput" type="text" placeholder="輸入正在播放的曲名..." class="hidden bg-slate-900 border border-cyan-500/50 rounded px-1.5 py-0.5 text-[11px] text-sky-200 w-36 sm:w-48 focus:outline-none" />
+            <button id="btnEditTrackName" type="button" title="自訂顯示曲名" class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">設定曲名</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live HUD Summary -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Score</div>
+          <div id="hudScore" class="font-mono-num text-sm sm:text-lg font-bold text-cyan-300">000000</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Combo</div>
+          <div id="hudCombo" class="font-mono-num text-sm sm:text-lg font-bold text-amber-300">0</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Acc</div>
+          <div id="hudAcc" class="font-mono-num text-sm sm:text-lg font-bold text-emerald-300">100.0%</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- Left / Control Panel -->
+    <section class="lg:col-span-5 flex flex-col gap-3">
+      <!-- Audio Source Card -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">1. 選擇音樂來源</h2>
+          <span id="sourceStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">待機中</span>
+        </div>
+
+        <!-- Source Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900/90 border border-slate-800 mb-3">
+          <button id="tabDemo" type="button" class="source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+            內建電音
+          </button>
+          <button id="tabFile" type="button" class="source-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
+            本機音樂檔
+          </button>
+          <button id="tabBrowser" type="button" class="source-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition">
+            瀏覽器分頁
+          </button>
+        </div>
+
+        <!-- Panel: Demo Synth -->
+        <div id="panelDemo" class="space-y-2.5">
+          <label class="block text-xs text-slate-300 font-medium" for="demoSelect">選擇內建曲目（純 Web Audio 即時合成）</label>
+          <select id="demoSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400">
+            <option value="0">01. Neon Horizon — 120 BPM（均衡四拍電子）</option>
+            <option value="1">02. Cyber Drift — 138 BPM（高速 Synthwave）</option>
+            <option value="2">03. Midnight Pulse — 105 BPM（切分節奏 Bass）</option>
+            <option value="3">04. Hyperion Rush — 150 BPM（極速 Eurobeat）</option>
+            <option value="4">05. Velvet Lo-Fi — 92 BPM（柔和律動節拍）</option>
+            <option value="5">06. Starlight Arcade — 128 BPM（復古街機舞曲）</option>
+            <option value="6">07. Tokyo Rain — 112 BPM（迷幻 City Pop）</option>
+            <option value="7">08. Voltage Overdrive — 160 BPM（硬核重低音）</option>
+            <option value="8">09. Astral Echo — 118 BPM（空靈 Trance 旋律）</option>
+            <option value="9">10. Chrome Runners — 142 BPM（賽博龐克進行曲）</option>
+            <option value="10">11. Solar Flare — 132 BPM（明亮 Electro House）</option>
+            <option value="11">12. Deep Abyss — 98 BPM（深沉 Dubstep 脈衝）</option>
+          </select>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            無需上傳檔案或授權，按下開始即可直接試玩節拍同步。
+          </p>
+        </div>
+
+        <!-- Panel: Local Audio File -->
+        <div id="panelFile" class="hidden space-y-2.5">
+          <label for="audioFileInput" class="flex flex-col items-center justify-center w-full py-4 px-3 border-2 border-dashed border-slate-700 hover:border-cyan-400/70 rounded-xl bg-slate-900/60 cursor-pointer transition text-center">
+            <span class="text-xs font-semibold text-cyan-300">點擊選擇 MP3 / WAV / OGG / M4A</span>
+            <span id="fileNameLabel" class="text-[11px] text-slate-400 mt-1 truncate max-w-full">尚未選擇檔案</span>
+          </label>
+          <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。
+          </p>
+        </div>
+
+        <!-- Panel: Browser Tab Capture -->
+        <div id="panelBrowser" class="hidden space-y-2.5">
+          <button id="btnCaptureTab" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 hover:from-indigo-400 hover:to-fuchsia-400 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition">
+            擷取瀏覽器分頁音訊（YouTube / Spotify 等）
+          </button>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 text-[11px] text-slate-300 space-y-1 leading-relaxed">
+            <p class="font-semibold text-cyan-300">使用方式（建議在 Windows Chrome / Edge 開啟）：</p>
+            <p>1. 在另一個瀏覽器分頁播放想玩的音樂。</p>
+            <p>2. 點擊上方按鈕，選擇該分頁並勾選「分享分頁音訊」。</p>
+            <p class="text-amber-300/90">註：Chrome／Edge 基於跨分頁隱私限制，通常僅會回傳「Tab audio」而隱藏實際歌名；如需在上方顯示歌名，可點擊標題旁的「設定曲名」自行輸入。</p>
+          </div>
+        </div>
+
+        <!-- Inline Alert / Feedback Box -->
+        <div id="alertBox" class="hidden mt-3 rounded-xl px-3 py-2 text-xs border"></div>
+      </div>
+
+      <!-- Gameplay Settings & Transport -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. 按鍵模式與同步設定</h2>
+          <span id="bpmDisplay" class="font-mono-num text-[11px] text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded-md">120 BPM</span>
+        </div>
+
+        <!-- Key Mode Selector (4-Key vs 6-Key) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <div class="text-[11px] text-slate-400 mb-1.5">軌道與按鍵模式</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-keys="4" class="keymode-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
+                4 鍵 (DFJK)
+              </button>
+              <button type="button" data-keys="6" class="keymode-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
+                6 鍵 (SDFJKL)
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400 mb-1.5">節拍擷取頻段</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="relative flex items-center">
+                <button type="button" data-spec="full" class="specmode-btn w-full py-1.5 pl-2 pr-6 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
+                  全頻段
+                </button>
+                <span tabindex="0" class="group absolute right-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
+                  ?
+                  <span class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full right-0 mb-2 w-64 sm:w-72 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                    <span class="block font-bold text-cyan-300 mb-1">全頻段節拍判定原理</span>
+                    透過即時 FFT 頻譜分析偵測能量突波：<br>
+                    • <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>
+                    • <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>
+                    當瞬間能量超過近 28 幀平均 × 靈敏度倍率即生成音符。<br>• <b>各難度取樣</b>：Easy 0.34s (1顆)／Normal 0.22s (2顆)／Hard 0.14s (2顆)／<span class="text-amber-300">惡夢 0.10s (3顆)</span>／<span class="text-rose-400">地獄 0.08s (4顆)</span>。
+                  </span>
+                </span>
+              </div>
+              <div class="relative flex items-center">
+                <button type="button" data-spec="vocal" class="specmode-btn w-full py-1.5 pl-2 pr-6 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
+                  純人聲頻段
+                </button>
+                <span tabindex="0" class="group absolute right-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-fuchsia-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
+                  ?
+                  <span class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full right-0 mb-2 w-64 sm:w-72 p-2.5 rounded-xl bg-slate-950/95 border border-fuchsia-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                    <span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜打拍子模式（300–3,600 Hz）</span>
+                    僅擷取人聲核心頻率並過濾低音鼓與高頻鈸：<br>
+                    • <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>
+                    • <b>6 鍵</b>：S (280–520Hz)、D (520–850Hz)、F (850–1300Hz)、J (1300–1900Hz)、K (1900–2700Hz)、L (2700–3600Hz)<br>
+                    • <b>各難度取樣</b>：Easy 0.34s (1顆)／Normal 0.22s (2顆)／Hard 0.14s (2顆)／<span class="text-amber-300">惡夢 0.10s (3顆)</span>／<span class="text-rose-400">地獄 0.08s (4顆)</span>。<br>（內建電音模式會同步切換為僅依主旋律觸發落鍵）
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Difficulty -->
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+          <button type="button" data-diff="easy" class="diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">簡單 Easy</button>
+          <button type="button" data-diff="normal" class="diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">標準 Normal</button>
+          <button type="button" data-diff="hard" class="diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">困難 Hard</button>
+          <button type="button" data-diff="nightmare" class="diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-amber-950/50 text-amber-300 border border-amber-500/40 hover:border-amber-400 transition">惡夢</button>
+          <button type="button" data-diff="hell" class="diff-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-rose-950/70 text-rose-400 border border-rose-500/70 hover:bg-rose-900/70 shadow-sm shadow-rose-500/20 transition">地獄 最變態</button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span>音符下落速度</span>
+              <span id="speedVal" class="font-mono-num text-cyan-300">520 px/s</span>
+            </div>
+            <input id="speedSlider" type="range" min="320" max="960" step="20" value="520" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span>靈敏度（節拍密度）</span>
+              <span id="sensVal" class="font-mono-num text-cyan-300">1.35x</span>
+            </div>
+            <input id="sensSlider" type="range" min="0.85" max="1.80" step="0.05" value="1.35" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Lookahead Sync + Independent Main Volume & SFX Controls -->
+        <div class="space-y-2 pt-1.5 border-t border-slate-800/80">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                <input id="lookaheadToggle" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400" />
+                <span>音訊預讀同步（延遲對齊落點）</span>
+              </label>
+              <span id="syncOffsetVal" class="font-mono-num text-[11px] text-cyan-300">0 ms（預設）</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-400 shrink-0">提前 -1000ms</span>
+              <input id="syncOffsetSlider" type="range" min="-1000" max="1000" step="100" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <span class="text-[10px] text-slate-400 shrink-0">延遲 +1000ms</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/60 rounded-xl px-2.5 py-2 border border-slate-800/80">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-400">主音量</span>
+              <span tabindex="0" class="group relative inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
+                ?
+                <span class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-64 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                  預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。
+                </span>
+              </span>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.4" class="w-16 sm:w-20 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <span id="volumeVal" class="font-mono-num text-[11px] text-cyan-300 w-8 text-right">40%</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnToggleMute" type="button" title="切換打擊音效（不受主音量控制）" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-fuchsia-300 border border-fuchsia-500/35 transition">
+                音效：開
+              </button>
+              <input id="sfxVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" class="w-16 sm:w-20 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <span id="sfxVolumeVal" class="font-mono-num text-[11px] text-fuchsia-300 w-8 text-right">70%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Play / Pause / Reset -->
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button id="btnStart" type="button" class="col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition">
+            開始遊戲
+          </button>
+          <button id="btnStop" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition">
+            停止 / 重置
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right / Stats Above Playfield + Playfield -->
+    <section class="lg:col-span-7 flex flex-col items-center w-full gap-3">
+      <!-- Stats Breakdown (Moved Above Playfield) -->
+      <div class="glass-panel rounded-2xl p-3 w-full max-w-xl shadow-xl space-y-2">
+        <div class="flex items-center justify-between text-[11px] px-1">
+          <span class="text-slate-400">曲目時間進度</span>
+          <span id="trackTimeDisplay" class="font-mono-num font-bold text-cyan-300">00:00 / 01:36</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+          <div id="trackProgressBar" class="h-full w-0 bg-gradient-to-r from-cyan-400 to-fuchsia-400 transition-all duration-150"></div>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5 text-center">
+          <div class="rounded-lg bg-slate-900/70 py-1.5 px-1 border border-slate-800">
+            <div class="text-[10px] text-cyan-300 font-bold">PERFECT</div>
+            <div id="statPerfect" class="font-mono-num text-xs sm:text-sm font-bold">0</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 py-1.5 px-1 border border-slate-800">
+            <div class="text-[10px] text-emerald-300 font-bold">GOOD</div>
+            <div id="statGood" class="font-mono-num text-xs sm:text-sm font-bold">0</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 py-1.5 px-1 border border-slate-800">
+            <div class="text-[10px] text-amber-300 font-bold">OK</div>
+            <div id="statOk" class="font-mono-num text-xs sm:text-sm font-bold">0</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 py-1.5 px-1 border border-slate-800">
+            <div class="text-[10px] text-rose-400 font-bold">MISS</div>
+            <div id="statMiss" class="font-mono-num text-xs sm:text-sm font-bold">0</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/70 py-1.5 px-1 border border-slate-800">
+            <div class="text-[10px] text-fuchsia-300 font-bold">MAX</div>
+            <div id="statMaxCombo" class="font-mono-num text-xs sm:text-sm font-bold">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playfield Card -->
+      <div class="glass-panel rounded-2xl p-2.5 sm:p-3 w-full max-w-xl shadow-2xl relative overflow-hidden">
+        <!-- Canvas Container -->
+        <div id="canvasWrap" class="relative w-full h-[400px] sm:h-[470px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+          <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+          <!-- Overlay prompt when idle -->
+          <div id="idleOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-slate-950/60 backdrop-blur-[2px] pointer-events-none">
+            <div id="overlayModeTag" class="text-xs uppercase tracking-widest text-cyan-400 font-bold mb-1">4-KEY RHYTHM ENGINE</div>
+            <div class="text-lg sm:text-xl font-extrabold text-white mb-2">準備好跟著音樂節拍點擊了嗎？</div>
+            <p id="overlayKeyHint" class="text-xs text-slate-300 max-w-xs leading-relaxed">
+              使用鍵盤 <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">K</span>
+              或下方觸控按鍵，在音符到達判定線時按下！
+            </p>
+          </div>
+        </div>
+
+        <!-- On-Screen Touch / Click Keys (Dynamically rendered for 4 or 6 lanes) -->
+        <div id="laneButtonsWrap" class="grid grid-cols-4 gap-2 mt-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer: Author & Open License Notice -->
+  <footer class="w-full border-t border-slate-800/80 bg-slate-950/75 py-3 px-4 mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400">
+      <div class="space-y-0.5">
+        <div>
+          遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
+          <span class="mx-1.5 text-slate-600">|</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v 0.30a2159</span>
+          <span class="mx-1.5 text-slate-600">|</span>
+          <span class="font-mono-num text-slate-400">2026/12/05</span>
+        </div>
+        <div class="text-slate-500">
+          此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
+        </div>
+      </div>
+      <div>
+        歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。
+      </div>
+    </div>
+  </footer>
+
+  <audio id="localAudioEl" class="hidden" crossorigin="anonymous"></audio>
+
+  <script>
+    (() => {
+      // --- 可自訂版本號 ---
+      const APP_VERSION = 'v 0.30a2159';
+
+      // --- 4-Key & 6-Key Lane Definitions ---
+      const LANE_PRESETS = {
+        4: [
+          { code: 'KeyD', label: 'D', band: 'BASS',   color: '#22d3ee', range: [20, 140],   floor: 45, btnCls: 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200', subCls: 'text-cyan-300/80' },
+          { code: 'KeyF', label: 'F', band: 'SNARE',  color: '#818cf8', range: [140, 500],  floor: 38, btnCls: 'bg-indigo-500/15 hover:bg-indigo-500/25 border-indigo-400/40 text-indigo-200', subCls: 'text-indigo-300/80' },
+          { code: 'KeyJ', label: 'J', band: 'MELODY', color: '#e879f9', range: [500, 2000], floor: 38, btnCls: 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-400/40 text-fuchsia-200', subCls: 'text-fuchsia-300/80' },
+          { code: 'KeyK', label: 'K', band: 'HI-HAT', color: '#fbbf24', range: [2000, 7500],floor: 28, btnCls: 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200', subCls: 'text-amber-300/80' }
+        ],
+        6: [
+          { code: 'KeyS', label: 'S', band: 'SUB',    color: '#34d399', range: [20, 100],   floor: 46, btnCls: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-200', subCls: 'text-emerald-300/80' },
+          { code: 'KeyD', label: 'D', band: 'KICK',   color: '#22d3ee', range: [100, 250],  floor: 42, btnCls: 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200', subCls: 'text-cyan-300/80' },
+          { code: 'KeyF', label: 'F', band: 'SNARE',  color: '#818cf8', range: [250, 650],  floor: 38, btnCls: 'bg-indigo-500/15 hover:bg-indigo-500/25 border-indigo-400/40 text-indigo-200', subCls: 'text-indigo-300/80' },
+          { code: 'KeyJ', label: 'J', band: 'VOCAL',  color: '#e879f9', range: [650, 1800], floor: 36, btnCls: 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-400/40 text-fuchsia-200', subCls: 'text-fuchsia-300/80' },
+          { code: 'KeyK', label: 'K', band: 'LEAD',   color: '#fb7185', range: [1800, 4200],floor: 30, btnCls: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/40 text-rose-200', subCls: 'text-rose-300/80' },
+          { code: 'KeyL', label: 'L', band: 'HI-HAT', color: '#fbbf24', range: [4200, 8500],floor: 26, btnCls: 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200', subCls: 'text-amber-300/80' }
+        ]
+      };
+
+      const VOCAL_LANE_PRESETS = {
+        4: [
+          { code: 'KeyD', label: 'D', band: '低音人聲', color: '#22d3ee', range: [300, 650],   floor: 34, btnCls: 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200', subCls: 'text-cyan-300/80' },
+          { code: 'KeyF', label: 'F', band: '主唱中頻', color: '#818cf8', range: [650, 1200],  floor: 32, btnCls: 'bg-indigo-500/15 hover:bg-indigo-500/25 border-indigo-400/40 text-indigo-200', subCls: 'text-indigo-300/80' },
+          { code: 'KeyJ', label: 'J', band: '高音人聲', color: '#e879f9', range: [1200, 2200], floor: 30, btnCls: 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-400/40 text-fuchsia-200', subCls: 'text-fuchsia-300/80' },
+          { code: 'KeyK', label: 'K', band: '咬字氣音', color: '#fbbf24', range: [2200, 3600], floor: 26, btnCls: 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200', subCls: 'text-amber-300/80' }
+        ],
+        6: [
+          { code: 'KeyS', label: 'S', band: 'V-LOW',  color: '#34d399', range: [280, 520],   floor: 34, btnCls: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-200', subCls: 'text-emerald-300/80' },
+          { code: 'KeyD', label: 'D', band: 'V-WARM', color: '#22d3ee', range: [520, 850],   floor: 33, btnCls: 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200', subCls: 'text-cyan-300/80' },
+          { code: 'KeyF', label: 'F', band: 'V-MID',  color: '#818cf8', range: [850, 1300],  floor: 31, btnCls: 'bg-indigo-500/15 hover:bg-indigo-500/25 border-indigo-400/40 text-indigo-200', subCls: 'text-indigo-300/80' },
+          { code: 'KeyJ', label: 'J', band: 'V-HIGH', color: '#e879f9', range: [1300, 1900], floor: 30, btnCls: 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-400/40 text-fuchsia-200', subCls: 'text-fuchsia-300/80' },
+          { code: 'KeyK', label: 'K', band: 'V-PRES', color: '#fb7185', range: [1900, 2700], floor: 28, btnCls: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/40 text-rose-200', subCls: 'text-rose-300/80' },
+          { code: 'KeyL', label: 'L', band: 'V-AIR',  color: '#fbbf24', range: [2700, 3600], floor: 25, btnCls: 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200', subCls: 'text-amber-300/80' }
+        ]
+      };
+
+      const HIT_LINE_RATIO = 0.85;
+
+      const DIFFICULTIES = {
+        easy:      { sens: 1.55, cooldown: 0.34, speed: 420, maxSimultaneous: 1 },
+        normal:    { sens: 1.35, cooldown: 0.22, speed: 520, maxSimultaneous: 2 },
+        hard:      { sens: 1.18, cooldown: 0.14, speed: 660, maxSimultaneous: 2 },
+        nightmare: { sens: 1.08, cooldown: 0.10, speed: 720, maxSimultaneous: 3 },
+        hell:      { sens: 1.00, cooldown: 0.08, speed: 780, maxSimultaneous: 4 }
+      };
+
+      const DEMO_TRACKS = [
+        { name: 'Neon Horizon',      bpm: 120, durationSec: 96,  kickPattern: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], melodyPattern: [1,0,1,0, 0,0,1,0, 1,0,0,1, 0,1,0,0], hatPattern: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0], notes: [261.63,311.13,392.00,466.16,523.25,392.00,311.13,349.23] },
+        { name: 'Cyber Drift',       bpm: 138, durationSec: 98,  kickPattern: [1,0,0,1, 0,0,1,0, 1,0,0,0, 1,0,1,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], melodyPattern: [1,1,0,1, 0,1,1,0, 1,0,1,0, 1,1,0,1], hatPattern: [0,1,0,1, 0,1,0,1, 0,1,0,1, 0,1,0,1], notes: [220.00,261.63,329.63,440.00,392.00,329.63,293.66,329.63] },
+        { name: 'Midnight Pulse',    bpm: 105, durationSec: 92,  kickPattern: [1,0,0,0, 0,0,1,0, 1,0,0,1, 0,0,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,1,0, 1,0,0,1], melodyPattern: [1,0,0,1, 0,1,0,0, 1,0,1,0, 0,1,0,0], hatPattern: [0,0,1,0, 0,1,1,0, 0,0,1,0, 0,1,0,1], notes: [196.00,233.08,293.66,392.00,349.23,293.66,261.63,293.66] },
+        { name: 'Hyperion Rush',     bpm: 150, durationSec: 96,  kickPattern: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0], snarePattern: [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,1,0], melodyPattern: [1,1,1,0, 1,0,1,1, 0,1,1,0, 1,1,0,1], hatPattern: [0,1,0,1, 0,1,0,1, 0,1,0,1, 0,1,0,1], notes: [293.66,349.23,440.00,523.25,587.33,440.00,349.23,392.00] },
+        { name: 'Velvet Lo-Fi',      bpm: 92,  durationSec: 104, kickPattern: [1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], melodyPattern: [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,0,0], hatPattern: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1], notes: [246.94,293.66,369.99,440.00,369.99,293.66,220.00,246.94] },
+        { name: 'Starlight Arcade',  bpm: 128, durationSec: 90,  kickPattern: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], melodyPattern: [1,0,1,1, 0,1,0,1, 1,0,1,0, 1,1,0,0], hatPattern: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,1,1,0], notes: [261.63,329.63,392.00,523.25,392.00,329.63,293.66,392.00] },
+        { name: 'Tokyo Rain',        bpm: 112, durationSec: 102, kickPattern: [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,1,0,0], snarePattern: [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,0], melodyPattern: [1,0,1,0, 0,1,0,1, 0,0,1,0, 1,0,1,0], hatPattern: [0,1,0,0, 0,1,0,1, 0,1,0,0, 0,1,0,1], notes: [233.08,293.66,349.23,466.16,392.00,349.23,293.66,261.63] },
+        { name: 'Voltage Overdrive', bpm: 160, durationSec: 90,  kickPattern: [1,0,0,1, 1,0,0,1, 1,0,1,0, 1,1,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,0], melodyPattern: [1,0,1,0, 1,1,0,1, 1,0,1,1, 0,1,1,0], hatPattern: [0,1,0,1, 0,1,0,1, 0,1,0,1, 0,1,0,1], notes: [220.00,246.94,329.63,440.00,493.88,329.63,261.63,293.66] },
+        { name: 'Astral Echo',       bpm: 118, durationSec: 98,  kickPattern: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], melodyPattern: [1,0,1,0, 1,0,1,0, 0,1,0,1, 1,0,1,0], hatPattern: [0,0,1,1, 0,0,1,0, 0,0,1,1, 0,0,1,0], notes: [293.66,369.99,440.00,587.33,440.00,369.99,329.63,369.99] },
+        { name: 'Chrome Runners',    bpm: 142, durationSec: 94,  kickPattern: [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], melodyPattern: [1,1,0,0, 1,0,1,0, 1,1,0,1, 0,1,0,1], hatPattern: [0,1,0,1, 0,1,0,1, 0,1,0,1, 0,1,0,1], notes: [246.94,311.13,369.99,493.88,369.99,311.13,277.18,311.13] },
+        { name: 'Solar Flare',       bpm: 132, durationSec: 96,  kickPattern: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], melodyPattern: [1,0,1,0, 0,1,1,0, 1,0,0,1, 1,0,1,0], hatPattern: [0,0,1,0, 0,1,1,0, 0,0,1,0, 0,1,1,1], notes: [261.63,293.66,392.00,440.00,523.25,440.00,392.00,329.63] },
+        { name: 'Deep Abyss',        bpm: 98,  durationSec: 100, kickPattern: [1,0,0,0, 0,0,1,0, 0,0,1,0, 0,1,0,0], snarePattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], melodyPattern: [1,0,0,1, 0,1,0,0, 1,0,0,1, 0,0,1,0], hatPattern: [0,1,0,1, 0,0,1,0, 0,1,0,1, 0,0,1,1], notes: [174.61,207.65,261.63,349.23,311.13,261.63,233.08,207.65] }
+      ];
+
+      // --- DOM Elements ---
+      const appVersionBadge = document.getElementById('appVersionBadge');
+      const capturedTrackName = document.getElementById('capturedTrackName');
+      const customTrackInput = document.getElementById('customTrackInput');
+      const btnEditTrackName = document.getElementById('btnEditTrackName');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const idleOverlay = document.getElementById('idleOverlay');
+      const overlayModeTag = document.getElementById('overlayModeTag');
+      const overlayKeyHint = document.getElementById('overlayKeyHint');
+      const laneButtonsWrap = document.getElementById('laneButtonsWrap');
+
+      const hudScore = document.getElementById('hudScore');
+      const hudCombo = document.getElementById('hudCombo');
+      const hudAcc = document.getElementById('hudAcc');
+      const btnToggleMute = document.getElementById('btnToggleMute');
+
+      const sourceStatusBadge = document.getElementById('sourceStatusBadge');
+      const tabDemo = document.getElementById('tabDemo');
+      const tabFile = document.getElementById('tabFile');
+      const tabBrowser = document.getElementById('tabBrowser');
+      const panelDemo = document.getElementById('panelDemo');
+      const panelFile = document.getElementById('panelFile');
+      const panelBrowser = document.getElementById('panelBrowser');
+
+      const demoSelect = document.getElementById('demoSelect');
+      const audioFileInput = document.getElementById('audioFileInput');
+      const fileNameLabel = document.getElementById('fileNameLabel');
+      const btnCaptureTab = document.getElementById('btnCaptureTab');
+      const alertBox = document.getElementById('alertBox');
+
+      const keymodeBtns = document.querySelectorAll('.keymode-btn');
+      const specmodeBtns = document.querySelectorAll('.specmode-btn');
+      const diffBtns = document.querySelectorAll('.diff-btn');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedVal = document.getElementById('speedVal');
+      const sensSlider = document.getElementById('sensSlider');
+      const sensVal = document.getElementById('sensVal');
+      const lookaheadToggle = document.getElementById('lookaheadToggle');
+      const syncOffsetSlider = document.getElementById('syncOffsetSlider');
+      const syncOffsetVal = document.getElementById('syncOffsetVal');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const volumeVal = document.getElementById('volumeVal');
+      const sfxVolumeSlider = document.getElementById('sfxVolumeSlider');
+      const sfxVolumeVal = document.getElementById('sfxVolumeVal');
+      const trackTimeDisplay = document.getElementById('trackTimeDisplay');
+      const trackProgressBar = document.getElementById('trackProgressBar');
+      const bpmDisplay = document.getElementById('bpmDisplay');
+
+      const btnStart = document.getElementById('btnStart');
+      const btnStop = document.getElementById('btnStop');
+
+      const statPerfect = document.getElementById('statPerfect');
+      const statGood = document.getElementById('statGood');
+      const statOk = document.getElementById('statOk');
+      const statMiss = document.getElementById('statMiss');
+      const statMaxCombo = document.getElementById('statMaxCombo');
+      const localAudioEl = document.getElementById('localAudioEl');
+
+      // --- State ---
+      let laneCount = 4; // 4 or 6
+      let spectrumMode = 'full'; // 'full' | 'vocal'
+      let sourceMode = 'demo'; // 'demo' | 'file' | 'browser'
+      let isPlaying = false;
+      let isPaused = false;
+      let sfxEnabled = true;
+
+      let currentDifficulty = 'normal';
+      let noteSpeed = 520;
+      let hellFrameCursor = 0;
+      let syncOffsetMs = 0;
+      let sensitivity = 1.35;
+      let laneCooldown = 0.22;
+      let maxSimultaneous = 2;
+
+      let audioCtx = null;
+      let masterGain = null;
+      let sfxGain = null;
+      let playElapsedSec = 0;
+      let lastFramePerf = 0;
+      let analyser = null;
+      let delayNode = null;
+      let mediaElSource = null;
+      let tabStream = null;
+      let tabSource = null;
+      let tabTrackTitle = '';
+      let fileObjectUrl = null;
+      let hasFileLoaded = false;
+
+      let freqData = null;
+      const bandHistory = [[], [], [], [], [], []];
+      const lastSpawnAt = [0, 0, 0, 0, 0, 0];
+
+      let demoTimerId = null;
+      let demoStep = 0;
+
+      let notes = [];
+      let laneFlashes = [0, 0, 0, 0, 0, 0];
+      let lanePressed = [false, false, false, false, false, false];
+      let laneBtnEls = [];
+      let effects = [];
+      let particles = [];
+      let popups = [];
+      let shakeIntensity = 0;
+      let comboPopScale = 1;
+      let bassPulse = 0;
+
+      let stats = {
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        perfect: 0,
+        good: 0,
+        ok: 0,
+        miss: 0
+      };
+
+      let rafId = null;
+      let canvasW = 500;
+      let canvasH = 470;
+
+      // --- Helpers ---
+      function getLanes() {
+        return spectrumMode === 'vocal' ? VOCAL_LANE_PRESETS[laneCount] : LANE_PRESETS[laneCount];
+      }
+
+      function showAlert(msg, type = 'info') {
+        alertBox.textContent = msg;
+        alertBox.classList.remove('hidden', 'bg-rose-950/70', 'border-rose-500/40', 'text-rose-200', 'bg-cyan-950/70', 'border-cyan-500/40', 'text-cyan-200', 'bg-amber-950/70', 'border-amber-500/40', 'text-amber-200');
+        if (type === 'error') {
+          alertBox.classList.add('bg-rose-950/70', 'border-rose-500/40', 'text-rose-200');
+        } else if (type === 'warn') {
+          alertBox.classList.add('bg-amber-950/70', 'border-amber-500/40', 'text-amber-200');
+        } else {
+          alertBox.classList.add('bg-cyan-950/70', 'border-cyan-500/40', 'text-cyan-200');
+        }
+      }
+
+      function hideAlert() {
+        alertBox.classList.add('hidden');
+      }
+
+      function setStatusBadge(text, active = false) {
+        sourceStatusBadge.textContent = text;
+        sourceStatusBadge.className = active
+          ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      function updateCapturedHeader() {
+        if (sourceMode === 'browser') {
+          capturedTrackName.textContent = tabTrackTitle || '尚未擷取瀏覽器分頁';
+        } else if (sourceMode === 'file') {
+          capturedTrackName.textContent = hasFileLoaded ? fileNameLabel.textContent : '尚未選擇本機音樂檔';
+        } else {
+          const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+          capturedTrackName.textContent = `內建曲目：${track.name} (${track.bpm} BPM)`;
+        }
+      }
+
+      function renderLaneButtons() {
+        const lanes = getLanes();
+        laneButtonsWrap.className = laneCount === 6 ? 'grid grid-cols-6 gap-1.5 mt-2.5' : 'grid grid-cols-4 gap-2 mt-2.5';
+        laneButtonsWrap.innerHTML = '';
+        laneBtnEls = [];
+
+        lanes.forEach((lane, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.lane = String(idx);
+          btn.className = `lane-btn py-2.5 sm:py-3 rounded-xl border font-extrabold text-sm flex flex-col items-center ${lane.btnCls}`;
+          btn.innerHTML = `<span class="font-mono-num text-sm sm:text-base">${lane.label}</span><span class="text-[9px] sm:text-[10px] font-medium ${lane.subCls}">${lane.band}</span>`;
+
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleLaneDown(idx);
+          });
+          btn.addEventListener('pointerup', () => handleLaneUp(idx));
+          btn.addEventListener('pointerleave', () => handleLaneUp(idx));
+          btn.addEventListener('pointercancel', () => handleLaneUp(idx));
+
+          laneButtonsWrap.appendChild(btn);
+          laneBtnEls.push(btn);
+        });
+
+        overlayModeTag.textContent = `${laneCount}-KEY ${spectrumMode === 'vocal' ? 'VOCAL FOCUS' : 'RHYTHM'} ENGINE`;
+        if (laneCount === 4) {
+          overlayKeyHint.innerHTML = '使用鍵盤 <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">K</span> 或下方觸控按鍵，在音符到達判定線時按下！';
+        } else {
+          overlayKeyHint.innerHTML = '使用鍵盤 <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-emerald-300">S</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-rose-300">K</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">L</span> 或下方觸控按鍵，在音符到達判定線時按下！';
+        }
+      }
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = parseFloat(volumeSlider.value);
+          masterGain.connect(audioCtx.destination);
+
+          sfxGain = audioCtx.createGain();
+          sfxGain.gain.value = parseFloat(sfxVolumeSlider.value);
+          sfxGain.connect(audioCtx.destination);
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          analyser.smoothingTimeConstant = 0.6;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+
+          delayNode = audioCtx.createDelay(3.5);
+          updateDelayTime();
+          delayNode.connect(masterGain);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function getTravelDuration() {
+        const hitY = canvasH * HIT_LINE_RATIO;
+        return Math.max(0.45, hitY / noteSpeed);
+      }
+
+      function updateDelayTime() {
+        if (!delayNode || !audioCtx) return;
+        const shouldDelay = lookaheadToggle.checked && sourceMode !== 'demo';
+        const baseDelay = shouldDelay ? getTravelDuration() : 0;
+        const targetDelay = shouldDelay ? Math.max(0, Math.min(3.4, baseDelay + syncOffsetMs / 1000)) : 0;
+        delayNode.delayTime.setTargetAtTime(targetDelay, audioCtx.currentTime, 0.03);
+      }
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = Math.max(280, Math.floor(rect.width));
+        canvasH = Math.max(360, Math.floor(rect.height));
+        canvas.width = canvasW * dpr;
+        canvas.height = canvasH * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateDelayTime();
+        drawFrame();
+      }
+
+      function updateHud() {
+        hudScore.textContent = String(stats.score).padStart(6, '0');
+        hudCombo.textContent = String(stats.combo);
+        const total = stats.perfect + stats.good + stats.ok + stats.miss;
+        const acc = total === 0 ? 100 : ((stats.perfect * 1 + stats.good * 0.7 + stats.ok * 0.4) / total) * 100;
+        hudAcc.textContent = acc.toFixed(1) + '%';
+
+        statPerfect.textContent = stats.perfect;
+        statGood.textContent = stats.good;
+        statOk.textContent = stats.ok;
+        statMiss.textContent = stats.miss;
+        statMaxCombo.textContent = stats.maxCombo;
+      }
+
+      function formatTimeSec(sec) {
+        const sVal = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(sVal / 60);
+        const r = sVal % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function updateTrackTimeUI() {
+        if (sourceMode === 'demo') {
+          const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+          const dur = track.durationSec || 96;
+          const cur = Math.min(dur, playElapsedSec);
+          trackTimeDisplay.textContent = `${formatTimeSec(cur)} / ${formatTimeSec(dur)}`;
+          trackProgressBar.style.width = `${Math.min(100, (cur / dur) * 100).toFixed(1)}%`;
+        } else if (sourceMode === 'file') {
+          const dur = Number.isFinite(localAudioEl.duration) ? localAudioEl.duration : 0;
+          const cur = localAudioEl.currentTime || 0;
+          trackTimeDisplay.textContent = dur > 0 ? `${formatTimeSec(cur)} / ${formatTimeSec(dur)}` : `${formatTimeSec(cur)} / --:--`;
+          trackProgressBar.style.width = dur > 0 ? `${Math.min(100, (cur / dur) * 100).toFixed(1)}%` : '0%';
+        } else {
+          trackTimeDisplay.textContent = `${formatTimeSec(playElapsedSec)} / LIVE`;
+          trackProgressBar.style.width = isPlaying ? '100%' : '0%';
+        }
+      }
+
+      function resetStats() {
+        playElapsedSec = 0;
+        stats = { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, ok: 0, miss: 0 };
+        notes = [];
+        effects = [];
+        particles = [];
+        popups = [];
+        shakeIntensity = 0;
+        comboPopScale = 1;
+        bassPulse = 0;
+        for (let i = 0; i < 6; i++) {
+          bandHistory[i] = [];
+          lastSpawnAt[i] = 0;
+          laneFlashes[i] = 0;
+          lanePressed[i] = false;
+        }
+        updateHud();
+        updateTrackTimeUI();
+      }
+
+      // --- Synthesized Hit SFX (Layered Punchy Kick + Crisp Woodblock Transient) ---
+      function playHitSfx(lane, quality) {
+        if (!sfxEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const out = sfxGain || audioCtx.destination;
+
+        if (quality === 'MISS') {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(95, now);
+          osc.frequency.exponentialRampToValueAtTime(50, now + 0.09);
+          g.gain.setValueAtTime(0.10, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.11);
+          return;
+        }
+
+        // Layer 1: Tight low-end percussive thump
+        const thumpOsc = audioCtx.createOscillator();
+        const thumpGain = audioCtx.createGain();
+        thumpOsc.type = 'sine';
+        thumpOsc.frequency.setValueAtTime(quality === 'PERFECT' ? 190 : 155, now);
+        thumpOsc.frequency.exponentialRampToValueAtTime(52, now + 0.045);
+        thumpGain.gain.setValueAtTime(quality === 'PERFECT' ? 0.28 : 0.18, now);
+        thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        thumpOsc.connect(thumpGain);
+        thumpGain.connect(out);
+        thumpOsc.start(now);
+        thumpOsc.stop(now + 0.065);
+
+        // Layer 2: Crisp pitched woodblock/tick snap
+        const snapFreqs = laneCount === 6 ? [340, 420, 520, 660, 780, 920] : [380, 500, 660, 860];
+        const snapOsc = audioCtx.createOscillator();
+        const snapGain = audioCtx.createGain();
+        snapOsc.type = 'triangle';
+        snapOsc.frequency.setValueAtTime(snapFreqs[lane] || 520, now);
+        snapOsc.frequency.exponentialRampToValueAtTime((snapFreqs[lane] || 520) * 1.25, now + 0.025);
+        snapGain.gain.setValueAtTime(quality === 'PERFECT' ? 0.20 : 0.13, now);
+        snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        snapOsc.connect(snapGain);
+        snapGain.connect(out);
+        snapOsc.start(now);
+        snapOsc.stop(now + 0.045);
+
+        // Layer 3: Short noise transient on hit
+        const bufLen = Math.floor(audioCtx.sampleRate * 0.018);
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2600;
+        bp.Q.value = 1.4;
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(quality === 'PERFECT' ? 0.16 : 0.09, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(out);
+        noise.start(now);
+      }
+
+      function triggerDemoVoice(voiceType, time, freq) {
+        if (!audioCtx || !masterGain) return;
+        if (voiceType === 'kick') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+          gain.gain.setValueAtTime(0.55, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.22);
+        } else if (voiceType === 'snare') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, time);
+          osc.frequency.exponentialRampToValueAtTime(90, time + 0.09);
+          gain.gain.setValueAtTime(0.32, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.13);
+        } else if (voiceType === 'melody') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1600, time);
+          osc.frequency.setValueAtTime(freq, time);
+          gain.gain.setValueAtTime(0.18, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+          osc.start(time);
+          osc.stop(time + 0.24);
+        } else {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 6000;
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.16, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+          noise.connect(hp);
+          hp.connect(gain);
+          gain.connect(masterGain);
+          noise.start(time);
+        }
+      }
+
+      function startDemoSequencer() {
+        stopDemoSequencer();
+        const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+        bpmDisplay.textContent = track.bpm + ' BPM';
+        const stepMs = (60 / track.bpm / 4) * 1000;
+        demoStep = 0;
+
+        demoTimerId = setInterval(() => {
+          if (!isPlaying || isPaused || !audioCtx) return;
+          const step = demoStep % 16;
+          const travel = getTravelDuration();
+          const now = audioCtx.currentTime;
+          const playAt = now + travel;
+          const audioAt = now + Math.max(0.05, travel + (lookaheadToggle.checked ? syncOffsetMs / 1000 : 0));
+
+          if (spectrumMode === 'vocal') {
+            // Pure vocal/melody focus: audio still plays backing drums, but notes only spawn from melody
+            if (track.kickPattern[step]) triggerDemoVoice('kick', audioAt, 0);
+            if (track.snarePattern[step]) triggerDemoVoice('snare', audioAt, 0);
+            if (track.hatPattern[step]) triggerDemoVoice('hat', audioAt, 0);
+            if (track.melodyPattern[step]) {
+              const noteFreq = track.notes[demoStep % track.notes.length];
+              const vLane = Math.min(laneCount - 1, Math.floor(((noteFreq - 190) / 360) * laneCount));
+              notes.push({ lane: Math.max(0, vLane), spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('melody', audioAt, noteFreq);
+            }
+          } else if (laneCount === 4) {
+            if (track.kickPattern[step]) {
+              notes.push({ lane: 0, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('kick', audioAt, 0);
+            }
+            if (track.snarePattern[step]) {
+              notes.push({ lane: 1, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('snare', audioAt, 0);
+            }
+            if (track.melodyPattern[step]) {
+              const noteFreq = track.notes[demoStep % track.notes.length];
+              notes.push({ lane: 2, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('melody', audioAt, noteFreq);
+            }
+            if (track.hatPattern[step]) {
+              notes.push({ lane: 3, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('hat', audioAt, 0);
+            }
+          } else {
+            // 6-key mapping: S(0), D(1), F(2), J(3), K(4), L(5)
+            if (track.kickPattern[step]) {
+              const kickLane = step % 8 === 0 ? 0 : 1;
+              notes.push({ lane: kickLane, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('kick', audioAt, 0);
+            }
+            if (track.snarePattern[step]) {
+              notes.push({ lane: 2, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('snare', audioAt, 0);
+            }
+            if (track.melodyPattern[step]) {
+              const noteFreq = track.notes[demoStep % track.notes.length];
+              const melLane = noteFreq >= 340 ? 4 : 3;
+              notes.push({ lane: melLane, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('melody', audioAt, noteFreq);
+            }
+            if (track.hatPattern[step]) {
+              notes.push({ lane: 5, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              triggerDemoVoice('hat', audioAt, 0);
+            }
+          }
+          demoStep++;
+        }, stepMs);
+      }
+
+      function stopDemoSequencer() {
+        if (demoTimerId) {
+          clearInterval(demoTimerId);
+          demoTimerId = null;
+        }
+      }
+
+      // --- Real-Time Spectral Beat / Onset Detector ---
+      function detectOnsets(now) {
+        if (!analyser || !freqData || sourceMode === 'demo') return;
+        analyser.getByteFrequencyData(freqData);
+
+        const lanes = getLanes();
+        const nyquist = audioCtx.sampleRate / 2;
+        const binHz = nyquist / freqData.length;
+        const travel = getTravelDuration();
+        let spawnedThisFrame = 0;
+
+        for (let lane = 0; lane < laneCount; lane++) {
+          const [lowHz, highHz] = lanes[lane].range;
+          const startBin = Math.max(1, Math.floor(lowHz / binHz));
+          const endBin = Math.min(freqData.length - 1, Math.ceil(highHz / binHz));
+          let sum = 0;
+          let count = 0;
+          for (let b = startBin; b <= endBin; b++) {
+            sum += freqData[b];
+            count++;
+          }
+          const energy = count > 0 ? sum / count : 0;
+
+          const hist = bandHistory[lane];
+          const avg = hist.length > 0 ? hist.reduce((a, b) => a + b, 0) / hist.length : energy;
+          hist.push(energy);
+          if (hist.length > 28) hist.shift();
+
+          const floorVal = currentDifficulty === 'hell'
+            ? Math.max(18, lanes[lane].floor * 0.65)
+            : currentDifficulty === 'nightmare'
+              ? Math.max(22, lanes[lane].floor * 0.8)
+              : lanes[lane].floor;
+
+          if (
+            hist.length >= 8 &&
+            energy > floorVal &&
+            energy > avg * sensitivity &&
+            now - lastSpawnAt[lane] >= laneCooldown &&
+            spawnedThisFrame < maxSimultaneous
+          ) {
+            lastSpawnAt[lane] = now;
+            spawnedThisFrame++;
+            notes.push({
+              lane,
+              spawnTime: now,
+              targetTime: now + travel,
+              hit: false,
+              missed: false
+            });
+          }
+        }
+      }
+
+      // --- Hit Judgment ---
+      function judgeLane(lane) {
+        if (!isPlaying || isPaused || !audioCtx) return;
+        const lanes = getLanes();
+        const now = audioCtx.currentTime;
+        laneFlashes[lane] = 1.0;
+
+        let bestIdx = -1;
+        let bestDiff = Infinity;
+        for (let i = 0; i < notes.length; i++) {
+          const n = notes[i];
+          if (n.lane !== lane || n.hit || n.missed) continue;
+          const diff = Math.abs(n.targetTime - now);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+
+        const hitY = canvasH * HIT_LINE_RATIO;
+        const laneW = canvasW / laneCount;
+        const cx = lane * laneW + laneW / 2;
+
+        if (bestIdx !== -1 && bestDiff <= 0.18) {
+          const note = notes[bestIdx];
+          note.hit = true;
+          let label = 'OK';
+          let pts = 50;
+          let color = '#fbbf24';
+
+          if (bestDiff <= 0.06) {
+            label = 'PERFECT';
+            pts = 300;
+            color = '#22d3ee';
+            stats.perfect++;
+          } else if (bestDiff <= 0.12) {
+            label = 'GOOD';
+            pts = 150;
+            color = '#34d399';
+            stats.good++;
+          } else {
+            stats.ok++;
+          }
+
+          stats.combo++;
+          if (stats.combo > stats.maxCombo) stats.maxCombo = stats.combo;
+          const comboMult = 1 + Math.min(2.0, Math.floor(stats.combo / 10) * 0.1);
+          stats.score += Math.round(pts * comboMult);
+
+          effects.push({ x: cx, y: hitY, color, radius: 14, alpha: 1, maxW: 3.5 });
+          if (label === 'PERFECT') {
+            effects.push({ x: cx, y: hitY, color: '#ffffff', radius: 6, alpha: 0.9, maxW: 2 });
+            shakeIntensity = Math.min(5, shakeIntensity + 3.2);
+          } else if (label === 'GOOD') {
+            shakeIntensity = Math.min(3, shakeIntensity + 1.5);
+          }
+
+          const pCount = label === 'PERFECT' ? 14 : label === 'GOOD' ? 8 : 4;
+          for (let p = 0; p < pCount; p++) {
+            const angle = -Math.PI + Math.random() * Math.PI * 2;
+            const spd = (label === 'PERFECT' ? 2.4 : 1.6) + Math.random() * 3.8;
+            particles.push({
+              x: cx + (Math.random() - 0.5) * 16,
+              y: hitY + (Math.random() - 0.5) * 6,
+              vx: Math.cos(angle) * spd,
+              vy: Math.sin(angle) * spd - 1.4,
+              color: p % 3 === 0 ? '#ffffff' : lanes[lane].color,
+              size: 2 + Math.random() * 3.2,
+              alpha: 1
+            });
+          }
+
+          comboPopScale = 1.38;
+          popups.push({ text: label, color, y: hitY - 38, alpha: 1, scale: 1.2 });
+          playHitSfx(lane, label);
+          updateHud();
+        } else {
+          playHitSfx(lane, 'TAP');
+        }
+      }
+
+      // --- Render Loop ---
+      function drawFrame() {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        ctx.save();
+
+        if (shakeIntensity > 0.15) {
+          const sx = (Math.random() - 0.5) * shakeIntensity * 2;
+          const sy = (Math.random() - 0.5) * shakeIntensity * 2;
+          ctx.translate(sx, sy);
+          shakeIntensity *= 0.80;
+        } else {
+          shakeIntensity = 0;
+        }
+
+        const lanes = getLanes();
+        const laneW = canvasW / laneCount;
+        const hitY = canvasH * HIT_LINE_RATIO;
+        const isFever = stats.combo >= 20;
+        const isSuperFever = stats.combo >= 50;
+
+        ctx.fillStyle = '#050814';
+        ctx.fillRect(-10, -10, canvasW + 20, canvasH + 20);
+
+        // Bass Pulse & Spectrum Backdrop
+        if (analyser && freqData && isPlaying && !isPaused) {
+          if (sourceMode === 'demo') {
+            const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+            const beatPhase = (performance.now() / 1000) * (track.bpm / 60) * Math.PI * 2;
+            bassPulse = Math.pow(Math.max(0, Math.sin(beatPhase)), 4) * 0.7;
+            const barCount = 32;
+            const bw = canvasW / barCount;
+            for (let i = 0; i < barCount; i++) {
+              const pulse = ((Math.sin(performance.now() * 0.008 + i * 0.45) * 0.5 + 0.5) * 44 + 8) * (1 + bassPulse * 0.45);
+              ctx.fillStyle = isFever ? 'rgba(232, 121, 249, 0.12)' : 'rgba(56, 189, 248, 0.09)';
+              ctx.fillRect(i * bw + 1, hitY - pulse, bw - 2, pulse);
+            }
+          } else {
+            analyser.getByteFrequencyData(freqData);
+            let lowSum = 0;
+            for (let k = 1; k <= 6; k++) lowSum += freqData[k] || 0;
+            bassPulse = Math.min(1, (lowSum / (6 * 255)) * 1.4);
+            const barCount = 40;
+            const bw = canvasW / barCount;
+            for (let i = 0; i < barCount; i++) {
+              const binIdx = spectrumMode === 'vocal' ? (6 + i * 2) : (i * 3);
+              const val = freqData[binIdx] || 0;
+              const h = (val / 255) * (hitY * 0.48) * (1 + bassPulse * 0.2);
+              ctx.fillStyle = spectrumMode === 'vocal' ? 'rgba(232, 121, 249, 0.18)' : (isFever ? 'rgba(56, 189, 248, 0.18)' : 'rgba(129, 140, 248, 0.14)');
+              ctx.fillRect(i * bw + 1, hitY - h, bw - 2, h);
+            }
+          }
+        } else {
+          bassPulse *= 0.9;
+        }
+
+        // Fever Mode Pulsing Edge Aura
+        if (isFever && isPlaying) {
+          const auraAlpha = (isSuperFever ? 0.35 : 0.20) + bassPulse * 0.22;
+          const edgeGrad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
+          edgeGrad.addColorStop(0, `rgba(34, 211, 238, ${auraAlpha})`);
+          edgeGrad.addColorStop(0.5, `rgba(232, 121, 249, ${auraAlpha})`);
+          edgeGrad.addColorStop(1, `rgba(251, 191, 36, ${auraAlpha})`);
+          ctx.strokeStyle = edgeGrad;
+          ctx.lineWidth = isSuperFever ? 6 : 4;
+          ctx.strokeRect(2, 2, canvasW - 4, canvasH - 4);
+        }
+
+        for (let i = 0; i < laneCount; i++) {
+          const x = i * laneW;
+          const col = lanes[i].color;
+          if (laneFlashes[i] > 0.01 || lanePressed[i]) {
+            const intensity = Math.max(laneFlashes[i], lanePressed[i] ? 0.55 : 0);
+            const grad = ctx.createLinearGradient(x, 0, x, hitY);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(0.45, col + Math.floor(intensity * 35).toString(16).padStart(2, '0'));
+            grad.addColorStop(1, col + Math.floor(intensity * 120).toString(16).padStart(2, '0'));
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, 0, laneW, hitY);
+            laneFlashes[i] *= 0.84;
+          }
+
+          if (lanePressed[i]) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+            ctx.fillRect(x, hitY, laneW, canvasH - hitY);
+          }
+
+          if (i > 0) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvasH);
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, hitY);
+        ctx.lineTo(canvasW, hitY);
+        ctx.stroke();
+
+        const padX = laneCount === 6 ? 6 : 10;
+        for (let i = 0; i < laneCount; i++) {
+          const cx = i * laneW + laneW / 2;
+          ctx.strokeStyle = lanePressed[i] ? '#ffffff' : lanes[i].color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(i * laneW + padX, hitY - 11, laneW - padX * 2, 22, 8);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
+          ctx.font = '700 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lanes[i].label, cx, hitY + 26);
+        }
+
+        if (isPlaying && !isPaused && audioCtx) {
+          const perfNow = performance.now();
+          if (lastFramePerf > 0) {
+            playElapsedSec += Math.min(0.25, (perfNow - lastFramePerf) / 1000);
+          }
+          lastFramePerf = perfNow;
+          updateTrackTimeUI();
+
+          if (sourceMode === 'demo') {
+            const curTrack = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+            if (playElapsedSec >= (curTrack.durationSec || 96)) {
+              ctx.restore();
+              stopGame();
+              showAlert(`曲目結束！最終分數 ${stats.score}，最大連擊 ${stats.maxCombo}。`, 'info');
+              return;
+            }
+          }
+
+          const now = audioCtx.currentTime;
+          detectOnsets(now);
+
+          for (let i = notes.length - 1; i >= 0; i--) {
+            const n = notes[i];
+            if (n.hit) {
+              notes.splice(i, 1);
+              continue;
+            }
+            const totalDur = Math.max(0.1, n.targetTime - n.spawnTime);
+            const progress = (now - n.spawnTime) / totalDur;
+            const y = progress * hitY;
+
+            if (!n.missed && now - n.targetTime > 0.18) {
+              n.missed = true;
+              stats.miss++;
+              stats.combo = 0;
+              comboPopScale = 1;
+              popups.push({ text: 'MISS', color: '#fb7185', y: hitY - 36, alpha: 1, scale: 1.0 });
+              updateHud();
+            }
+
+            if (n.missed && y > canvasH + 30) {
+              notes.splice(i, 1);
+              continue;
+            }
+
+            const nx = n.lane * laneW + padX;
+            const nw = laneW - padX * 2;
+            const col = lanes[n.lane].color;
+
+            ctx.save();
+            // Motion trail glow above note
+            const trailH = Math.min(42, Math.max(16, noteSpeed * 0.06));
+            const trailGrad = ctx.createLinearGradient(nx, y - trailH, nx, y);
+            trailGrad.addColorStop(0, 'rgba(0,0,0,0)');
+            trailGrad.addColorStop(1, col + '55');
+            ctx.fillStyle = trailGrad;
+            ctx.fillRect(nx + 4, y - trailH, Math.max(4, nw - 8), trailH);
+
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.roundRect(nx, y - 9, nw, 18, 7);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+            ctx.beginPath();
+            ctx.roundRect(nx + 4, y - 5, Math.max(4, nw - 8), 5, 3);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        for (let i = effects.length - 1; i >= 0; i--) {
+          const e = effects[i];
+          ctx.strokeStyle = e.color;
+          ctx.globalAlpha = e.alpha;
+          ctx.lineWidth = e.maxW || 3;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          e.radius += 3.2;
+          e.alpha -= 0.065;
+          if (e.alpha <= 0) effects.splice(i, 1);
+        }
+
+        // Hit Burst Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          ctx.save();
+          ctx.globalAlpha = pt.alpha;
+          ctx.shadowColor = pt.color;
+          ctx.shadowBlur = 8;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.14; // subtle gravity
+          pt.alpha -= 0.038;
+          pt.size *= 0.97;
+          if (pt.alpha <= 0) particles.splice(i, 1);
+        }
+
+        // Floating Combo Counter & Fever Badge inside Playfield
+        if (isPlaying && stats.combo > 0) {
+          comboPopScale = Math.max(1, comboPopScale - 0.045);
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.globalAlpha = 0.85;
+          ctx.fillStyle = isSuperFever ? '#f472b6' : isFever ? '#22d3ee' : '#e2e8f0';
+          ctx.font = `800 ${Math.round(34 * comboPopScale)}px "JetBrains Mono", monospace`;
+          ctx.fillText(String(stats.combo), canvasW / 2, hitY * 0.34);
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.fillStyle = isFever ? '#fde047' : '#94a3b8';
+          ctx.fillText(isSuperFever ? 'SUPER FEVER' : isFever ? 'FEVER COMBO' : 'COMBO', canvasW / 2, hitY * 0.34 + 22);
+          ctx.restore();
+        }
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const p = popups[i];
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.font = `800 ${Math.round(18 * p.scale)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(p.text, canvasW / 2, p.y);
+          ctx.restore();
+          p.y -= 0.9;
+          p.alpha -= 0.032;
+          p.scale = Math.max(1, p.scale - 0.01);
+          if (p.alpha <= 0) popups.splice(i, 1);
+        }
+
+        ctx.restore();
+
+        if (isPlaying && !isPaused) {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      }
+
+      // --- Volume Helper ---
+      function setMainVolume(vol) {
+        const clamped = Math.max(0, Math.min(1, vol));
+        volumeSlider.value = clamped.toFixed(2);
+        volumeVal.textContent = Math.round(clamped * 100) + '%';
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(clamped, audioCtx.currentTime, 0.02);
+        }
+      }
+
+      // --- Source Switching ---
+      function switchTab(mode) {
+        if (isPlaying) stopGame();
+        sourceMode = mode;
+        hideAlert();
+
+        [tabDemo, tabFile, tabBrowser].forEach(t => {
+          t.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition';
+        });
+        [panelDemo, panelFile, panelBrowser].forEach(p => p.classList.add('hidden'));
+
+        if (mode === 'demo') {
+          tabDemo.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+          panelDemo.classList.remove('hidden');
+          const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+          bpmDisplay.textContent = track.bpm + ' BPM';
+          setStatusBadge('內建電音就緒');
+          setMainVolume(0.4);
+        } else if (mode === 'file') {
+          tabFile.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+          panelFile.classList.remove('hidden');
+          bpmDisplay.textContent = 'LIVE 分析';
+          setStatusBadge(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded);
+          setMainVolume(0.4);
+        } else {
+          tabBrowser.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+          panelBrowser.classList.remove('hidden');
+          bpmDisplay.textContent = 'TAB 擷取';
+          setStatusBadge(tabStream ? '分頁音訊已連線' : '等待分頁授權', Boolean(tabStream));
+          setMainVolume(0);
+        }
+        updateCapturedHeader();
+        updateTrackTimeUI();
+      }
+
+      tabDemo.addEventListener('click', () => switchTab('demo'));
+      tabFile.addEventListener('click', () => switchTab('file'));
+      tabBrowser.addEventListener('click', () => switchTab('browser'));
+
+      demoSelect.addEventListener('change', () => {
+        const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+        bpmDisplay.textContent = track.bpm + ' BPM';
+        updateCapturedHeader();
+        updateTrackTimeUI();
+        if (isPlaying && sourceMode === 'demo') {
+          resetStats();
+          startDemoSequencer();
+        }
+      });
+
+      audioFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        hideAlert();
+        if (fileObjectUrl) URL.revokeObjectURL(fileObjectUrl);
+        fileObjectUrl = URL.createObjectURL(file);
+        localAudioEl.src = fileObjectUrl;
+        hasFileLoaded = true;
+        fileNameLabel.textContent = file.name;
+        setStatusBadge('音樂檔已載入', true);
+        updateCapturedHeader();
+      });
+
+      btnCaptureTab.addEventListener('click', async () => {
+        hideAlert();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          showAlert('目前瀏覽器不支援分頁音訊擷取，請使用 Windows 版 Chrome / Edge 或改用「本機音樂檔」。', 'error');
+          return;
+        }
+        try {
+          ensureAudioContext();
+          if (tabStream) {
+            tabStream.getTracks().forEach(t => t.stop());
+            tabStream = null;
+          }
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          const audioTracks = stream.getAudioTracks();
+          if (audioTracks.length === 0) {
+            stream.getTracks().forEach(t => t.stop());
+            showAlert('未偵測到音訊軌！請在彈出視窗中務必勾選「分享分頁音訊」。', 'warn');
+            return;
+          }
+
+          const rawLabel = (audioTracks[0].label || '').trim();
+          const videoTracks = stream.getVideoTracks();
+          const videoLabel = videoTracks.length > 0 ? (videoTracks[0].label || '').trim() : '';
+          const isGenericAudio = !rawLabel || /^(tab audio|system audio|default)$/i.test(rawLabel);
+          const isInternalVideo = !videoLabel || /^(web-contents-media-stream:|window:|screen:|tab:|current-tab)/i.test(videoLabel) || /^tab audio$/i.test(videoLabel);
+
+          if (!isGenericAudio) {
+            tabTrackTitle = rawLabel;
+          } else if (!isInternalVideo) {
+            tabTrackTitle = videoLabel.replace(/^Tab:\s*/i, '');
+          } else {
+            tabTrackTitle = '已連線分頁音訊（瀏覽器未提供歌名）';
+          }
+
+          videoTracks.forEach(t => t.stop());
+          tabStream = stream;
+
+          if (tabSource) tabSource.disconnect();
+          tabSource = audioCtx.createMediaStreamSource(tabStream);
+          tabSource.connect(analyser);
+          tabSource.connect(delayNode);
+
+          audioTracks[0].addEventListener('ended', () => {
+            tabTrackTitle = '';
+            setStatusBadge('分頁分享已結束');
+            updateCapturedHeader();
+            if (isPlaying && sourceMode === 'browser') stopGame();
+          });
+
+          setStatusBadge('分頁音訊已連線', true);
+          updateCapturedHeader();
+          showAlert(`已成功連接分頁音訊（${tabTrackTitle}）！按下「開始遊戲」即可同步打拍子。`, 'info');
+        } catch (err) {
+          showAlert('無法擷取分頁音訊（可能已取消授權或預覽環境限制）。若要擷取其他分頁音樂，可將此 HTML 存到本機並用 Chrome / Edge 開啟，或改用「本機音樂檔」。', 'warn');
+        }
+      });
+
+      // --- Start / Pause / Stop ---
+      function startGame() {
+        hideAlert();
+        ensureAudioContext();
+
+        if (sourceMode === 'file' && !hasFileLoaded) {
+          showAlert('請先選擇一個本機音樂檔案（MP3 / WAV / OGG / M4A）。', 'warn');
+          return;
+        }
+        if (sourceMode === 'browser' && !tabStream) {
+          showAlert('請先點擊「擷取瀏覽器分頁音訊」並選擇要同步的音樂分頁。', 'warn');
+          return;
+        }
+
+        if (isPlaying && !isPaused) {
+          isPaused = true;
+          btnStart.textContent = '繼續遊戲';
+          if (sourceMode === 'file') localAudioEl.pause();
+          if (rafId) cancelAnimationFrame(rafId);
+          setStatusBadge('已暫停');
+          return;
+        }
+
+        if (isPlaying && isPaused) {
+          isPaused = false;
+          lastFramePerf = performance.now();
+          btnStart.textContent = '暫停遊戲';
+          if (sourceMode === 'file') localAudioEl.play().catch(() => {});
+          setStatusBadge('遊戲進行中', true);
+          rafId = requestAnimationFrame(drawFrame);
+          return;
+        }
+
+        resetStats();
+        isPlaying = true;
+        isPaused = false;
+        lastFramePerf = performance.now();
+        idleOverlay.classList.add('hidden');
+        btnStart.textContent = '暫停遊戲';
+        setStatusBadge('遊戲進行中', true);
+
+        if (sourceMode === 'demo') {
+          startDemoSequencer();
+        } else if (sourceMode === 'file') {
+          if (!mediaElSource) {
+            mediaElSource = audioCtx.createMediaElementSource(localAudioEl);
+            mediaElSource.connect(analyser);
+            mediaElSource.connect(delayNode);
+          }
+          updateDelayTime();
+          localAudioEl.currentTime = 0;
+          localAudioEl.play().catch(() => {
+            showAlert('無法播放此音訊檔案，請確認格式是否為瀏覽器支援的音樂檔。', 'error');
+            stopGame();
+          });
+        } else if (sourceMode === 'browser') {
+          updateDelayTime();
+        }
+
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      function stopGame() {
+        isPlaying = false;
+        isPaused = false;
+        lastFramePerf = 0;
+        stopDemoSequencer();
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (localAudioEl && !localAudioEl.paused) {
+          localAudioEl.pause();
+          localAudioEl.currentTime = 0;
+        }
+        btnStart.textContent = '開始遊戲';
+        idleOverlay.classList.remove('hidden');
+        if (sourceMode === 'demo') setStatusBadge('內建電音就緒');
+        else if (sourceMode === 'file') setStatusBadge(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded);
+        else setStatusBadge(tabStream ? '分頁音訊已連線' : '等待分頁授權', Boolean(tabStream));
+        notes = [];
+        drawFrame();
+      }
+
+      btnStart.addEventListener('click', startGame);
+      btnStop.addEventListener('click', () => {
+        stopGame();
+        resetStats();
+      });
+
+      localAudioEl.addEventListener('loadedmetadata', updateTrackTimeUI);
+      localAudioEl.addEventListener('ended', () => {
+        if (isPlaying && sourceMode === 'file') {
+          stopGame();
+          showAlert(`曲目結束！最終分數 ${stats.score}，最大連擊 ${stats.maxCombo}。`, 'info');
+        }
+      });
+
+      // --- Key Mode (4 vs 6) & Difficulty Listeners ---
+      function setKeyMode(nextCount) {
+        if (nextCount !== 4 && nextCount !== 6) return;
+        if (nextCount === laneCount) return;
+        if (isPlaying) stopGame();
+        laneCount = nextCount;
+
+        keymodeBtns.forEach(b => {
+          const k = parseInt(b.dataset.keys, 10);
+          if (k === laneCount) {
+            b.className = 'keymode-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+          } else {
+            b.className = 'keymode-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+          }
+        });
+
+        resetStats();
+        renderLaneButtons();
+        drawFrame();
+      }
+
+      function updateKeyModeLockUI() {
+        const btn4 = document.querySelector('.keymode-btn[data-keys="4"]');
+        if (!btn4) return;
+        if (currentDifficulty === 'hell') {
+          btn4.classList.add('opacity-40', 'cursor-not-allowed');
+          btn4.title = '「地獄」難度僅限 6 鍵模式遊玩';
+        } else {
+          btn4.classList.remove('opacity-40', 'cursor-not-allowed');
+          btn4.title = '';
+        }
+      }
+
+      keymodeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextCount = parseInt(btn.dataset.keys, 10);
+          if (nextCount === 4 && currentDifficulty === 'hell') {
+            showAlert('「地獄 最變態」難度限定只能在 6 鍵模式下進行；如欲切回 4 鍵，請先選擇其他難度。', 'warn');
+            return;
+          }
+          hideAlert();
+          setKeyMode(nextCount);
+        });
+      });
+
+      specmodeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextSpec = btn.dataset.spec;
+          if (nextSpec !== 'full' && nextSpec !== 'vocal') return;
+          if (nextSpec === spectrumMode) return;
+
+          spectrumMode = nextSpec;
+          specmodeBtns.forEach(b => {
+            b.className = 'specmode-btn w-full py-1.5 pl-2 pr-6 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+          });
+          btn.className = 'specmode-btn w-full py-1.5 pl-2 pr-6 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+
+          for (let i = 0; i < 6; i++) {
+            bandHistory[i] = [];
+            lastSpawnAt[i] = 0;
+          }
+          renderLaneButtons();
+          drawFrame();
+        });
+      });
+
+      diffBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.diff;
+          const cfg = DIFFICULTIES[d];
+          if (!cfg) return;
+          currentDifficulty = d;
+
+          diffBtns.forEach(b => {
+            const bd = b.dataset.diff;
+            if (bd === 'hell') {
+              b.className = 'diff-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-rose-950/70 text-rose-400 border border-rose-500/70 hover:bg-rose-900/70 transition';
+            } else if (bd === 'nightmare') {
+              b.className = 'diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-amber-950/40 text-amber-300/80 border border-amber-500/35 hover:border-amber-400 transition';
+            } else {
+              b.className = 'diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+            }
+          });
+
+          if (d === 'hell') {
+            btn.className = 'diff-btn py-1.5 px-1 rounded-lg text-[11px] font-extrabold bg-rose-600/35 text-rose-200 border-2 border-rose-500 shadow-lg shadow-rose-500/30 transition';
+            if (laneCount !== 6) {
+              setKeyMode(6);
+              showAlert('「地獄 最變態」難度限定 6 鍵模式，已自動為您切換為 6 鍵（S D F J K L）。', 'info');
+            }
+          } else if (d === 'nightmare') {
+            btn.className = 'diff-btn py-1.5 px-1 rounded-lg text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400 shadow-md shadow-amber-500/20 transition';
+          } else {
+            btn.className = 'diff-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+          }
+          updateKeyModeLockUI();
+
+          sensitivity = cfg.sens;
+          laneCooldown = cfg.cooldown;
+          noteSpeed = cfg.speed;
+          maxSimultaneous = cfg.maxSimultaneous;
+
+          speedSlider.value = noteSpeed;
+          speedVal.textContent = noteSpeed + ' px/s';
+          sensSlider.value = sensitivity.toFixed(2);
+          sensVal.textContent = sensitivity.toFixed(2) + 'x';
+          updateDelayTime();
+        });
+      });
+
+      speedSlider.addEventListener('input', () => {
+        noteSpeed = parseInt(speedSlider.value, 10);
+        speedVal.textContent = noteSpeed + ' px/s';
+        updateDelayTime();
+      });
+
+      sensSlider.addEventListener('input', () => {
+        sensitivity = parseFloat(sensSlider.value);
+        sensVal.textContent = sensitivity.toFixed(2) + 'x';
+      });
+
+      lookaheadToggle.addEventListener('change', updateDelayTime);
+
+      syncOffsetSlider.addEventListener('input', () => {
+        syncOffsetMs = parseInt(syncOffsetSlider.value, 10) || 0;
+        if (syncOffsetMs === 0) {
+          syncOffsetVal.textContent = '0 ms（預設）';
+        } else if (syncOffsetMs > 0) {
+          syncOffsetVal.textContent = `+${syncOffsetMs} ms（延遲）`;
+        } else {
+          syncOffsetVal.textContent = `${syncOffsetMs} ms（提前）`;
+        }
+        updateDelayTime();
+      });
+
+      volumeSlider.addEventListener('input', () => {
+        const vol = parseFloat(volumeSlider.value);
+        volumeVal.textContent = Math.round(vol * 100) + '%';
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.02);
+        }
+      });
+
+      btnToggleMute.addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        btnToggleMute.textContent = sfxEnabled ? '音效：開' : '音效：關';
+      });
+
+      sfxVolumeSlider.addEventListener('input', () => {
+        const vol = parseFloat(sfxVolumeSlider.value);
+        sfxVolumeVal.textContent = Math.round(vol * 100) + '%';
+        if (sfxGain && audioCtx) {
+          sfxGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.02);
+        }
+      });
+
+      // --- Keyboard & Touch Input ---
+      function handleLaneDown(lane) {
+        if (lane < 0 || lane >= laneCount || lanePressed[lane]) return;
+        lanePressed[lane] = true;
+        if (laneBtnEls[lane]) laneBtnEls[lane].classList.add('active');
+        judgeLane(lane);
+      }
+
+      function handleLaneUp(lane) {
+        if (lane < 0 || lane >= laneCount) return;
+        lanePressed[lane] = false;
+        if (laneBtnEls[lane]) laneBtnEls[lane].classList.remove('active');
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const lanes = getLanes();
+        const lane = lanes.findIndex(l => l.code === e.code);
+        if (lane !== -1) {
+          e.preventDefault();
+          handleLaneDown(lane);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const lanes = getLanes();
+        const lane = lanes.findIndex(l => l.code === e.code);
+        if (lane !== -1) {
+          handleLaneUp(lane);
+        }
+      });
+
+      // --- Custom Track Name Inline Editor ---
+      btnEditTrackName.addEventListener('click', () => {
+        const isEditing = !customTrackInput.classList.contains('hidden');
+        if (!isEditing) {
+          customTrackInput.value = (tabTrackTitle && !tabTrackTitle.includes('瀏覽器未提供歌名')) ? tabTrackTitle : '';
+          capturedTrackName.classList.add('hidden');
+          customTrackInput.classList.remove('hidden');
+          btnEditTrackName.textContent = '確定';
+          customTrackInput.focus();
+        } else {
+          const val = customTrackInput.value.trim();
+          if (val) {
+            tabTrackTitle = val;
+            if (sourceMode !== 'browser') capturedTrackName.textContent = val;
+            else updateCapturedHeader();
+          }
+          customTrackInput.classList.add('hidden');
+          capturedTrackName.classList.remove('hidden');
+          btnEditTrackName.textContent = '設定曲名';
+          if (sourceMode === 'browser') updateCapturedHeader();
+        }
+      });
+
+      customTrackInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          btnEditTrackName.click();
+        } else if (e.key === 'Escape') {
+          customTrackInput.classList.add('hidden');
+          capturedTrackName.classList.remove('hidden');
+          btnEditTrackName.textContent = '設定曲名';
+        }
+      });
+
+      // --- Init ---
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = () => {
+        appVersionBadge.textContent = APP_VERSION;
+        volumeVal.textContent = Math.round(parseFloat(volumeSlider.value) * 100) + '%';
+        sfxVolumeVal.textContent = Math.round(parseFloat(sfxVolumeSlider.value) * 100) + '%';
+        renderLaneButtons();
+        resizeCanvas();
+        updateHud();
+        updateCapturedHeader();
+        setStatusBadge('內建電音就緒');
+      };
+    })();
+  </script>
+</body>
+</html>
