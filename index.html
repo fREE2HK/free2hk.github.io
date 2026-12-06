@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v 0.30a2159 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v 0.32b1717 — 萬物皆可擷取節奏</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -59,12 +59,17 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300 bg-clip-text text-transparent">
-              Pulse Anything Rhythm
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight">
+              <a href="https://github.com/fREE2HK/free2hk.github.io/tree/main" target="_blank" rel="noopener noreferrer" title="前往 GitHub 專案主頁" class="bg-gradient-to-r from-cyan-300 via-sky-200 to-fuchsia-300 bg-clip-text text-transparent hover:opacity-80 transition">
+                Pulse Anything Rhythm
+              </a>
             </h1>
-            <span id="appVersionBadge" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
-              v 0.30a2159
+            <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
+              v 0.32b1717
             </span>
+            <a href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+              說明 (Learn more)
+            </a>
           </div>
           <p class="text-[11px] font-medium tracking-wider text-fuchsia-300/90">萬物皆可擷取節奏</p>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5 max-w-[280px] sm:max-w-lg">
@@ -76,8 +81,19 @@
         </div>
       </div>
 
-      <!-- Live HUD Summary -->
-      <div class="flex items-center gap-3 sm:gap-5">
+      <!-- Share Links + Live HUD Summary -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+        <div class="flex items-center gap-1 bg-slate-900/80 border border-slate-800 rounded-xl px-2 py-1">
+          <span class="text-[10px] text-slate-400 hidden sm:inline mr-0.5">分享：</span>
+          <a id="shareFb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffree2hk.github.io%2F" target="_blank" rel="noopener noreferrer" title="分享到 Facebook" class="px-1.5 py-0.5 rounded-md bg-blue-600/20 hover:bg-blue-600/40 text-[10px] font-bold text-blue-300 border border-blue-500/30 transition">FB</a>
+          <a id="shareThreads" href="https://www.threads.net/intent/post?text=Pulse%20Anything%20Rhythm%20%E2%80%94%20%E8%90%AC%E7%89%A9%E7%9A%86%E5%8F%AF%E6%93%B7%E5%8F%96%E7%AF%80%E5%A5%8F%20https%3A%2F%2Ffree2hk.github.io%2F" target="_blank" rel="noopener noreferrer" title="分享到 Threads" class="px-1.5 py-0.5 rounded-md bg-slate-700/60 hover:bg-slate-600 text-[10px] font-bold text-slate-100 border border-slate-600 transition">Threads</a>
+          <button id="btnShareIg" type="button" title="複製連結並開啟 Instagram 分享" class="px-1.5 py-0.5 rounded-md bg-pink-600/20 hover:bg-pink-600/40 text-[10px] font-bold text-pink-300 border border-pink-500/30 transition">IG</button>
+          <a id="shareX" href="https://twitter.com/intent/tweet?text=Pulse%20Anything%20Rhythm%20%E2%80%94%20%E8%90%AC%E7%89%A9%E7%9A%86%E5%8F%AF%E6%93%B7%E5%8F%96%E7%AF%80%E5%A5%8F&url=https%3A%2F%2Ffree2hk.github.io%2F" target="_blank" rel="noopener noreferrer" title="分享到 X (Twitter)" class="px-1.5 py-0.5 rounded-md bg-sky-500/20 hover:bg-sky-500/40 text-[10px] font-bold text-sky-300 border border-sky-500/30 transition">X</a>
+          <button id="btnCopyLink" type="button" title="複製遊戲網址" class="px-2 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/35 text-[10px] font-bold text-cyan-300 border border-cyan-500/40 transition">複製連結</button>
+        </div>
+
+        <!-- Live HUD Summary -->
+        <div class="flex items-center gap-3 sm:gap-5">
         <div class="text-right">
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Score</div>
           <div id="hudScore" class="font-mono-num text-sm sm:text-lg font-bold text-cyan-300">000000</div>
@@ -86,9 +102,10 @@
           <div class="text-[10px] uppercase tracking-wider text-slate-400">Combo</div>
           <div id="hudCombo" class="font-mono-num text-sm sm:text-lg font-bold text-amber-300">0</div>
         </div>
-        <div class="text-right">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">Acc</div>
-          <div id="hudAcc" class="font-mono-num text-sm sm:text-lg font-bold text-emerald-300">100.0%</div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Acc</div>
+            <div id="hudAcc" class="font-mono-num text-sm sm:text-lg font-bold text-emerald-300">100.0%</div>
+          </div>
         </div>
       </div>
     </div>
@@ -307,8 +324,13 @@
     <section class="lg:col-span-7 flex flex-col items-center w-full gap-3">
       <!-- Stats Breakdown (Moved Above Playfield) -->
       <div class="glass-panel rounded-2xl p-3 w-full max-w-xl shadow-xl space-y-2">
-        <div class="flex items-center justify-between text-[11px] px-1">
-          <span class="text-slate-400">曲目時間進度</span>
+        <div class="flex items-center justify-between text-[11px] px-1 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400">曲目時間進度</span>
+            <span id="autoplayBadge" class="hidden font-mono-num text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/70 shadow-sm shadow-fuchsia-500/30 animate-pulse">
+              AUTOPLAY MODE
+            </span>
+          </div>
           <span id="trackTimeDisplay" class="font-mono-num font-bold text-cyan-300">00:00 / 01:36</span>
         </div>
         <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
@@ -355,6 +377,9 @@
               <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">K</span>
               或下方觸控按鍵，在音符到達判定線時按下！
             </p>
+            <div class="mt-5 font-mono-num text-[10px] tracking-widest text-slate-500/80">
+              [ SECRET_PROTOCOL // 請輸入 KONAMI CODE ]
+            </div>
           </div>
         </div>
 
@@ -371,9 +396,9 @@
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v 0.30a2159</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v 0.32b1717</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/05</span>
+          <span class="font-mono-num text-slate-400">2026/12/06</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -390,7 +415,7 @@
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v 0.30a2159';
+      const APP_VERSION = 'v 0.32b1717';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -499,6 +524,7 @@
       const sfxVolumeSlider = document.getElementById('sfxVolumeSlider');
       const sfxVolumeVal = document.getElementById('sfxVolumeVal');
       const trackTimeDisplay = document.getElementById('trackTimeDisplay');
+      const autoplayBadge = document.getElementById('autoplayBadge');
       const trackProgressBar = document.getElementById('trackProgressBar');
       const bpmDisplay = document.getElementById('bpmDisplay');
 
@@ -559,6 +585,9 @@
       let shakeIntensity = 0;
       let comboPopScale = 1;
       let bassPulse = 0;
+      let autoplayMode = false;
+      const KONAMI_SEQ = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
+      let konamiIndex = 0;
 
       let stats = {
         score: 0,
@@ -1247,6 +1276,21 @@
             const progress = (now - n.spawnTime) / totalDur;
             const y = progress * hitY;
 
+            if (autoplayMode && !n.hit && !n.missed && now >= n.targetTime - 0.015) {
+              const autoLane = n.lane;
+              judgeLane(autoLane);
+              lanePressed[autoLane] = true;
+              if (laneBtnEls[autoLane]) laneBtnEls[autoLane].classList.add('active');
+              setTimeout(() => {
+                lanePressed[autoLane] = false;
+                if (laneBtnEls[autoLane]) laneBtnEls[autoLane].classList.remove('active');
+              }, 75);
+              if (n.hit) {
+                notes.splice(i, 1);
+                continue;
+              }
+            }
+
             if (!n.missed && now - n.targetTime > 0.18) {
               n.missed = true;
               stats.miss++;
@@ -1321,6 +1365,15 @@
           pt.alpha -= 0.038;
           pt.size *= 0.97;
           if (pt.alpha <= 0) particles.splice(i, 1);
+        }
+
+        if (autoplayMode && isPlaying) {
+          ctx.save();
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(240, 171, 252, 0.9)';
+          ctx.fillText('● AUTOPLAY MODE ACTIVE', canvasW / 2, 18);
+          ctx.restore();
         }
 
         // Floating Combo Counter & Fever Badge inside Playfield
@@ -1584,8 +1637,12 @@
 
       btnStart.addEventListener('click', startGame);
       btnStop.addEventListener('click', () => {
+        const shouldWhisper = !autoplayMode && (currentDifficulty === 'nightmare' || currentDifficulty === 'hell' || stats.miss >= 5);
         stopGame();
         resetStats();
+        if (shouldWhisper) {
+          showAlert('手速跟不上嗎？試著在開始前輸入 KONAMI CODE...', 'info');
+        }
       });
 
       localAudioEl.addEventListener('loadedmetadata', updateTrackTimeUI);
@@ -1766,8 +1823,39 @@
         if (laneBtnEls[lane]) laneBtnEls[lane].classList.remove('active');
       }
 
+      function updateAutoplayUI() {
+        if (autoplayMode) {
+          autoplayBadge.classList.remove('hidden');
+        } else {
+          autoplayBadge.classList.add('hidden');
+        }
+      }
+
       window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
+
+        // Konami Code detection (only before game starts, outside text inputs)
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (!isPlaying && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          if (e.code.startsWith('Arrow')) e.preventDefault();
+          if (e.code === KONAMI_SEQ[konamiIndex]) {
+            konamiIndex++;
+            if (konamiIndex === KONAMI_SEQ.length) {
+              konamiIndex = 0;
+              autoplayMode = !autoplayMode;
+              updateAutoplayUI();
+              drawFrame();
+              if (autoplayMode) {
+                showAlert('已啟動自動遊玩模式 (Autoplay Mode)！按下「開始遊戲」後網頁將自動精準打擊拍子。', 'info');
+              } else {
+                showAlert('已關閉自動遊玩模式 (Autoplay Mode)，恢復手動遊玩。', 'info');
+              }
+            }
+          } else {
+            konamiIndex = (e.code === KONAMI_SEQ[0]) ? 1 : 0;
+          }
+        }
+
         const lanes = getLanes();
         const lane = lanes.findIndex(l => l.code === e.code);
         if (lane !== -1) {
@@ -1817,6 +1905,54 @@
           btnEditTrackName.textContent = '設定曲名';
         }
       });
+
+      // --- Share & Copy Link ---
+      const SHARE_URL = 'https://free2hk.github.io/';
+      const btnCopyLink = document.getElementById('btnCopyLink');
+      const btnShareIg = document.getElementById('btnShareIg');
+
+      async function copyTextWithFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (_) {}
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      if (btnCopyLink) {
+        btnCopyLink.addEventListener('click', async () => {
+          const ok = await copyTextWithFallback(SHARE_URL);
+          if (ok) {
+            btnCopyLink.textContent = '已複製 ✓';
+            setTimeout(() => { btnCopyLink.textContent = '複製連結'; }, 2000);
+          } else {
+            showAlert(`請手動複製連結：${SHARE_URL}`, 'info');
+          }
+        });
+      }
+
+      if (btnShareIg) {
+        btnShareIg.addEventListener('click', async () => {
+          await copyTextWithFallback(SHARE_URL);
+          showAlert('已複製遊戲連結！請開啟 Instagram 限時動態或貼文貼上分享：https://free2hk.github.io/', 'info');
+          window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+        });
+      }
 
       // --- Init ---
       window.addEventListener('resize', resizeCanvas);
