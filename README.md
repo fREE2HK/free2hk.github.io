@@ -64,7 +64,7 @@
 
 * **Game Framework Concept**: `fREE2HK`
 
-* **Last Updated**: `2026/12/05` (`v 0.32b1717 `)
+* **Last Updated**: `2026/12/06` (`v 0.32b1717 `)
 
 * All visual effects and HTML/JS source code in this game were created by AI purely for personal entertainment and must not be used for commercial purposes.
 
@@ -134,7 +134,7 @@
 
 * **遊戲框架構思**：`fREE2HK`
 
-* **最後更新日期**：`2026/12/05`（`v 0.32b1717 `）
+* **最後更新日期**：`2026/12/06`（`v 0.32b1717 `）
 
 * 此遊戲呈現效果及 HTML 程式碼均由 AI 製作，純粹自娛並不能作為商業用途。
 
