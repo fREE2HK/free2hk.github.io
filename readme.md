@@ -4,7 +4,7 @@
 
 [English](#features) | [繁體中文](#繁體中文說明)
 
-* **Play Online**: [https://free2hk.github.io/](https://www.google.com/search?q=https%3A%2F%2Fwww.google.com%2Furl%3Fsa%3DE%26source%3Dgmail%26q%3Dhttps%3A%2F%2Ffree2hk.github.io%2F)
+* **Play Online**: [https://free2hk.github.io/](https://free2hk.github.io/)
 * **GitHub Repository**: <https://github.com/fREE2HK/free2hk.github.io/tree/main>
 * **Recommended Browsers**: Desktop **Google Chrome** or **Microsoft Edge** on Windows / macOS (full support for browser tab audio capture and low-latency Web Audio API)
 
@@ -65,7 +65,7 @@
 
 > **萬物皆可擷取節奏** —— 一款純前端、由瀏覽器音訊即時驅動的 4 鍵／6 鍵音樂節奏遊戲。
 
-* **線上遊玩**：[https://free2hk.github.io/](https://www.google.com/search?q=https%3A%2F%2Fwww.google.com%2Furl%3Fsa%3DE%26source%3Dgmail%26q%3Dhttps%3A%2F%2Ffree2hk.github.io%2F)
+* **線上遊玩**：[https://free2hk.github.io/](https://free2hk.github.io/)
 * **GitHub 專案主頁**：<https://github.com/fREE2HK/free2hk.github.io/tree/main>
 * **建議瀏覽器**：Windows / macOS 桌面版 **Google Chrome** 或 **Microsoft Edge**（完整支援分頁音訊擷取與低延遲 Web Audio API）
 
