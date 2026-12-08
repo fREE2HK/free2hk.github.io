@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v 0.36b0248 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v0.37c0347 — 萬物皆可擷取節奏</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,8 +50,8 @@
 <body class="flex flex-col min-h-screen">
   <!-- Header -->
   <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-start justify-between gap-2">
+      <div class="flex items-start gap-2.5 min-w-0">
         <div class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
           <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
@@ -65,15 +65,18 @@
               </a>
             </h1>
             <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
-              v 0.36b0248
+              v0.37c0347
             </span>
-            <a href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+            <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
             </a>
+            <button id="btnLangToggle" type="button" title="切換語言 / Switch Language" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/50 transition">
+              繁中 / EN
+            </button>
           </div>
-          <p class="text-[11px] font-medium tracking-wider text-fuchsia-300/90">萬物皆可擷取節奏</p>
+          <p id="headerSubtitle" class="text-[11px] font-medium tracking-wider text-fuchsia-300/90">萬物皆可擷取節奏</p>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5 max-w-[280px] sm:max-w-lg">
-            <span class="text-slate-500 shrink-0">擷取分頁／曲目：</span>
+            <span id="capturedLabel" class="text-slate-500 shrink-0">擷取分頁／曲目：</span>
             <span id="capturedTrackName" class="text-sky-300 font-medium truncate">尚未擷取分頁（內建電音待機中）</span>
             <input id="customTrackInput" type="text" placeholder="輸入正在播放的曲名..." class="hidden bg-slate-900 border border-cyan-500/50 rounded px-1.5 py-0.5 text-[11px] text-sky-200 w-36 sm:w-48 focus:outline-none" />
             <button id="btnEditTrackName" type="button" title="自訂顯示曲名" class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">設定曲名</button>
@@ -81,10 +84,10 @@
         </div>
       </div>
 
-      <!-- Share Links + Live HUD Summary -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+      <!-- Share Links Above Live HUD Summary -->
+      <div class="flex flex-col items-end gap-1.5">
         <div class="flex items-center gap-1 bg-slate-900/80 border border-slate-800 rounded-xl px-2 py-1">
-          <span class="text-[10px] text-slate-400 hidden sm:inline mr-0.5">分享：</span>
+          <span id="shareLabel" class="text-[10px] text-slate-400 hidden sm:inline mr-0.5">分享：</span>
           <a id="shareFb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffree2hk.github.io%2F" target="_blank" rel="noopener noreferrer" title="分享到 Facebook" class="px-1.5 py-0.5 rounded-md bg-blue-600/20 hover:bg-blue-600/40 text-[10px] font-bold text-blue-300 border border-blue-500/30 transition">FB</a>
           <a id="shareThreads" href="https://www.threads.net/intent/post?text=Pulse%20Anything%20Rhythm%20%E2%80%94%20%E8%90%AC%E7%89%A9%E7%9A%86%E5%8F%AF%E6%93%B7%E5%8F%96%E7%AF%80%E5%A5%8F%20https%3A%2F%2Ffree2hk.github.io%2F" target="_blank" rel="noopener noreferrer" title="分享到 Threads" class="px-1.5 py-0.5 rounded-md bg-slate-700/60 hover:bg-slate-600 text-[10px] font-bold text-slate-100 border border-slate-600 transition">Threads</a>
           <button id="btnShareIg" type="button" title="複製連結並開啟 Instagram 分享" class="px-1.5 py-0.5 rounded-md bg-pink-600/20 hover:bg-pink-600/40 text-[10px] font-bold text-pink-300 border border-pink-500/30 transition">IG</button>
@@ -118,7 +121,7 @@
       <!-- Audio Source Card -->
       <div class="glass-panel rounded-2xl p-3.5 sm:p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">1. 選擇音樂來源</h2>
+          <h2 id="titleAudioSource" class="text-xs font-bold uppercase tracking-wider text-slate-300">1. 選擇音樂來源</h2>
           <span id="sourceStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">待機中</span>
         </div>
 
@@ -137,7 +140,7 @@
 
         <!-- Panel: Demo Synth -->
         <div id="panelDemo" class="space-y-2.5">
-          <label class="block text-xs text-slate-300 font-medium" for="demoSelect">選擇內建曲目（純 Web Audio 即時合成）</label>
+          <label id="demoSelectLabel" class="block text-xs text-slate-300 font-medium" for="demoSelect">選擇內建曲目（純 Web Audio 即時合成）</label>
           <select id="demoSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400">
             <option value="0">01. Neon Horizon — 120 BPM（均衡四拍電子）</option>
             <option value="1">02. Cyber Drift — 138 BPM（高速 Synthwave）</option>
@@ -152,7 +155,7 @@
             <option value="10">11. Solar Flare — 132 BPM（明亮 Electro House）</option>
             <option value="11">12. Deep Abyss — 98 BPM（深沉 Dubstep 脈衝）</option>
           </select>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
+          <p id="demoHintText" class="text-[11px] text-slate-400 leading-relaxed">
             無需上傳檔案或授權，按下開始即可直接試玩節拍同步。
           </p>
         </div>
@@ -160,11 +163,11 @@
         <!-- Panel: Local Audio File -->
         <div id="panelFile" class="hidden space-y-2.5">
           <label for="audioFileInput" class="flex flex-col items-center justify-center w-full py-4 px-3 border-2 border-dashed border-slate-700 hover:border-cyan-400/70 rounded-xl bg-slate-900/60 cursor-pointer transition text-center">
-            <span class="text-xs font-semibold text-cyan-300">點擊選擇 MP3 / WAV / OGG / M4A</span>
+            <span id="filePickLabel" class="text-xs font-semibold text-cyan-300">點擊選擇 MP3 / WAV / OGG / M4A</span>
             <span id="fileNameLabel" class="text-[11px] text-slate-400 mt-1 truncate max-w-full">尚未選擇檔案</span>
           </label>
           <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
-          <p class="text-[11px] text-slate-400 leading-relaxed">
+          <p id="fileHintText" class="text-[11px] text-slate-400 leading-relaxed">
             系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。
           </p>
         </div>
@@ -175,10 +178,7 @@
             擷取瀏覽器分頁音訊<br><span class="text-[11px] font-medium text-indigo-100/90">（YouTube / Spotify 等）</span>
           </button>
           <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 text-[11px] text-slate-300 space-y-1 leading-relaxed">
-            <p class="font-semibold text-cyan-300">使用方式（建議在 Windows Chrome / Edge 開啟）：</p>
-            <p>1. 在另一個瀏覽器分頁播放想玩的音樂。</p>
-            <p>2. 點擊上方按鈕，選擇該分頁並勾選「分享分頁音訊」。</p>
-            <p class="text-amber-300/90">註：Chrome／Edge 基於跨分頁隱私限制，通常僅會回傳「Tab audio」而隱藏實際歌名；如需在上方顯示歌名，可點擊標題旁的「設定曲名」自行輸入。</p>
+            <div id="browserGuideBox" class="space-y-1"><p class="font-semibold text-cyan-300">使用方式（建議在 Windows Chrome / Edge 開啟）：</p><p>1. 在另一個瀏覽器分頁播放想玩的音樂。</p><p>2. 點擊上方按鈕，選擇該分頁並勾選「分享分頁音訊」。</p><p class="text-amber-300/90">註：Chrome／Edge 基於跨分頁隱私限制，通常僅會回傳「Tab audio」而隱藏實際歌名；如需在上方顯示歌名，可點擊標題旁的「設定曲名」自行輸入。</p></div>
           </div>
         </div>
 
@@ -189,7 +189,7 @@
       <!-- 3. Visual Theme Switcher -->
       <div class="glass-panel rounded-2xl p-3.5 shadow-xl space-y-2">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">視覺主題配色</h2>
+          <h2 id="titleThemes" class="text-xs font-bold uppercase tracking-wider text-slate-300">視覺主題配色</h2>
           <span id="themeNameLabel" class="text-[11px] font-semibold text-cyan-300">賽博霓虹</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
@@ -211,24 +211,24 @@
       <!-- 1. Live Performance Meter -->
       <div class="glass-panel rounded-2xl p-3.5 shadow-xl space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">即時節奏表現分析</h2>
+          <h2 id="titlePerf" class="text-xs font-bold uppercase tracking-wider text-slate-300">即時節奏表現分析</h2>
           <span id="multDisplay" class="font-mono-num text-[11px] font-bold text-amber-300">1.0x 倍率</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 px-2.5 py-2">
-            <div class="text-[10px] text-slate-400">點擊速度 (NPS)</div>
+            <div id="labelNps" class="text-[10px] text-slate-400">點擊速度 (NPS)</div>
             <div id="npsDisplay" class="font-mono-num text-sm font-bold text-cyan-300 mt-0.5">0.0 /s</div>
           </div>
           <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 px-2.5 py-2">
-            <div class="text-[10px] text-slate-400">平均打擊偏移</div>
+            <div id="labelAvgOffset" class="text-[10px] text-slate-400">平均打擊偏移</div>
             <div id="avgOffsetDisplay" class="font-mono-num text-xs font-bold text-emerald-300 mt-0.5">0 ms (精準)</div>
           </div>
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
-            <span>偏早 -180ms</span>
+            <span id="labelEarly">偏早 -180ms</span>
             <span>0</span>
-            <span>偏晚 +180ms</span>
+            <span id="labelLate">偏晚 +180ms</span>
           </div>
           <div class="relative w-full h-2 bg-slate-950 rounded-full border border-slate-800 overflow-hidden">
             <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-600 -translate-x-1/2"></div>
@@ -239,20 +239,27 @@
 
       <!-- 3. Quick Shortcuts & Controls -->
       <div class="glass-panel rounded-2xl p-3.5 shadow-xl space-y-2">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">單鍵快捷控制</h2>
+        <h2 id="titleQuickCtrl" class="text-xs font-bold uppercase tracking-wider text-slate-300">單鍵快捷控制</h2>
         <div class="grid grid-cols-2 gap-1.5">
           <button id="btnQuickPause" type="button" class="py-2 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 transition flex items-center justify-between">
-            <span>暫停／繼續</span>
+            <span id="labelQuickPause">暫停／繼續</span>
             <kbd class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 border border-slate-700">Space</kbd>
           </button>
           <button id="btnQuickRestart" type="button" class="py-2 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 transition flex items-center justify-between">
-            <span>快速重開</span>
+            <span id="labelQuickRestart">快速重開</span>
             <kbd class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-700">R</kbd>
           </button>
         </div>
         <button id="btnFullscreen" type="button" class="w-full py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-[11px] font-semibold text-sky-300 border border-slate-700/80 transition">
           切換全螢幕遊玩
         </button>
+      </div>
+
+      <!-- Sister Project: Guitar Anything Rhythm -->
+      <div class="glass-panel rounded-2xl p-3 shadow-xl">
+        <a id="guitarPromoLink" href="https://free2hk.github.io/Guitar-Anything-Rhythm/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 hover:from-fuchsia-500/35 hover:to-indigo-500/35 border border-fuchsia-400/50 text-fuchsia-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-fuchsia-500/10 transition">
+          🎸 試玩 Guitar Anything Rhythm
+        </a>
       </div>
     </section>
 
@@ -262,7 +269,7 @@
       <div class="glass-panel rounded-2xl p-3 w-full shadow-xl space-y-2">
         <div class="flex items-center justify-between text-[11px] px-1 gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-slate-400">曲目時間進度</span>
+            <span id="labelTrackProgress" class="text-slate-400">曲目時間進度</span>
             <span id="autoplayBadge" class="hidden font-mono-num text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/70 shadow-sm shadow-fuchsia-500/30 animate-pulse">
               AUTOPLAY MODE
             </span>
@@ -305,7 +312,7 @@
           <!-- Overlay prompt when idle -->
           <div id="idleOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-slate-950/60 backdrop-blur-[2px] pointer-events-none">
             <div id="overlayModeTag" class="text-xs uppercase tracking-widest text-cyan-400 font-bold mb-1">4-KEY RHYTHM ENGINE</div>
-            <div class="text-lg sm:text-xl font-extrabold text-white mb-2">準備好跟著音樂節拍點擊了嗎？</div>
+            <div id="overlayTitle" class="text-lg sm:text-xl font-extrabold text-white mb-2">準備好跟著音樂節拍點擊了嗎？</div>
             <p id="overlayKeyHint" class="text-xs text-slate-300 max-w-xs leading-relaxed">
               使用鍵盤 <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span>
               <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span>
@@ -329,33 +336,33 @@
       <!-- Gameplay Settings & Transport -->
       <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. 按鍵模式與同步設定</h2>
+          <h2 id="titleSettings" class="text-xs font-bold uppercase tracking-wider text-slate-300">2. 按鍵模式與同步設定</h2>
           <span id="bpmDisplay" class="font-mono-num text-[11px] text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded-md">120 BPM</span>
         </div>
 
         <!-- Key Mode Selector (4-Key vs 6-Key) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <div class="text-[11px] text-slate-400 mb-1.5">軌道與按鍵模式</div>
+            <div id="labelKeyMode" class="text-[11px] text-slate-400 mb-1.5">軌道與按鍵模式</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-keys="4" class="keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
-                4 鍵 (DFJK)
+              <button type="button" data-keys="4" class="keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
+                4 鍵<br><span class="text-[11px] font-mono-num">(DFJK)</span>
               </button>
-              <button type="button" data-keys="6" class="keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-                6 鍵 (SDFJKL)
+              <button type="button" data-keys="6" class="keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
+                6 鍵<br><span class="text-[11px] font-mono-num">(SDFJKL)</span>
               </button>
             </div>
           </div>
           <div>
-            <div class="text-[11px] text-slate-400 mb-1.5">節拍擷取頻段</div>
+            <div id="labelSpecMode" class="text-[11px] text-slate-400 mb-1.5">節拍擷取頻段</div>
             <div class="grid grid-cols-2 gap-1.5">
               <div class="relative flex items-center">
-                <button type="button" data-spec="full" class="specmode-btn w-full py-2.5 pl-2 pr-6 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
-                  全頻段
+                <button type="button" data-spec="full" class="specmode-btn w-full py-2.5 pl-1.5 pr-5 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">
+                  全頻段<br><span class="text-[10px] font-mono-num whitespace-nowrap">Full Band</span>
                 </button>
                 <span tabindex="0" class="group absolute right-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
                   ?
-                  <span class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full right-0 mb-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                  <span id="tooltipFullBand" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute top-full right-0 mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
                     <span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制（v 0.36）</span>
                     即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>
                     • <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>
@@ -366,12 +373,12 @@
                 </span>
               </div>
               <div class="relative flex items-center">
-                <button type="button" data-spec="vocal" class="specmode-btn w-full py-2.5 pl-2 pr-6 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
-                  純人聲頻段
+                <button type="button" data-spec="vocal" class="specmode-btn w-full py-2.5 pl-1.5 pr-5 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">
+                  純人聲<br><span class="text-[10px] font-mono-num whitespace-nowrap">Vocal Only</span>
                 </button>
                 <span tabindex="0" class="group absolute right-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-fuchsia-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
                   ?
-                  <span class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full right-0 mb-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-fuchsia-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                  <span id="tooltipVocalOnly" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute top-full right-0 mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-fuchsia-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
                     <span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜取樣機制（300–3,600 Hz）</span>
                     過濾低頻大鼓與高頻鈸聲，僅針對人聲頻率進行 <b>18 幀</b>突波分析、動態門檻自適應、軌道均衡與稀疏補拍：<br>
                     • <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>
@@ -386,27 +393,18 @@
           </div>
         </div>
 
-        <!-- Difficulty -->
-        <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
-          <button type="button" data-diff="easy" class="diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">簡單 Easy</button>
-          <button type="button" data-diff="normal" class="diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">標準 Normal</button>
-          <button type="button" data-diff="hard" class="diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">困難 Hard</button>
-          <button type="button" data-diff="nightmare" class="diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-amber-950/50 text-amber-300 border border-amber-500/40 hover:border-amber-400 transition">惡夢</button>
-          <button type="button" data-diff="hell" class="diff-btn py-2.5 px-1.5 rounded-xl text-xs font-extrabold bg-rose-950/70 text-rose-400 border border-rose-500/70 hover:bg-rose-900/70 shadow-sm shadow-rose-500/20 transition">地獄 最變態</button>
-        </div>
-
         <!-- Sliders -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-1">
           <div>
             <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-              <span>音符下落速度</span>
+              <span id="labelNoteSpeed">音符下落速度</span>
               <span id="speedVal" class="font-mono-num text-cyan-300">520 px/s</span>
             </div>
             <input id="speedSlider" type="range" min="320" max="960" step="20" value="520" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
           </div>
           <div>
             <div class="flex justify-between text-[11px] text-slate-300 mb-1">
-              <span>靈敏度（節拍密度）</span>
+              <span id="labelSens">靈敏度（節拍密度）</span>
               <span id="sensVal" class="font-mono-num text-cyan-300">1.35x</span>
             </div>
             <input id="sensSlider" type="range" min="0.85" max="1.80" step="0.05" value="1.35" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
@@ -419,22 +417,22 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
                 <input id="lookaheadToggle" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400" />
-                <span>音訊預讀同步（延遲對齊落點）</span>
+                <span id="labelLookahead">音訊預讀同步（延遲對齊落點）</span>
               </label>
               <span id="syncOffsetVal" class="font-mono-num text-[11px] text-cyan-300">0 ms（預設）</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[10px] text-slate-400 shrink-0">提前 -1000ms</span>
+              <span id="labelSyncEarly" class="text-[10px] text-slate-400 shrink-0">提前 -1000ms</span>
               <input id="syncOffsetSlider" type="range" min="-1000" max="1000" step="100" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-              <span class="text-[10px] text-slate-400 shrink-0">延遲 +1000ms</span>
+              <span id="labelSyncLate" class="text-[10px] text-slate-400 shrink-0">延遲 +1000ms</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/60 rounded-xl px-2.5 py-2 border border-slate-800/80">
             <div class="flex items-center gap-1.5">
-              <span class="text-[11px] text-slate-400">主音量</span>
+              <span id="labelMainVol" class="text-[11px] text-slate-400">主音量</span>
               <span tabindex="0" class="group relative inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
                 ?
-                <span class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-64 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                <span id="tooltipMainVol" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-64 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
                   預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。
                 </span>
               </span>
@@ -453,31 +451,46 @@
           <!-- Unified Key SFX Selector (10 Distinct Audition Presets) -->
           <div class="bg-slate-900/60 rounded-xl px-2.5 py-2 border border-slate-800/80 space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-300 font-medium">統一按鍵音效（點擊試聽並套用）</span>
-              <span id="sfxPresetLabel" class="text-fuchsia-300 font-semibold">01. 清脆木魚</span>
+              <span id="labelHitSfxTitle" class="text-slate-300 font-medium">統一按鍵音效（點擊試聽並套用）</span>
+              <span id="sfxPresetLabel" class="text-fuchsia-300 font-semibold">🎵 清脆木魚</span>
             </div>
             <div id="sfxPresetGrid" class="grid grid-cols-5 gap-1">
-              <button type="button" data-sfx="0" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/60 transition truncate">1. 木魚</button>
-              <button type="button" data-sfx="1" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">2. 重低鼓</button>
-              <button type="button" data-sfx="2" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">3. 街機鈴</button>
-              <button type="button" data-sfx="3" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">4. 雷射</button>
-              <button type="button" data-sfx="4" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">5. 拍手</button>
-              <button type="button" data-sfx="5" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">6. 青軸</button>
-              <button type="button" data-sfx="6" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">7. 8-Bit</button>
-              <button type="button" data-sfx="7" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">8. 鈸聲</button>
-              <button type="button" data-sfx="8" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">9. 拇指琴</button>
-              <button type="button" data-sfx="9" class="sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">10. 牛鈴</button>
+              <button type="button" data-sfx="0" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/60 transition truncate">🎵 木魚</button>
+              <button type="button" data-sfx="1" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">🥁 重低鼓</button>
+              <button type="button" data-sfx="2" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">🔔 街機鈴</button>
+              <button type="button" data-sfx="3" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">⚡ 雷射</button>
+              <button type="button" data-sfx="4" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">👏 拍手</button>
+              <button type="button" data-sfx="5" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">⌨️ 青軸</button>
+              <button type="button" data-sfx="6" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">👾 8-Bit</button>
+              <button type="button" data-sfx="7" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">💿 鈸聲</button>
+              <button type="button" data-sfx="8" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">🎹 拇指琴</button>
+              <button type="button" data-sfx="9" class="sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate">🛎️ 牛鈴</button>
             </div>
           </div>
         </div>
 
-        <!-- Play / Pause / Reset -->
-        <div class="grid grid-cols-3 gap-3 pt-2">
-          <button id="btnStart" type="button" class="col-span-2 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-extrabold text-base shadow-lg shadow-cyan-500/25 transition">
-            開始遊戲
+        <!-- Difficulty -->
+        <div class="bg-slate-900/60 rounded-xl px-2.5 py-2 border border-slate-800/80 space-y-1.5">
+          <div id="labelDiffTitle" class="text-[11px] text-slate-300 font-medium">難度選擇</div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+            <button type="button" data-diff="easy" class="diff-btn py-2.5 px-1 rounded-xl text-xs font-semibold leading-tight bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">簡單<br>Easy</button>
+            <button type="button" data-diff="normal" class="diff-btn py-2.5 px-1 rounded-xl text-xs font-semibold leading-tight bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">標準<br>Normal</button>
+            <button type="button" data-diff="hard" class="diff-btn py-2.5 px-1 rounded-xl text-xs font-semibold leading-tight bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition">困難<br>Hard</button>
+            <button type="button" data-diff="nightmare" class="diff-btn py-2.5 px-1 rounded-xl text-xs font-semibold leading-tight bg-amber-950/50 text-amber-300 border border-amber-500/40 hover:border-amber-400 transition">惡夢<br>Nightmare</button>
+            <button type="button" data-diff="hell" class="diff-btn py-2.5 px-1 rounded-xl text-xs font-extrabold leading-tight bg-rose-950/70 text-rose-400 border border-rose-500/70 hover:bg-rose-900/70 shadow-sm shadow-rose-500/20 transition">地獄<br>Hell</button>
+          </div>
+        </div>
+
+        <!-- Play / Hold Toggle / Stop -->
+        <div class="grid grid-cols-12 gap-2 pt-2">
+          <button id="btnStart" type="button" class="col-span-5 py-3.5 px-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition whitespace-nowrap">
+            ▶ 開始遊戲
           </button>
-          <button id="btnStop" type="button" class="py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-700 transition">
-            停止 / 重置
+          <button id="btnToggleHold" type="button" title="切換是否啟用長按音符（Hold Notes）玩法" class="col-span-4 py-2 px-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 font-bold text-[11px] sm:text-xs leading-tight border border-slate-700 transition">
+            ⏳ 長按音符<br><span class="text-[10px] font-medium opacity-80">狀態：關</span>
+          </button>
+          <button id="btnStop" type="button" class="col-span-3 py-3.5 px-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] sm:text-xs border border-slate-700 transition whitespace-nowrap">
+            ⏹ 停止/重置
           </button>
         </div>
       </div>
@@ -485,15 +498,15 @@
   </main>
 
   <!-- Footer: Author & Open License Notice -->
-  <footer class="w-full border-t border-slate-800/80 bg-slate-950/75 py-3 px-4 mt-auto">
+  <footer id="appFooter" class="w-full border-t border-slate-800/80 bg-slate-950/75 py-3 px-4 mt-auto">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400">
       <div class="space-y-0.5">
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v 0.36b0248</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37c0347</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/08</span>
+          <span class="font-mono-num text-slate-400">2026/12/09</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -510,7 +523,7 @@
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v 0.36b0248';
+      const APP_VERSION = 'v0.37c0347';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -635,6 +648,7 @@
       const bpmDisplay = document.getElementById('bpmDisplay');
 
       const btnStart = document.getElementById('btnStart');
+      const btnToggleHold = document.getElementById('btnToggleHold');
       const btnStop = document.getElementById('btnStop');
 
       const statPerfect = document.getElementById('statPerfect');
@@ -724,16 +738,16 @@
       let sfxEnabled = true;
       let sfxPresetIndex = 0;
       const SFX_PRESET_NAMES = [
-        '01. 清脆木魚',
-        '02. 厚實重低鼓',
-        '03. 街機金屬鈴',
-        '04. 賽博雷射',
-        '05. 清脆拍手',
-        '06. 機械鍵盤青軸',
-        '07. 8-Bit 金幣',
-        '08. 緊湊銅鈸',
-        '09. 柔和拇指琴',
-        '10. 808 牛鈴'
+        '🎵 清脆木魚',
+        '🥁 厚實重低鼓',
+        '🔔 街機金屬鈴',
+        '⚡ 賽博雷射',
+        '👏 清脆拍手',
+        '⌨️ 機械鍵盤青軸',
+        '👾 8-Bit 金幣',
+        '💿 緊湊銅鈸',
+        '🎹 柔和拇指琴',
+        '🛎️ 808 牛鈴'
       ];
 
       let currentDifficulty = 'normal';
@@ -763,6 +777,8 @@
       const lastSpawnAt = [0, 0, 0, 0, 0, 0];
       let globalEnergyHistory = [];
       let lastGlobalSpawnAt = 0;
+      let holdNotesEnabled = false;
+      let lastHoldSpawnAt = 0;
       let laneSpawnCounts = [0, 0, 0, 0, 0, 0];
       let lastChosenLane = -1;
       let consecutiveSameLane = 0;
@@ -840,7 +856,7 @@
           capturedTrackName.textContent = hasFileLoaded ? fileNameLabel.textContent : '尚未選擇本機音樂檔';
         } else {
           const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
-          capturedTrackName.textContent = `內建曲目：${track.name} (${track.bpm} BPM)`;
+          capturedTrackName.textContent = currentLang === 'en' ? `Synth: ${track.name} (${track.bpm} BPM)` : `內建曲目：${track.name} (${track.bpm} BPM)`;
         }
       }
 
@@ -870,7 +886,11 @@
         });
 
         overlayModeTag.textContent = `${laneCount}-KEY ${spectrumMode === 'vocal' ? 'VOCAL FOCUS' : 'RHYTHM'} ENGINE`;
-        if (laneCount === 4) {
+        if (currentLang === 'en') {
+          overlayKeyHint.innerHTML = laneCount === 4
+            ? 'Press <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">K</span> or tap the keys below when notes reach the line!'
+            : 'Press <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-emerald-300">S</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-rose-300">K</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">L</span> or tap the keys below when notes reach the line!';
+        } else if (laneCount === 4) {
           overlayKeyHint.innerHTML = '使用鍵盤 <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">K</span> 或下方觸控按鍵，在音符到達判定線時按下！';
         } else {
           overlayKeyHint.innerHTML = '使用鍵盤 <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-emerald-300">S</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">D</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-indigo-300">F</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-fuchsia-300">J</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-rose-300">K</span> <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-amber-300">L</span> 或下方觸控按鍵，在音符到達判定線時按下！';
@@ -943,7 +963,7 @@
 
         // Live Performance Meter
         const mult = 1 + Math.min(2.0, Math.floor(stats.combo / 10) * 0.1);
-        multDisplay.textContent = mult.toFixed(1) + 'x 倍率';
+        multDisplay.textContent = mult.toFixed(1) + (currentLang === 'en' ? 'x Mult' : 'x 倍率');
 
         const perfNow = performance.now();
         recentHitTimes = recentHitTimes.filter(t => perfNow - t <= 2000);
@@ -951,13 +971,13 @@
         npsDisplay.textContent = nps.toFixed(1) + ' /s';
 
         if (recentOffsetsMs.length === 0) {
-          avgOffsetDisplay.textContent = '0 ms (精準)';
+          avgOffsetDisplay.textContent = currentLang === 'en' ? '0 ms (Exact)' : '0 ms (精準)';
           avgOffsetDisplay.className = 'font-mono-num text-xs font-bold text-emerald-300 mt-0.5';
           offsetIndicatorDot.style.left = '50%';
         } else {
           const avgMs = Math.round(recentOffsetsMs.reduce((a, b) => a + b, 0) / recentOffsetsMs.length);
           const absMs = Math.abs(avgMs);
-          const tag = absMs <= 12 ? '精準' : (avgMs < 0 ? '偏早' : '偏晚');
+          const tag = currentLang === 'en' ? (absMs <= 12 ? 'Exact' : (avgMs < 0 ? 'Early' : 'Late')) : (absMs <= 12 ? '精準' : (avgMs < 0 ? '偏早' : '偏晚'));
           avgOffsetDisplay.textContent = `${avgMs > 0 ? '+' : ''}${avgMs} ms (${tag})`;
           avgOffsetDisplay.className = absMs <= 18
             ? 'font-mono-num text-xs font-bold text-emerald-300 mt-0.5'
@@ -1007,6 +1027,7 @@
         bassPulse = 0;
         globalEnergyHistory = [];
         lastGlobalSpawnAt = 0;
+        lastHoldSpawnAt = 0;
         lastChosenLane = -1;
         consecutiveSameLane = 0;
         for (let i = 0; i < 6; i++) {
@@ -1185,6 +1206,40 @@
         playSfxPreset(sfxPresetIndex, scale);
       }
 
+      function playHoldTickSfx(progress) {
+        if (!sfxEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const out = sfxGain || audioCtx.destination;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620 + Math.min(1, Math.max(0, progress)) * 520, now);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+        osc.connect(g);
+        g.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.035);
+      }
+
+      function playHoldFinishSfx() {
+        if (!sfxEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const out = sfxGain || audioCtx.destination;
+        [1046.50, 1567.98].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+          g.gain.setValueAtTime(0.22, now + idx * 0.035);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.18);
+          osc.connect(g);
+          g.connect(out);
+          osc.start(now + idx * 0.035);
+          osc.stop(now + idx * 0.035 + 0.20);
+        });
+      }
+
       function triggerDemoVoice(voiceType, time, freq) {
         if (!audioCtx || !masterGain) return;
         if (voiceType === 'kick') {
@@ -1246,6 +1301,41 @@
         }
       }
 
+      function isLaneBlockedByHold(lane, targetTime) {
+        return notes.some(n =>
+          n.lane === lane &&
+          (n.holdDur || 0) > 0 &&
+          !n.missed &&
+          !n.holdCompleted &&
+          !n.holdReleased &&
+          targetTime <= (n.targetTime + n.holdDur + 0.15)
+        );
+      }
+
+      function maybeCreateHoldDuration(now, energyRatio = 1.2) {
+        if (!holdNotesEnabled) return 0;
+        if (now - lastHoldSpawnAt < 5.0) return 0;
+        const hasActiveHold = notes.some(n => n.holdDur > 0 && !n.missed && !n.holdCompleted && !n.holdReleased);
+        if (hasActiveHold) return 0;
+        if (Math.random() < 0.26) {
+          lastHoldSpawnAt = now;
+          if (sourceMode === 'demo') {
+            const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+            const beatSec = 60 / (track.bpm || 120);
+            const multipliers = [1.0, 1.5, 2.0];
+            const pick = multipliers[Math.floor(Math.random() * multipliers.length)];
+            return Math.max(0.38, Math.min(1.40, beatSec * pick));
+          }
+          // Live audio: combine energy intensity + random short/medium/long tier (0.38s - 1.45s)
+          const r = Math.random();
+          const boost = Math.max(0, Math.min(0.45, (energyRatio - 1.1) * 0.35));
+          if (r < 0.35) return 0.38 + Math.random() * 0.22;         // Short accent (0.38-0.60s)
+          if (r < 0.78) return 0.65 + Math.random() * 0.32 + boost * 0.4; // Medium (0.65-1.15s)
+          return Math.min(1.45, 1.00 + Math.random() * 0.35 + boost * 0.3); // Long hold (1.00-1.45s)
+        }
+        return 0;
+      }
+
       function startDemoSequencer() {
         stopDemoSequencer();
         const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
@@ -1268,8 +1358,10 @@
             if (track.hatPattern[step]) triggerDemoVoice('hat', audioAt, 0);
             if (track.melodyPattern[step]) {
               const noteFreq = track.notes[demoStep % track.notes.length];
-              const vLane = Math.min(laneCount - 1, Math.floor(((noteFreq - 190) / 360) * laneCount));
-              notes.push({ lane: Math.max(0, vLane), spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              const vLane = Math.max(0, Math.min(laneCount - 1, Math.floor(((noteFreq - 190) / 360) * laneCount)));
+              if (!isLaneBlockedByHold(vLane, playAt)) {
+                notes.push({ lane: vLane, spawnTime: now, targetTime: playAt, holdDur: maybeCreateHoldDuration(now), holding: false, holdCompleted: false, holdReleased: false, lastTickAt: 0, hit: false, missed: false });
+              }
               triggerDemoVoice('melody', audioAt, noteFreq);
             }
           } else if (laneCount === 4) {
@@ -1283,7 +1375,9 @@
             }
             if (track.melodyPattern[step]) {
               const noteFreq = track.notes[demoStep % track.notes.length];
-              notes.push({ lane: 2, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              if (!isLaneBlockedByHold(2, playAt)) {
+                notes.push({ lane: 2, spawnTime: now, targetTime: playAt, holdDur: maybeCreateHoldDuration(now), holding: false, holdCompleted: false, holdReleased: false, lastTickAt: 0, hit: false, missed: false });
+              }
               triggerDemoVoice('melody', audioAt, noteFreq);
             }
             if (track.hatPattern[step]) {
@@ -1304,7 +1398,9 @@
             if (track.melodyPattern[step]) {
               const noteFreq = track.notes[demoStep % track.notes.length];
               const melLane = noteFreq >= 340 ? 4 : 3;
-              notes.push({ lane: melLane, spawnTime: now, targetTime: playAt, hit: false, missed: false });
+              if (!isLaneBlockedByHold(melLane, playAt)) {
+                notes.push({ lane: melLane, spawnTime: now, targetTime: playAt, holdDur: maybeCreateHoldDuration(now), holding: false, holdCompleted: false, holdReleased: false, lastTickAt: 0, hit: false, missed: false });
+              }
               triggerDemoVoice('melody', audioAt, noteFreq);
             }
             if (track.hatPattern[step]) {
@@ -1402,7 +1498,7 @@
           const floorVal = Math.max(9, lanes[lane].floor * adaptiveScale * diffMult);
           const energy = laneEnergies[lane];
           const avg = laneAvgs[lane];
-          const cooldownOk = (now - lastSpawnAt[lane] >= laneCooldown);
+          const cooldownOk = (now - lastSpawnAt[lane] >= laneCooldown) && !isLaneBlockedByHold(lane, now + travel);
 
           if (cooldownOk && energy > Math.max(8, floorVal * 0.6)) {
             readyLanes.push({ lane, energy, avg, floorVal });
@@ -1418,7 +1514,7 @@
             const deficit = Math.max(-4, Math.min(6, avgSpawnCount - laneSpawnCounts[lane]));
             const balanceBonus = 1 + deficit * 0.12;
             const score = ratio * repeatFactor * balanceBonus;
-            candidates.push({ lane, score });
+            candidates.push({ lane, score, ratio });
           }
         }
 
@@ -1454,7 +1550,8 @@
         lastGlobalSpawnAt = now;
         for (let i = 0; i < pickCount; i++) {
           const chosen = candidates[i].lane;
-          lastSpawnAt[chosen] = now;
+          const holdDur = i === 0 ? maybeCreateHoldDuration(now, candidates[i].ratio || 1.2) : 0;
+          lastSpawnAt[chosen] = holdDur > 0 ? (now + holdDur + 0.15) : now;
           laneSpawnCounts[chosen]++;
           if (chosen === lastChosenLane) {
             consecutiveSameLane++;
@@ -1466,6 +1563,11 @@
             lane: chosen,
             spawnTime: now,
             targetTime: now + travel,
+            holdDur,
+            holding: false,
+            holdCompleted: false,
+            holdReleased: false,
+            lastTickAt: 0,
             hit: false,
             missed: false
           });
@@ -1498,6 +1600,10 @@
         if (bestIdx !== -1 && bestDiff <= 0.18) {
           const note = notes[bestIdx];
           note.hit = true;
+          if (note.holdDur > 0) {
+            note.holding = true;
+            note.lastTickAt = now;
+          }
           let label = 'OK';
           let pts = 50;
           let color = '#fbbf24';
@@ -1690,11 +1796,7 @@
           ctx.roundRect(i * laneW + padX, hitY - 11, laneW - padX * 2, 22, 8);
           ctx.stroke();
 
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.7)';
-          ctx.font = '700 12px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(lanes[i].label, cx, hitY + 26);
+
         }
 
         if (isPlaying && !isPaused && audioCtx) {
@@ -1720,30 +1822,108 @@
 
           for (let i = notes.length - 1; i >= 0; i--) {
             const n = notes[i];
-            if (n.hit) {
+            const isHold = (n.holdDur || 0) > 0;
+            if (n.hit && (!isHold || n.holdCompleted)) {
               notes.splice(i, 1);
               continue;
             }
             const totalDur = Math.max(0.1, n.targetTime - n.spawnTime);
             const progress = (now - n.spawnTime) / totalDur;
             const y = progress * hitY;
+            const tailY = isHold ? ((now - n.spawnTime - n.holdDur) / totalDur) * hitY : y;
+
+            // Active Hold Note tick & completion logic
+            const holdProgress = isHold && n.holding
+              ? Math.max(0, Math.min(1, (now - n.targetTime) / Math.max(0.1, n.holdDur)))
+              : 0;
+            if (isHold && n.holding && !n.holdCompleted) {
+              const cx = n.lane * laneW + laneW / 2;
+              if (autoplayMode || lanePressed[n.lane]) {
+                laneFlashes[n.lane] = Math.max(laneFlashes[n.lane], 0.72 + holdProgress * 0.25);
+                if (now - n.lastTickAt >= 0.11) {
+                  n.lastTickAt = now;
+                  stats.score += 35;
+                  playHoldTickSfx(holdProgress);
+                  for (let sp = 0; sp < 8; sp++) {
+                    const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+                    const spd = 2.2 + Math.random() * 4.2;
+                    particles.push({
+                      x: cx + (Math.random() - 0.5) * 24,
+                      y: hitY,
+                      vx: Math.cos(ang) * spd,
+                      vy: Math.sin(ang) * spd - 1.2,
+                      color: sp % 3 === 0 ? '#ffffff' : (sp % 3 === 1 ? '#fde047' : lanes[n.lane].color),
+                      size: 2.8 + Math.random() * 3.6,
+                      alpha: 1
+                    });
+                  }
+                  updateHud();
+                }
+                if (now >= n.targetTime + n.holdDur) {
+                  n.holding = false;
+                  n.holdCompleted = true;
+                  stats.score += 100;
+                  playHoldFinishSfx();
+                  shakeIntensity = Math.min(8, shakeIntensity + 4.8);
+                  effects.push({ x: cx, y: hitY, color: lanes[n.lane].color, radius: 16, alpha: 1, maxW: 4.5 });
+                  effects.push({ x: cx, y: hitY, color: '#ffffff', radius: 8, alpha: 0.95, maxW: 3 });
+
+                  // Full-height Finish Lightning Arcs + 28 Burst Particles
+                  const maxH = Math.max(80, hitY - 16);
+                  for (let b = 0; b < 2; b++) {
+                    const pts = [{ x: cx + (Math.random() - 0.5) * 14, y: hitY }];
+                    for (let sg = 1; sg <= 13; sg++) {
+                      pts.push({
+                        x: cx + (Math.random() - 0.5) * (laneW * 0.78),
+                        y: Math.max(12, hitY - (maxH * (sg / 13)))
+                      });
+                    }
+                    bolts.push({ pts, color: lanes[n.lane].color, alpha: 1, width: 3.4 });
+                  }
+                  for (let p = 0; p < 28; p++) {
+                    const angle = -Math.PI + Math.random() * Math.PI * 2;
+                    const spd = 3.5 + Math.random() * 5.5;
+                    particles.push({
+                      x: cx + (Math.random() - 0.5) * 24,
+                      y: hitY + (Math.random() - 0.5) * 8,
+                      vx: Math.cos(angle) * spd,
+                      vy: Math.sin(angle) * spd - 2.0,
+                      color: p % 4 === 0 ? '#ffffff' : (p % 4 === 1 ? '#fde047' : lanes[n.lane].color),
+                      size: 3.2 + Math.random() * 4.5,
+                      alpha: 1
+                    });
+                  }
+
+                  popups.push({ text: 'HOLD +100', color: lanes[n.lane].color, y: hitY - 48, alpha: 1, scale: 1.2 });
+                  if (autoplayMode) {
+                    lanePressed[n.lane] = false;
+                    if (laneBtnEls[n.lane]) laneBtnEls[n.lane].classList.remove('active');
+                  }
+                  updateHud();
+                  notes.splice(i, 1);
+                  continue;
+                }
+              }
+            }
 
             if (autoplayMode && !n.hit && !n.missed && now >= n.targetTime - 0.015) {
               const autoLane = n.lane;
               judgeLane(autoLane);
               lanePressed[autoLane] = true;
               if (laneBtnEls[autoLane]) laneBtnEls[autoLane].classList.add('active');
-              setTimeout(() => {
-                lanePressed[autoLane] = false;
-                if (laneBtnEls[autoLane]) laneBtnEls[autoLane].classList.remove('active');
-              }, 75);
-              if (n.hit) {
-                notes.splice(i, 1);
-                continue;
+              if (!isHold) {
+                setTimeout(() => {
+                  lanePressed[autoLane] = false;
+                  if (laneBtnEls[autoLane]) laneBtnEls[autoLane].classList.remove('active');
+                }, 75);
+                if (n.hit) {
+                  notes.splice(i, 1);
+                  continue;
+                }
               }
             }
 
-            if (!n.missed && now - n.targetTime > 0.18) {
+            if (!n.hit && !n.missed && now - n.targetTime > 0.18) {
               n.missed = true;
               stats.miss++;
               stats.combo = 0;
@@ -1752,7 +1932,7 @@
               updateHud();
             }
 
-            if (n.missed && y > canvasH + 30) {
+            if ((n.missed || n.holdReleased) && tailY > canvasH + 30) {
               notes.splice(i, 1);
               continue;
             }
@@ -1762,25 +1942,112 @@
             const col = lanes[n.lane].color;
 
             ctx.save();
-            // Motion trail glow above note
-            const trailH = Math.min(42, Math.max(16, noteSpeed * 0.06));
-            const trailGrad = ctx.createLinearGradient(nx, y - trailH, nx, y);
-            trailGrad.addColorStop(0, 'rgba(0,0,0,0)');
-            trailGrad.addColorStop(1, col + '55');
-            ctx.fillStyle = trailGrad;
-            ctx.fillRect(nx + 4, y - trailH, Math.max(4, nw - 8), trailH);
+            if (isHold) {
+              const cx = n.lane * laneW + laneW / 2;
+              const drawHeadY = n.holding ? hitY : y;
+              const bodyTop = Math.min(drawHeadY, tailY);
+              const bodyH = Math.max(0, drawHeadY - bodyTop);
+              const jitterX = n.holding ? Math.sin(now * 55) * 1.6 : 0;
 
-            ctx.shadowColor = col;
-            ctx.shadowBlur = 14;
-            ctx.fillStyle = col;
-            ctx.beginPath();
-            ctx.roundRect(nx, y - 9, nw, 18, 7);
-            ctx.fill();
+              // Glowing active lane border rails while holding
+              if (n.holding) {
+                const lx = n.lane * laneW;
+                ctx.save();
+                ctx.strokeStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 14;
+                ctx.lineWidth = 2.5;
+                ctx.globalAlpha = 0.75 + Math.sin(now * 28) * 0.2;
+                ctx.beginPath();
+                ctx.moveTo(lx + 3, 0); ctx.lineTo(lx + 3, hitY);
+                ctx.moveTo(lx + laneW - 3, 0); ctx.lineTo(lx + laneW - 3, hitY);
+                ctx.stroke();
+                ctx.restore();
+              }
 
-            ctx.fillStyle = 'rgba(255,255,255,0.65)';
-            ctx.beginPath();
-            ctx.roundRect(nx + 4, y - 5, Math.max(4, nw - 8), 5, 3);
-            ctx.fill();
+              if (bodyH > 2) {
+                ctx.globalAlpha = n.holdReleased ? 0.28 : (n.holding ? 0.96 : 0.72);
+                ctx.shadowColor = col;
+                ctx.shadowBlur = n.holding ? 18 : 6;
+                ctx.fillStyle = n.holding ? col + '77' : col + '44';
+                ctx.strokeStyle = n.holding ? '#ffffff' : col;
+                ctx.lineWidth = n.holding ? 2.5 : 2;
+                ctx.beginPath();
+                ctx.roundRect(nx + 6 + jitterX, bodyTop, Math.max(6, nw - 12), bodyH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = n.holding ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)';
+                ctx.fillRect(nx + nw * 0.5 - (n.holding ? 3 : 2) + jitterX, bodyTop + 3, n.holding ? 6 : 4, Math.max(0, bodyH - 6));
+              }
+
+              ctx.globalAlpha = n.holdReleased ? 0.35 : 1;
+              ctx.shadowColor = col;
+              ctx.shadowBlur = n.holding ? 24 : 16;
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.roundRect(nx + jitterX, drawHeadY - 10, nw, 20, 8);
+              ctx.fill();
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 9px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('HOLD', nx + nw / 2 + jitterX, drawHeadY);
+
+              // Enlarged Circular Charge Gauge & 0% -> 100% readout BELOW judgment line (matching current note color)
+              if (n.holding) {
+                const gaugeY = Math.min(canvasH - 26, (hitY + canvasH) / 2);
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.beginPath();
+                ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = col + '38';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 16;
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(cx, gaugeY, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * holdProgress);
+                ctx.stroke();
+
+                ctx.fillStyle = col;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 10;
+                ctx.font = '800 15px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${Math.round(holdProgress * 100)}%`, cx, gaugeY + 1);
+                ctx.restore();
+              }
+            } else {
+              // Motion trail glow above note
+              const trailH = Math.min(42, Math.max(16, noteSpeed * 0.06));
+              const trailGrad = ctx.createLinearGradient(nx, y - trailH, nx, y);
+              trailGrad.addColorStop(0, 'rgba(0,0,0,0)');
+              trailGrad.addColorStop(1, col + '55');
+              ctx.fillStyle = trailGrad;
+              ctx.fillRect(nx + 4, y - trailH, Math.max(4, nw - 8), trailH);
+
+              ctx.shadowColor = col;
+              ctx.shadowBlur = 14;
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.roundRect(nx, y - 9, nw, 18, 7);
+              ctx.fill();
+
+              ctx.fillStyle = 'rgba(255,255,255,0.65)';
+              ctx.beginPath();
+              ctx.roundRect(nx + 4, y - 5, Math.max(4, nw - 8), 5, 3);
+              ctx.fill();
+            }
             ctx.restore();
           }
         }
@@ -1915,7 +2182,7 @@
           panelDemo.classList.remove('hidden');
           const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
           bpmDisplay.textContent = track.bpm + ' BPM';
-          setStatusBadge('內建電音就緒');
+          setStatusBadge(currentLang === 'en' ? 'Synth Ready' : '內建電音就緒');
           setMainVolume(0.4);
         } else if (mode === 'file') {
           tabFile.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
@@ -2042,7 +2309,7 @@
 
         if (isPlaying && !isPaused) {
           isPaused = true;
-          btnStart.textContent = '繼續遊戲';
+          btnStart.textContent = I18N[currentLang].resume;
           if (sourceMode === 'file') localAudioEl.pause();
           if (rafId) cancelAnimationFrame(rafId);
           setStatusBadge('已暫停');
@@ -2052,7 +2319,7 @@
         if (isPlaying && isPaused) {
           isPaused = false;
           lastFramePerf = performance.now();
-          btnStart.textContent = '暫停遊戲';
+          btnStart.textContent = I18N[currentLang].pause;
           if (sourceMode === 'file') localAudioEl.play().catch(() => {});
           setStatusBadge('遊戲進行中', true);
           rafId = requestAnimationFrame(drawFrame);
@@ -2064,7 +2331,7 @@
         isPaused = false;
         lastFramePerf = performance.now();
         idleOverlay.classList.add('hidden');
-        btnStart.textContent = '暫停遊戲';
+        btnStart.textContent = I18N[currentLang].pause;
         setStatusBadge('遊戲進行中', true);
 
         if (sourceMode === 'demo') {
@@ -2102,7 +2369,7 @@
           localAudioEl.pause();
           localAudioEl.currentTime = 0;
         }
-        btnStart.textContent = '開始遊戲';
+        btnStart.textContent = I18N[currentLang].start;
         idleOverlay.classList.remove('hidden');
         if (sourceMode === 'demo') setStatusBadge('內建電音就緒');
         else if (sourceMode === 'file') setStatusBadge(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded);
@@ -2112,6 +2379,17 @@
       }
 
       btnStart.addEventListener('click', startGame);
+
+      btnToggleHold.addEventListener('click', () => {
+        holdNotesEnabled = !holdNotesEnabled;
+        if (holdNotesEnabled) {
+          btnToggleHold.innerHTML = I18N[currentLang].holdOn;
+          btnToggleHold.className = 'col-span-4 py-2 px-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-[11px] sm:text-xs leading-tight border border-amber-400/60 transition';
+        } else {
+          btnToggleHold.innerHTML = I18N[currentLang].holdOff;
+          btnToggleHold.className = 'col-span-4 py-2 px-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 font-bold text-[11px] sm:text-xs leading-tight border border-slate-700 transition';
+        }
+      });
       btnStop.addEventListener('click', () => {
         const shouldWhisper = !autoplayMode && (currentDifficulty === 'nightmare' || currentDifficulty === 'hell' || stats.miss >= 5);
         stopGame();
@@ -2139,9 +2417,9 @@
         keymodeBtns.forEach(b => {
           const k = parseInt(b.dataset.keys, 10);
           if (k === laneCount) {
-            b.className = 'keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+            b.className = 'keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
           } else {
-            b.className = 'keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+            b.className = 'keymode-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
           }
         });
 
@@ -2182,9 +2460,9 @@
 
           spectrumMode = nextSpec;
           specmodeBtns.forEach(b => {
-            b.className = 'specmode-btn w-full py-2.5 pl-2 pr-6 rounded-xl text-xs sm:text-sm font-bold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+            b.className = 'specmode-btn w-full py-2.5 pl-1.5 pr-5 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
           });
-          btn.className = 'specmode-btn w-full py-2.5 pl-2 pr-6 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+          btn.className = 'specmode-btn w-full py-2.5 pl-1.5 pr-5 rounded-xl text-xs sm:text-sm font-bold leading-tight bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
 
           for (let i = 0; i < 6; i++) {
             bandHistory[i] = [];
@@ -2205,24 +2483,24 @@
           diffBtns.forEach(b => {
             const bd = b.dataset.diff;
             if (bd === 'hell') {
-              b.className = 'diff-btn py-2.5 px-1.5 rounded-xl text-xs font-extrabold bg-rose-950/70 text-rose-400 border border-rose-500/70 hover:bg-rose-900/70 transition';
+              b.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-extrabold bg-rose-950/70 text-rose-400 border border-rose-500/70 hover:bg-rose-900/70 transition';
             } else if (bd === 'nightmare') {
-              b.className = 'diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-amber-950/40 text-amber-300/80 border border-amber-500/35 hover:border-amber-400 transition';
+              b.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-semibold bg-amber-950/40 text-amber-300/80 border border-amber-500/35 hover:border-amber-400 transition';
             } else {
-              b.className = 'diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
+              b.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition';
             }
           });
 
           if (d === 'hell') {
-            btn.className = 'diff-btn py-2.5 px-1.5 rounded-xl text-xs font-extrabold bg-rose-600/35 text-rose-200 border-2 border-rose-500 shadow-lg shadow-rose-500/30 transition';
+            btn.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-extrabold bg-rose-600/35 text-rose-200 border-2 border-rose-500 shadow-lg shadow-rose-500/30 transition';
             if (laneCount !== 6) {
               setKeyMode(6);
               showAlert('「地獄 最變態」難度限定 6 鍵模式，已自動為您切換為 6 鍵（S D F J K L）。', 'info');
             }
           } else if (d === 'nightmare') {
-            btn.className = 'diff-btn py-2.5 px-1.5 rounded-xl text-xs font-bold bg-amber-500/25 text-amber-200 border border-amber-400 shadow-md shadow-amber-500/20 transition';
+            btn.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-bold bg-amber-500/25 text-amber-200 border border-amber-400 shadow-md shadow-amber-500/20 transition';
           } else {
-            btn.className = 'diff-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
+            btn.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition';
           }
           updateKeyModeLockUI();
 
@@ -2255,7 +2533,7 @@
       syncOffsetSlider.addEventListener('input', () => {
         syncOffsetMs = parseInt(syncOffsetSlider.value, 10) || 0;
         if (syncOffsetMs === 0) {
-          syncOffsetVal.textContent = '0 ms（預設）';
+          syncOffsetVal.textContent = currentLang === 'en' ? '0 ms (Default)' : '0 ms（預設）';
         } else if (syncOffsetMs > 0) {
           syncOffsetVal.textContent = `+${syncOffsetMs} ms（延遲）`;
         } else {
@@ -2274,7 +2552,7 @@
 
       btnToggleMute.addEventListener('click', () => {
         sfxEnabled = !sfxEnabled;
-        btnToggleMute.textContent = sfxEnabled ? '音效：開' : '音效：關';
+        btnToggleMute.textContent = sfxEnabled ? I18N[currentLang].sfxOn : I18N[currentLang].sfxOff;
       });
 
       sfxVolumeSlider.addEventListener('input', () => {
@@ -2291,12 +2569,12 @@
           const idx = parseInt(btn.dataset.sfx, 10);
           if (Number.isNaN(idx)) return;
           sfxPresetIndex = idx;
-          sfxPresetLabel.textContent = SFX_PRESET_NAMES[idx] || '';
+          sfxPresetLabel.textContent = (I18N[currentLang].sfxNames[idx] || SFX_PRESET_NAMES[idx]) || '';
 
           sfxPresetBtns.forEach(b => {
-            b.className = 'sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate';
+            b.className = 'sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition truncate';
           });
-          btn.className = 'sfx-preset-btn py-2 px-1 rounded-lg text-[11px] font-semibold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/60 transition truncate';
+          btn.className = 'sfx-preset-btn py-3.5 px-1 rounded-lg text-[11px] font-semibold bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/60 transition truncate';
 
           playSfxPreset(idx, 1.0);
         });
@@ -2314,6 +2592,18 @@
         if (lane < 0 || lane >= laneCount) return;
         lanePressed[lane] = false;
         if (laneBtnEls[lane]) laneBtnEls[lane].classList.remove('active');
+        if (isPlaying && !isPaused && audioCtx) {
+          const now = audioCtx.currentTime;
+          for (let i = 0; i < notes.length; i++) {
+            const n = notes[i];
+            if (n.lane === lane && n.holding && !n.holdCompleted && !n.holdReleased) {
+              if (now < n.targetTime + n.holdDur - 0.10) {
+                n.holding = false;
+                n.holdReleased = true;
+              }
+            }
+          }
+        }
       }
 
       function playKonamiSfx(enabled) {
@@ -2526,17 +2816,266 @@
         } catch (_) {}
       });
 
+      // --- Bilingual I18N Engine (zh / en) + Browser Language Auto-Detection ---
+      let currentLang = 'zh';
+      try {
+        const savedLang = localStorage.getItem('pulse_lang');
+        if (savedLang === 'zh' || savedLang === 'en') {
+          currentLang = savedLang;
+        } else {
+          const navLang = (navigator.language || navigator.userLanguage || 'zh').toLowerCase();
+          currentLang = navLang.startsWith('zh') ? 'zh' : 'en';
+        }
+      } catch (_) {
+        const navLang = (navigator.language || 'zh').toLowerCase();
+        currentLang = navLang.startsWith('zh') ? 'zh' : 'en';
+      }
+
+      const I18N = {
+        zh: {
+          learnMore: '說明 (Learn more)',
+          langBtn: '繁中 / EN',
+          subtitle: '萬物皆可擷取節奏',
+          capturedLabel: '擷取分頁／曲目：',
+          btnEditTrack: '設定曲名',
+          btnSaveTrack: '確定',
+          shareLabel: '分享：',
+          copyLink: '複製連結',
+          copiedLink: '已複製 ✓',
+          titleAudioSource: '1. 選擇音樂來源',
+          tabDemo: '內建電音',
+          tabFile: '本機音樂檔',
+          tabBrowser: '瀏覽器分頁',
+          demoSelectLabel: '選擇內建曲目（純 Web Audio 即時合成）',
+          demoHint: '無需上傳檔案或授權，按下開始即可直接試玩節拍同步。',
+          filePick: '點擊選擇 MP3 / WAV / OGG / M4A',
+          noFile: '尚未選擇檔案',
+          fileHint: '系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。',
+          captureBtn: '擷取瀏覽器分頁音訊<br><span class="text-[11px] font-medium text-indigo-100/90">（YouTube / Spotify 等）</span>',
+          browserGuide: '<p class="font-semibold text-cyan-300">使用方式（建議在 Windows Chrome / Edge 開啟）：</p><p>1. 在另一個瀏覽器分頁播放想玩的音樂。</p><p>2. 點擊上方按鈕，選擇該分頁並勾選「分享分頁音訊」。</p><p class="text-amber-300/90">註：Chrome／Edge 基於跨分頁隱私限制，通常僅會回傳「Tab audio」而隱藏實際歌名；如需在上方顯示歌名，可點擊標題旁的「設定曲名」自行輸入。</p>',
+          titleThemes: '視覺主題配色',
+          themes: { neon: '賽博霓虹', inferno: '烈焰紅金', aurora: '極光翠綠', sakura: '櫻花粉紫' },
+          titlePerf: '即時節奏表現分析',
+          npsLabel: '點擊速度 (NPS)',
+          avgOffsetLabel: '平均打擊偏移',
+          earlyLabel: '偏早 -180ms',
+          lateLabel: '偏晚 +180ms',
+          titleQuickCtrl: '單鍵快捷控制',
+          quickPause: '暫停／繼續',
+          quickRestart: '快速重開',
+          fullscreen: '切換全螢幕遊玩',
+          guitarPromo: '🎸 試玩 Guitar Anything Rhythm',
+          trackProgress: '曲目時間進度',
+          overlayTitle: '準備好跟著音樂節拍點擊了嗎？',
+          titleSettings: '2. 按鍵模式與同步設定',
+          keyModeLabel: '軌道與按鍵模式',
+          specModeLabel: '節拍擷取頻段',
+          key4: '4 鍵<br><span class="text-[11px] font-mono-num">(DFJK)</span>',
+          key6: '6 鍵<br><span class="text-[11px] font-mono-num">(SDFJKL)</span>',
+          specFull: '全頻段<br><span class="text-[10px] font-mono-num whitespace-nowrap">Full Band</span>',
+          specVocal: '純人聲<br><span class="text-[10px] font-mono-num whitespace-nowrap">Vocal Only</span>',
+          noteSpeed: '音符下落速度',
+          sens: '靈敏度（節拍密度）',
+          lookahead: '音訊預讀同步（延遲對齊落點）',
+          syncEarly: '提前 -1000ms',
+          syncLate: '延遲 +1000ms',
+          mainVol: '主音量',
+          sfxOn: '音效：開',
+          sfxOff: '音效：關',
+          hitSfxTitle: '統一按鍵音效（點擊試聽並套用）',
+          sfxBtns: ['🎵 木魚', '🥁 重低鼓', '🔔 街機鈴', '⚡ 雷射', '👏 拍手', '⌨️ 青軸', '👾 8-Bit', '💿 鈸聲', '🎹 拇指琴', '🛎️ 牛鈴'],
+          sfxNames: ['🎵 清脆木魚', '🥁 厚實重低鼓', '🔔 街機金屬鈴', '⚡ 賽博雷射', '👏 清脆拍手', '⌨️ 機械鍵盤青軸', '👾 8-Bit 金幣', '💿 緊湊銅鈸', '🎹 柔和拇指琴', '🛎️ 808 牛鈴'],
+          diffTitle: '難度選擇',
+          diffs: { easy: '簡單<br>Easy', normal: '標準<br>Normal', hard: '困難<br>Hard', nightmare: '惡夢<br>Nightmare', hell: '地獄<br>Hell' },
+          start: '▶ 開始遊戲',
+          pause: '⏸ 暫停遊戲',
+          resume: '▶ 繼續遊戲',
+          holdOn: '⏳ 長按音符<br><span class="text-[10px] font-medium opacity-90">狀態：開</span>',
+          holdOff: '⏳ 長按音符<br><span class="text-[10px] font-medium opacity-80">狀態：關</span>',
+          stop: '⏹ 停止/重置',
+          tooltipMainVol: '預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。',
+          footerHtml: '<div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37c0347</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/09</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
+        },
+        en: {
+          learnMore: 'Learn More',
+          langBtn: 'EN / 繁中',
+          subtitle: 'Anything Can Drive the Beat',
+          capturedLabel: 'Source / Track:',
+          btnEditTrack: 'Set Name',
+          btnSaveTrack: 'Save',
+          shareLabel: 'Share:',
+          copyLink: 'Copy Link',
+          copiedLink: 'Copied ✓',
+          titleAudioSource: '1. Audio Source',
+          tabDemo: 'Built-in Synth',
+          tabFile: 'Local Audio',
+          tabBrowser: 'Browser Tab',
+          demoSelectLabel: 'Select Built-in Track (Real-time Web Audio)',
+          demoHint: 'No file upload or permission needed. Press Start to play immediately.',
+          filePick: 'Click to select MP3 / WAV / OGG / M4A',
+          noFile: 'No file selected',
+          fileHint: 'Real-time FFT analysis automatically generates notes synced to your audio.',
+          captureBtn: 'Capture Browser Tab Audio<br><span class="text-[11px] font-medium text-indigo-100/90">(YouTube / Spotify, etc.)</span>',
+          browserGuide: '<p class="font-semibold text-cyan-300">How to use (Best in desktop Chrome / Edge):</p><p>1. Play music in another browser tab.</p><p>2. Click above, pick that tab, and check "Share tab audio".</p><p class="text-amber-300/90">Note: Chrome/Edge hides actual song titles for privacy and returns "Tab audio". Use "Set Name" above to customize the title.</p>',
+          titleThemes: 'Visual Theme',
+          themes: { neon: 'Cyber Neon', inferno: 'Inferno Gold', aurora: 'Aurora Mint', sakura: 'Sakura Pulse' },
+          titlePerf: 'Live Performance',
+          npsLabel: 'Speed (NPS)',
+          avgOffsetLabel: 'Avg Offset',
+          earlyLabel: 'Early -180ms',
+          lateLabel: 'Late +180ms',
+          titleQuickCtrl: 'Quick Controls',
+          quickPause: 'Pause / Resume',
+          quickRestart: 'Quick Restart',
+          fullscreen: 'Toggle Fullscreen',
+          guitarPromo: '🎸 Try Guitar Anything Rhythm',
+          trackProgress: 'Track Progress',
+          overlayTitle: 'Ready to hit the beat?',
+          titleSettings: '2. Controls & Sync',
+          keyModeLabel: 'Key Mode',
+          specModeLabel: 'Spectrum Mode',
+          key4: '4-Key<br><span class="text-[11px] font-mono-num">(DFJK)</span>',
+          key6: '6-Key<br><span class="text-[11px] font-mono-num">(SDFJKL)</span>',
+          specFull: 'Full<br><span class="text-[11px] font-mono-num">Band</span>',
+          specVocal: 'Vocal<br><span class="text-[11px] font-mono-num">Only</span>',
+          noteSpeed: 'Note Speed',
+          sens: 'Sensitivity (Density)',
+          lookahead: 'Audio Lookahead Sync (Align Beat)',
+          syncEarly: 'Early -1000ms',
+          syncLate: 'Delay +1000ms',
+          mainVol: 'Main Vol',
+          sfxOn: 'SFX: ON',
+          sfxOff: 'SFX: OFF',
+          hitSfxTitle: 'Unified Hit SFX (Click to Preview)',
+          sfxBtns: ['🎵 Wood', '🥁 Kick', '🔔 Bell', '⚡ Laser', '👏 Clap', '⌨️ Mech', '👾 8-Bit', '💿 Hat', '🎹 Pluck', '🛎️ Cowbell'],
+          sfxNames: ['🎵 Woodblock', '🥁 Punchy Kick', '🔔 Arcade Bell', '⚡ Cyber Laser', '👏 Crisp Clap', '⌨️ Mech Switch', '👾 8-Bit Coin', '💿 Closed Hi-Hat', '🎹 Soft Kalimba', '🛎️ 808 Cowbell'],
+          diffTitle: 'Difficulty',
+          diffs: { easy: 'Easy', normal: 'Normal', hard: 'Hard', nightmare: 'Nightmare', hell: 'Hell' },
+          start: '▶ Start',
+          pause: '⏸ Pause',
+          resume: '▶ Resume',
+          holdOn: '⏳ Hold Notes<br><span class="text-[10px] font-medium opacity-90">Status: ON</span>',
+          holdOff: '⏳ Hold Notes<br><span class="text-[10px] font-medium opacity-80">Status: OFF</span>',
+          stop: '⏹ Stop / Reset',
+          tooltipMainVol: 'Default Main Volume is 0% for Browser Tab mode (avoids double audio). Automatically sets to 40% for Built-in Synth and Local Audio.',
+          footerHtml: '<div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37c0347</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/09</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
+        }
+      };
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'zh';
+        try { localStorage.setItem('pulse_lang', currentLang); } catch (_) {}
+        const t = I18N[currentLang];
+        document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
+
+        document.getElementById('learnMoreLink').textContent = t.learnMore;
+        document.getElementById('btnLangToggle').textContent = t.langBtn;
+        document.getElementById('headerSubtitle').textContent = t.subtitle;
+        document.getElementById('capturedLabel').textContent = t.capturedLabel;
+        btnEditTrackName.textContent = customTrackInput.classList.contains('hidden') ? t.btnEditTrack : t.btnSaveTrack;
+        document.getElementById('shareLabel').textContent = t.shareLabel;
+        document.getElementById('btnCopyLink').textContent = t.copyLink;
+        document.getElementById('titleAudioSource').textContent = t.titleAudioSource;
+        tabDemo.textContent = t.tabDemo;
+        tabFile.textContent = t.tabFile;
+        tabBrowser.textContent = t.tabBrowser;
+        document.getElementById('demoSelectLabel').textContent = t.demoSelectLabel;
+        document.getElementById('demoHintText').textContent = t.demoHint;
+        document.getElementById('filePickLabel').textContent = t.filePick;
+        if (!hasFileLoaded) fileNameLabel.textContent = t.noFile;
+        document.getElementById('fileHintText').textContent = t.fileHint;
+        btnCaptureTab.innerHTML = t.captureBtn;
+        document.getElementById('browserGuideBox').innerHTML = t.browserGuide;
+
+        document.getElementById('titleThemes').textContent = t.titleThemes;
+        themeNameLabel.textContent = t.themes[currentTheme] || t.themes.neon;
+        themeBtns.forEach(b => {
+          const k = b.dataset.theme;
+          const dot = b.querySelector('span');
+          if (dot && t.themes[k]) {
+            b.innerHTML = '';
+            b.appendChild(dot);
+            b.appendChild(document.createTextNode(t.themes[k]));
+          }
+        });
+
+        document.getElementById('titlePerf').textContent = t.titlePerf;
+        document.getElementById('labelNps').textContent = t.npsLabel;
+        document.getElementById('labelAvgOffset').textContent = t.avgOffsetLabel;
+        document.getElementById('labelEarly').textContent = t.earlyLabel;
+        document.getElementById('labelLate').textContent = t.lateLabel;
+        document.getElementById('titleQuickCtrl').textContent = t.titleQuickCtrl;
+        document.getElementById('labelQuickPause').textContent = t.quickPause;
+        document.getElementById('labelQuickRestart').textContent = t.quickRestart;
+        btnFullscreen.textContent = t.fullscreen;
+        document.getElementById('guitarPromoLink').textContent = t.guitarPromo;
+        document.getElementById('labelTrackProgress').textContent = t.trackProgress;
+        document.getElementById('overlayTitle').textContent = t.overlayTitle;
+
+        document.getElementById('titleSettings').textContent = t.titleSettings;
+        document.getElementById('labelKeyMode').textContent = t.keyModeLabel;
+        document.getElementById('labelSpecMode').textContent = t.specModeLabel;
+        document.querySelector('.keymode-btn[data-keys="4"]').innerHTML = t.key4;
+        document.querySelector('.keymode-btn[data-keys="6"]').innerHTML = t.key6;
+        document.querySelector('.specmode-btn[data-spec="full"]').innerHTML = t.specFull;
+        document.querySelector('.specmode-btn[data-spec="vocal"]').innerHTML = t.specVocal;
+
+        document.getElementById('labelNoteSpeed').textContent = t.noteSpeed;
+        document.getElementById('labelSens').textContent = t.sens;
+        document.getElementById('labelLookahead').textContent = t.lookahead;
+        document.getElementById('labelSyncEarly').textContent = t.syncEarly;
+        document.getElementById('labelSyncLate').textContent = t.syncLate;
+        if (syncOffsetMs === 0) syncOffsetVal.textContent = currentLang === 'en' ? '0 ms (Default)' : '0 ms（預設）';
+        document.getElementById('labelMainVol').textContent = t.mainVol;
+        document.getElementById('tooltipMainVol').textContent = t.tooltipMainVol;
+        btnToggleMute.textContent = sfxEnabled ? t.sfxOn : t.sfxOff;
+
+        document.getElementById('labelHitSfxTitle').textContent = t.hitSfxTitle;
+        sfxPresetBtns.forEach((b, idx) => {
+          if (t.sfxBtns[idx]) b.textContent = t.sfxBtns[idx];
+        });
+        sfxPresetLabel.textContent = t.sfxNames[sfxPresetIndex] || '';
+
+        document.getElementById('labelDiffTitle').textContent = t.diffTitle;
+        diffBtns.forEach(b => {
+          const d = b.dataset.diff;
+          if (t.diffs[d]) b.innerHTML = t.diffs[d];
+        });
+
+        btnStart.textContent = isPlaying ? (isPaused ? t.resume : t.pause) : t.start;
+        btnToggleHold.innerHTML = holdNotesEnabled ? t.holdOn : t.holdOff;
+        btnStop.textContent = t.stop;
+        document.getElementById('appFooter').innerHTML = t.footerHtml;
+
+        if (currentLang === 'en') {
+          document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Full Band Detection (v 0.37)</span>Analyzes an <b>18-frame</b> moving average with a <b>2s</b> adaptive floor (0.45x–1.20x) and lane balancing:<br>• <b>4-Key</b>: D (20–140Hz), F (140–500Hz), J (500–2000Hz), K (2000–7500Hz)<br>• <b>6-Key</b>: S (20–100Hz), D (100–250Hz), F (250–650Hz), J (650–1800Hz), K (1800–4200Hz), L (4200–8500Hz)<br>• <b>Difficulty (Cooldown / Min-Gap / Max / Fill)</b>:<br>Easy 0.34s·0.18s (1·0.85s) / Normal 0.22s·0.11s (2·0.55s) / Hard 0.14s·0.075s (2·0.36s) / <span class="text-amber-300">Nightmare 0.10s·0.055s (3·0.24s)</span> / <span class="text-rose-400">Hell 0.08s·0.04s (4·0.16s)</span>';
+          document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">Vocal Only Detection (300–3,600 Hz)</span>Filters out sub-bass kicks and cymbals, analyzing <b>18-frame</b> vocal peaks with adaptive floor, lane balancing &amp; sparse fill:<br>• <b>4-Key</b>: D Low Vocal (300–650Hz), F Lead Mid (650–1200Hz), J High Vocal (1200–2200Hz), K Air/Consonants (2200–3600Hz)<br>• <b>6-Key</b>: S (280–520Hz), D (520–850Hz), F (850–1300Hz), J (1300–1900Hz), K (1900–2700Hz), L (2700–3600Hz)<br>(Built-in Synth mode switches to melody-driven notes)';
+        } else {
+          document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制（v 0.36）</span>即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>• <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>• <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span>';
+          document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜取樣機制（300–3,600 Hz）</span>過濾低頻大鼓與高頻鈸聲，僅針對人聲頻率進行 <b>18 幀</b>突波分析、動態門檻自適應、軌道均衡與稀疏補拍：<br>• <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>• <b>6 鍵</b>：S (280–520Hz)、D (520–850Hz)、F (850–1300Hz)、J (1300–1900Hz)、K (1900–2700Hz)、L (2700–3600Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span><br>（內建電音模式會同步切換為僅依主旋律音高落鍵）';
+        }
+
+        renderLaneButtons();
+        updateHud();
+        updateCapturedHeader();
+      }
+
+      document.getElementById('btnLangToggle').addEventListener('click', () => {
+        applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
+      });
+
       // --- Init ---
       window.addEventListener('resize', resizeCanvas);
       window.onload = () => {
         appVersionBadge.textContent = APP_VERSION;
+        applyLanguage(currentLang);
         volumeVal.textContent = Math.round(parseFloat(volumeSlider.value) * 100) + '%';
         sfxVolumeVal.textContent = Math.round(parseFloat(sfxVolumeSlider.value) * 100) + '%';
         renderLaneButtons();
         resizeCanvas();
         updateHud();
         updateCapturedHeader();
-        setStatusBadge('內建電音就緒');
+        setStatusBadge(currentLang === 'en' ? 'Synth Ready' : '內建電音就緒');
       };
     })();
   </script>
