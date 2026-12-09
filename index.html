@@ -174,6 +174,9 @@
 
         <!-- Panel: Browser Tab Capture -->
         <div id="panelBrowser" class="hidden space-y-2.5">
+          <a id="flowPlaylistBrowserLink" href="https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/35 hover:to-emerald-500/35 border border-cyan-400/50 text-cyan-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-cyan-500/10 transition">
+            🎵 打開作者精選 AI 歌單
+          </a>
           <button id="btnCaptureTab" type="button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 hover:from-indigo-400 hover:to-fuchsia-400 text-xs sm:text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition leading-snug">
             擷取瀏覽器分頁音訊<br><span class="text-[11px] font-medium text-indigo-100/90">（YouTube / Spotify 等）</span>
           </button>
@@ -255,8 +258,11 @@
         </button>
       </div>
 
-      <!-- Sister Project: Guitar Anything Rhythm -->
-      <div class="glass-panel rounded-2xl p-3 shadow-xl">
+      <!-- Promo Links: Author AI Playlist & Sister Project -->
+      <div class="glass-panel rounded-2xl p-3 shadow-xl space-y-2">
+        <a id="flowPlaylistPromoLink" href="https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/35 hover:to-emerald-500/35 border border-cyan-400/50 text-cyan-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-cyan-500/10 transition">
+          🎵 打開作者精選 AI 歌單
+        </a>
         <a id="guitarPromoLink" href="https://free2hk.github.io/Guitar-Anything-Rhythm/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 hover:from-fuchsia-500/35 hover:to-indigo-500/35 border border-fuchsia-400/50 text-fuchsia-200 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-fuchsia-500/10 transition">
           🎸 試玩 Guitar Anything Rhythm
         </a>
@@ -2864,6 +2870,7 @@
           quickPause: '暫停／繼續',
           quickRestart: '快速重開',
           fullscreen: '切換全螢幕遊玩',
+          flowPlaylist: '🎵 打開作者精選 AI 歌單',
           guitarPromo: '🎸 試玩 Guitar Anything Rhythm',
           trackProgress: '曲目時間進度',
           overlayTitle: '準備好跟著音樂節拍點擊了嗎？',
@@ -2928,6 +2935,7 @@
           quickPause: 'Pause / Resume',
           quickRestart: 'Quick Restart',
           fullscreen: 'Toggle Fullscreen',
+          flowPlaylist: '🎵 Open Author’s AI Playlist',
           guitarPromo: '🎸 Try Guitar Anything Rhythm',
           trackProgress: 'Track Progress',
           overlayTitle: 'Ready to hit the beat?',
@@ -3008,6 +3016,8 @@
         document.getElementById('labelQuickPause').textContent = t.quickPause;
         document.getElementById('labelQuickRestart').textContent = t.quickRestart;
         btnFullscreen.textContent = t.fullscreen;
+        document.getElementById('flowPlaylistBrowserLink').textContent = t.flowPlaylist;
+        document.getElementById('flowPlaylistPromoLink').textContent = t.flowPlaylist;
         document.getElementById('guitarPromoLink').textContent = t.guitarPromo;
         document.getElementById('labelTrackProgress').textContent = t.trackProgress;
         document.getElementById('overlayTitle').textContent = t.overlayTitle;
