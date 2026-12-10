@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v0.37c0347 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v0.37d1832 — 萬物皆可擷取節奏</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,7 +50,7 @@
 <body class="flex flex-col min-h-screen">
   <!-- Header -->
   <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-start justify-between gap-2">
+    <div class="max-w-[1680px] mx-auto px-10 sm:px-16 py-2.5 flex flex-wrap items-start justify-between gap-2">
       <div class="flex items-start gap-2.5 min-w-0">
         <div class="w-8 h-8 shrink-0 rounded-lg bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
           <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -65,7 +65,7 @@
               </a>
             </h1>
             <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
-              v0.37c0347
+              v0.37d1832
             </span>
             <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
@@ -115,9 +115,9 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-[minmax(210px,1.0fr)_minmax(420px,2.1fr)_minmax(230px,1.1fr)_minmax(360px,1.75fr)] gap-4 items-start">
     <!-- Left / Audio Source Panel -->
-    <section class="lg:col-span-3 flex flex-col gap-3">
+    <section class="min-w-0 flex flex-col gap-3">
       <!-- Audio Source Card -->
       <div class="glass-panel rounded-2xl p-3.5 sm:p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2.5">
@@ -270,7 +270,7 @@
     </section>
 
     <!-- Center / Stats Above Playfield + Playfield -->
-    <section class="lg:col-span-5 flex flex-col items-center w-full gap-3">
+    <section class="min-w-0 flex flex-col items-center w-full gap-3">
       <!-- Stats Breakdown (Moved Above Playfield) -->
       <div class="glass-panel rounded-2xl p-3 w-full shadow-xl space-y-2">
         <div class="flex items-center justify-between text-[11px] px-1 gap-2">
@@ -335,10 +335,49 @@
         <!-- On-Screen Touch / Click Keys (Dynamically rendered for 4 or 6 lanes) -->
         <div id="laneButtonsWrap" class="grid grid-cols-4 gap-2 mt-2.5"></div>
       </div>
+
+    </section>
+
+    <!-- Center-Right / Live Dynamic FFT Spectrum & EQ -->
+    <section class="relative z-20 hover:z-40 focus-within:z-40 min-w-0 flex flex-col gap-3">
+      <!-- Live Dynamic FFT Spectrum & Hz Guide Card -->
+      <div class="glass-panel relative z-20 rounded-2xl p-3 w-full shadow-xl space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
+          <div class="flex items-center gap-1.5">
+            <h2 id="titleFftCard" class="text-xs font-bold uppercase tracking-wider text-slate-300">即時動態 FFT 頻譜</h2>
+            <span tabindex="0" class="group relative inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600 shrink-0">
+              ?
+              <span id="tooltipFftCard" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute top-full left-0 mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                <span class="block font-bold text-cyan-300 mb-1">即時動態 FFT 頻譜與 EQ 說明</span>
+                • <b>即時頻譜分析</b>：透過 1024 點 FFT 即時顯示目前播放音樂的能量分佈與峰值 Hz，並依 4／6 鍵與全頻段／純人聲自動切換對應頻段說明。<br>
+                • <b>即時 EQ 微調（-12dB ～ +12dB）</b>：濾波器串接於節拍偵測器之前，調整推桿會<b>同步改變聽感與對應軌道落鍵密度</b>（雙擊推桿可單獨歸零）。<br>
+                • <b>一鍵預設</b>：提供 <code>Flat</code>（原音）、<code>Bass+</code>（強化低頻）、<code>Vocal+</code>（突出人聲）與 <code>EDM</code>（派對強化）。
+              </span>
+            </span>
+            <span id="fftModeBadge" class="font-mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 whitespace-nowrap shrink-0">20–7500 Hz</span>
+          </div>
+          <span id="fftPeakDisplay" class="font-mono-num text-[11px] font-bold text-fuchsia-300">峰值: -- Hz</span>
+        </div>
+
+        <div id="fftCanvasWrap" class="relative w-full h-24 rounded-xl overflow-hidden bg-slate-950/90 border border-slate-800">
+          <canvas id="fftCardCanvas" class="block w-full h-full"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-1.5 px-0.5 pt-0.5">
+          <span id="labelEqBar" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">即時 EQ 微調（影響聽感與落鍵）</span>
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" data-eq-preset="flat" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">Flat</button>
+            <button type="button" data-eq-preset="bass" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Bass+</button>
+            <button type="button" data-eq-preset="vocal" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Vocal+</button>
+            <button type="button" data-eq-preset="edm" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">EDM</button>
+          </div>
+        </div>
+        <div id="fftBandLegend" class="grid grid-cols-1 gap-1.5"></div>
+      </div>
     </section>
 
     <!-- Right / Gameplay Settings & Transport -->
-    <section class="lg:col-span-4 flex flex-col gap-3">
+    <section class="min-w-0 flex flex-col gap-3">
       <!-- Gameplay Settings & Transport -->
       <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
@@ -433,24 +472,28 @@
               <span id="labelSyncLate" class="text-[10px] text-slate-400 shrink-0">延遲 +1000ms</span>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/60 rounded-xl px-2.5 py-2 border border-slate-800/80">
-            <div class="flex items-center gap-1.5">
-              <span id="labelMainVol" class="text-[11px] text-slate-400">主音量</span>
-              <span tabindex="0" class="group relative inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
-                ?
-                <span id="tooltipMainVol" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-64 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
-                  預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。
+          <div class="space-y-2 bg-slate-900/60 rounded-xl px-2.5 py-2.5 border border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 w-20 shrink-0">
+                <span id="labelMainVol" class="text-[11px] text-slate-400 whitespace-nowrap">主音量</span>
+                <span tabindex="0" class="group relative inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600 shrink-0">
+                  ?
+                  <span id="tooltipMainVol" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-64 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                    預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。
+                  </span>
                 </span>
-              </span>
-              <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.4" class="w-16 sm:w-20 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-              <span id="volumeVal" class="font-mono-num text-[11px] text-cyan-300 w-8 text-right">40%</span>
+              </div>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.4" class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <span id="volumeVal" class="font-mono-num text-[11px] text-cyan-300 w-9 text-right shrink-0">40%</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnToggleMute" type="button" title="切換打擊音效（不受主音量控制）" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-fuchsia-300 border border-fuchsia-500/35 transition">
-                音效：開
-              </button>
-              <input id="sfxVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" class="w-16 sm:w-20 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-              <span id="sfxVolumeVal" class="font-mono-num text-[11px] text-fuchsia-300 w-8 text-right">70%</span>
+            <div class="flex items-center gap-2">
+              <div class="w-20 shrink-0">
+                <button id="btnToggleMute" type="button" title="切換打擊音效（不受主音量控制）" class="w-full px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-fuchsia-300 border border-fuchsia-500/35 transition whitespace-nowrap">
+                  音效：開
+                </button>
+              </div>
+              <input id="sfxVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <span id="sfxVolumeVal" class="font-mono-num text-[11px] text-fuchsia-300 w-9 text-right shrink-0">70%</span>
             </div>
           </div>
 
@@ -504,15 +547,15 @@
   </main>
 
   <!-- Footer: Author & Open License Notice -->
-  <footer id="appFooter" class="w-full border-t border-slate-800/80 bg-slate-950/75 py-3 px-4 mt-auto">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400">
+  <footer id="appFooter" class="w-full border-t border-slate-800/80 bg-slate-950/75 py-3 mt-auto">
+    <div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400">
       <div class="space-y-0.5">
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37c0347</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37d1832</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/09</span>
+          <span class="font-mono-num text-slate-400">2026/12/10</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -529,7 +572,7 @@
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v0.37c0347';
+      const APP_VERSION = 'v0.37d1832';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -770,6 +813,12 @@
       let playElapsedSec = 0;
       let lastFramePerf = 0;
       let analyser = null;
+      let eqInput = null;
+      let eqOutput = null;
+      let eqFilters = [];
+      let fileDelayGate = null;
+      let demoDirectGate = null;
+      const eqGains = [0, 0, 0, 0, 0, 0];
       let delayNode = null;
       let mediaElSource = null;
       let tabStream = null;
@@ -923,6 +972,32 @@
           delayNode = audioCtx.createDelay(3.5);
           updateDelayTime();
           delayNode.connect(masterGain);
+
+          eqInput = audioCtx.createGain();
+          eqOutput = audioCtx.createGain();
+          eqFilters = [];
+          let prevNode = eqInput;
+          for (let i = 0; i < 6; i++) {
+            const f = audioCtx.createBiquadFilter();
+            f.type = 'peaking';
+            f.frequency.value = 1000;
+            f.Q.value = 1.0;
+            f.gain.value = 0;
+            prevNode.connect(f);
+            prevNode = f;
+            eqFilters.push(f);
+          }
+          prevNode.connect(eqOutput);
+          eqOutput.connect(analyser);
+
+          fileDelayGate = audioCtx.createGain();
+          demoDirectGate = audioCtx.createGain();
+          eqOutput.connect(fileDelayGate);
+          fileDelayGate.connect(delayNode);
+          eqOutput.connect(demoDirectGate);
+          demoDirectGate.connect(masterGain);
+          syncEqSourceRouting();
+          syncEqFiltersToMode();
         }
         if (audioCtx.state === 'suspended') {
           audioCtx.resume();
@@ -1257,7 +1332,8 @@
           gain.gain.setValueAtTime(0.55, time);
           gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
           osc.connect(gain);
-          gain.connect(masterGain);
+          if (eqInput) gain.connect(eqInput);
+          else gain.connect(masterGain);
           osc.start(time);
           osc.stop(time + 0.22);
         } else if (voiceType === 'snare') {
@@ -1269,7 +1345,8 @@
           gain.gain.setValueAtTime(0.32, time);
           gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
           osc.connect(gain);
-          gain.connect(masterGain);
+          if (eqInput) gain.connect(eqInput);
+          else gain.connect(masterGain);
           osc.start(time);
           osc.stop(time + 0.13);
         } else if (voiceType === 'melody') {
@@ -1284,7 +1361,8 @@
           gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
           osc.connect(filter);
           filter.connect(gain);
-          gain.connect(masterGain);
+          if (eqInput) gain.connect(eqInput);
+          else gain.connect(masterGain);
           osc.start(time);
           osc.stop(time + 0.24);
         } else {
@@ -1302,7 +1380,8 @@
           gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
           noise.connect(hp);
           hp.connect(gain);
-          gain.connect(masterGain);
+          if (eqInput) gain.connect(eqInput);
+          else gain.connect(masterGain);
           noise.start(time);
         }
       }
@@ -1326,6 +1405,7 @@
         if (Math.random() < 0.26) {
           lastHoldSpawnAt = now;
           if (sourceMode === 'demo') {
+            analyser.getByteFrequencyData(freqData);
             const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
             const beatSec = 60 / (track.bpm || 120);
             const multipliers = [1.0, 1.5, 2.0];
@@ -1744,6 +1824,7 @@
         } else {
           bassPulse *= 0.9;
         }
+        renderFftCard();
 
         // Fever Mode Pulsing Edge Aura
         if (isFever && isPlaying) {
@@ -2174,6 +2255,7 @@
 
       // --- Source Switching ---
       function switchTab(mode) {
+        setTimeout(() => { if (typeof syncEqSourceRouting === 'function') syncEqSourceRouting(); }, 0);
         if (isPlaying) stopGame();
         sourceMode = mode;
         hideAlert();
@@ -2281,8 +2363,11 @@
 
           if (tabSource) tabSource.disconnect();
           tabSource = audioCtx.createMediaStreamSource(tabStream);
-          tabSource.connect(analyser);
-          tabSource.connect(delayNode);
+          if (eqInput) tabSource.connect(eqInput);
+          else {
+            tabSource.connect(analyser);
+            tabSource.connect(delayNode);
+          }
 
           audioTracks[0].addEventListener('ended', () => {
             tabTrackTitle = '';
@@ -2345,8 +2430,11 @@
         } else if (sourceMode === 'file') {
           if (!mediaElSource) {
             mediaElSource = audioCtx.createMediaElementSource(localAudioEl);
-            mediaElSource.connect(analyser);
-            mediaElSource.connect(delayNode);
+            if (eqInput) mediaElSource.connect(eqInput);
+            else {
+              mediaElSource.connect(analyser);
+              mediaElSource.connect(delayNode);
+            }
           }
           updateDelayTime();
           localAudioEl.currentTime = 0;
@@ -2431,6 +2519,9 @@
 
         resetStats();
         renderLaneButtons();
+        syncEqFiltersToMode();
+        renderFftBandLegend();
+        renderFftCard();
         drawFrame();
       }
 
@@ -2475,6 +2566,9 @@
             lastSpawnAt[i] = 0;
           }
           renderLaneButtons();
+          syncEqFiltersToMode();
+          renderFftBandLegend();
+          renderFftCard();
           drawFrame();
         });
       });
@@ -2788,12 +2882,14 @@
           const t = btn.dataset.theme;
           if (!THEMES[t]) return;
           currentTheme = t;
-          themeNameLabel.textContent = THEMES[t].name;
+          themeNameLabel.textContent = (I18N[currentLang] && I18N[currentLang].themes[t]) || THEMES[t].name;
           themeBtns.forEach(b => {
             b.className = 'theme-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition flex items-center justify-center gap-1.5';
           });
           btn.className = 'theme-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition flex items-center justify-center gap-1.5';
           renderLaneButtons();
+          renderFftBandLegend();
+          renderFftCard();
           drawFrame();
         });
       });
@@ -2837,6 +2933,357 @@
         currentLang = navLang.startsWith('zh') ? 'zh' : 'en';
       }
 
+      // --- Live Dynamic FFT Spectrum & Hz Guide Card ---
+      const fftCanvas = document.getElementById('fftCardCanvas');
+      const fftCtx = fftCanvas ? fftCanvas.getContext('2d') : null;
+      const fftBandLegend = document.getElementById('fftBandLegend');
+      const fftModeBadge = document.getElementById('fftModeBadge');
+      const fftPeakDisplay = document.getElementById('fftPeakDisplay');
+      let fftW = 480;
+      let fftH = 96;
+      const FFT_BAR_COUNT = 42;
+      const fftPeakCaps = new Float32Array(FFT_BAR_COUNT);
+
+      const FFT_BAND_DESC = {
+        zh: {
+          full: {
+            4: [
+              '大鼓重擊、超低頻貝斯脈衝',
+              '軍鼓主體、貝斯泛音與節奏厚度',
+              '主唱人聲、鋼琴與主旋律和弦',
+              '高音鈸、拍手與明亮合成器泛音'
+            ],
+            6: [
+              '超重低音 808 與底鼓深沉衝擊',
+              '大鼓鼓點與主貝斯線條',
+              '軍鼓打擊與中低頻和弦',
+              '人聲主體與中頻主旋律',
+              '電音 Lead、吉他與高頻旋律',
+              '金屬鈸聲、沙鈴與極高頻空氣感'
+            ]
+          },
+          vocal: {
+            4: [
+              '男低音、胸腔共鳴與暖厚和聲',
+              '主唱核心音域與情感爆發段',
+              '女高音、假音與明亮副歌穿透力',
+              '齒音、氣音與清楚的節奏咬字'
+            ],
+            6: [
+              '低沉人聲底蘊與喉音共鳴',
+              '人聲溫暖中低頻與和聲基底',
+              '主唱核心音高與穩定句尾',
+              '副歌高音與明亮主唱穿透力',
+              '人聲貼耳臨場感與激昂高音',
+              '唇齒咬字、氣音與呼吸細節'
+            ]
+          }
+        },
+        en: {
+          full: {
+            4: [
+              'Kick drum punch & deep sub-bass pulse',
+              'Snare body, bass harmonics & groove warmth',
+              'Lead vocals, piano & core chord melodies',
+              'Hi-hats, claps & bright synth shimmer'
+            ],
+            6: [
+              'Deep 808 sub-bass & heavy low-end impact',
+              'Kick drum attack & main bassline',
+              'Snare snap & lower-mid chord rhythm',
+              'Core vocals & mid-range melody',
+              'Synth leads, guitars & high melodies',
+              'Cymbals, shakers & crisp high-end air'
+            ]
+          },
+          vocal: {
+            4: [
+              'Low chest voice & warm backing harmonies',
+              'Core lead vocal fundamental & melody',
+              'High vocals, falsetto & chorus lift',
+              'Crisp consonants, breath & vocal air'
+            ],
+            6: [
+              'Deep vocal body & chest resonance',
+              'Warm lower-mid vocals & harmonies',
+              'Core lead pitch & sustained phrases',
+              'Chorus high notes & bright projection',
+              'Upfront vocal presence & intensity',
+              'Articulation, sibilance & breath detail'
+            ]
+          }
+        }
+      };
+
+      function resizeFftCanvas() {
+        if (!fftCanvas) return;
+        const wrap = document.getElementById('fftCanvasWrap');
+        if (!wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        fftW = rect.width;
+        fftH = rect.height;
+        fftCanvas.width = Math.floor(fftW * dpr);
+        fftCanvas.height = Math.floor(fftH * dpr);
+        fftCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderFftCard();
+      }
+
+      function syncEqSourceRouting() {
+        if (!audioCtx || !fileDelayGate || !demoDirectGate) return;
+        const nowT = audioCtx.currentTime;
+        const isDemo = sourceMode === 'demo';
+        fileDelayGate.gain.setTargetAtTime(isDemo ? 0 : 1, nowT, 0.01);
+        demoDirectGate.gain.setTargetAtTime(isDemo ? 1 : 0, nowT, 0.01);
+      }
+
+      function syncEqFiltersToMode() {
+        if (!audioCtx || eqFilters.length < 6) return;
+        const lanes = getLanes();
+        const nowT = audioCtx.currentTime;
+        for (let i = 0; i < 6; i++) {
+          const f = eqFilters[i];
+          if (i < laneCount) {
+            const [f0, f1] = lanes[i].range;
+            const fc = Math.sqrt(Math.max(20, f0) * Math.max(20, f1));
+            if (i === 0) {
+              f.type = 'lowshelf';
+              f.frequency.setTargetAtTime(f1, nowT, 0.02);
+            } else if (i === laneCount - 1) {
+              f.type = 'highshelf';
+              f.frequency.setTargetAtTime(f0, nowT, 0.02);
+            } else {
+              f.type = 'peaking';
+              f.frequency.setTargetAtTime(fc, nowT, 0.02);
+              const qVal = Math.max(0.7, Math.min(2.4, fc / Math.max(40, f1 - f0)));
+              f.Q.setTargetAtTime(qVal, nowT, 0.02);
+            }
+            f.gain.setTargetAtTime(eqGains[i] || 0, nowT, 0.02);
+          } else {
+            f.type = 'peaking';
+            f.gain.setTargetAtTime(0, nowT, 0.02);
+          }
+        }
+      }
+
+      function formatDb(val) {
+        const n = Number(val) || 0;
+        if (Math.abs(n) < 0.05) return '0.0dB';
+        return (n > 0 ? '+' : '') + n.toFixed(1) + 'dB';
+      }
+
+      function setEqGain(idx, dbVal) {
+        const clamped = Math.max(-12, Math.min(12, parseFloat(dbVal) || 0));
+        eqGains[idx] = clamped;
+        if (audioCtx && eqFilters[idx]) {
+          eqFilters[idx].gain.setTargetAtTime(clamped, audioCtx.currentTime, 0.02);
+        }
+        const lbl = document.getElementById(`fftEqVal_${idx}`);
+        if (lbl) {
+          lbl.textContent = formatDb(clamped);
+          lbl.className = 'font-mono-num text-[10px] font-bold w-11 text-right ' +
+            (clamped > 0.05 ? 'text-cyan-300' : (clamped < -0.05 ? 'text-amber-300' : 'text-slate-400'));
+        }
+        const slider = document.getElementById(`fftEqSlider_${idx}`);
+        if (slider && parseFloat(slider.value) !== clamped) slider.value = clamped;
+      }
+
+      const EQ_PRESETS = {
+        flat:  { 4: [0, 0, 0, 0],          6: [0, 0, 0, 0, 0, 0] },
+        bass:  { 4: [6.5, 3.0, 0, -1.0],   6: [7.0, 4.5, 1.5, 0, -0.5, -1.0] },
+        vocal: { 4: [-3.0, 1.0, 5.5, 3.0], 6: [-4.0, -2.0, 2.0, 5.5, 4.0, 2.0] },
+        edm:   { 4: [5.5, 2.0, -1.0, 4.5], 6: [6.0, 3.5, 0.5, -1.0, 3.5, 5.0] }
+      };
+
+      document.querySelectorAll('.eq-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.eqPreset;
+          const vals = EQ_PRESETS[p] && EQ_PRESETS[p][laneCount];
+          if (!vals) return;
+          vals.forEach((v, i) => setEqGain(i, v));
+          document.querySelectorAll('.eq-preset-btn').forEach(b => {
+            b.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+          });
+          btn.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+        });
+      });
+
+      function renderFftBandLegend() {
+        if (!fftBandLegend) return;
+        const lanes = getLanes();
+        const lang = currentLang === 'en' ? 'en' : 'zh';
+        const descs = (FFT_BAND_DESC[lang][spectrumMode] && FFT_BAND_DESC[lang][spectrumMode][laneCount]) || [];
+        const minHz = lanes[0].range[0];
+        const maxHz = lanes[lanes.length - 1].range[1];
+        if (fftModeBadge) {
+          fftModeBadge.textContent = `${minHz}–${maxHz} Hz`;
+        }
+        fftBandLegend.innerHTML = '';
+        lanes.forEach((ln, idx) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-xl bg-slate-900/75 border border-slate-800/90 px-2.5 py-1.5 space-y-1';
+          const desc = descs[idx] || '';
+          const gVal = eqGains[idx] || 0;
+          const dbCls = gVal > 0.05 ? 'text-cyan-300' : (gVal < -0.05 ? 'text-amber-300' : 'text-slate-400');
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5 text-[11px]">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${ln.color};box-shadow:0 0 6px ${ln.color};"></span>
+                <span class="font-mono-num font-bold text-slate-100">${ln.label}</span>
+                <span class="font-semibold text-slate-300 truncate">${ln.band}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 font-mono-num text-[10px]">
+                <span class="text-slate-400">${ln.range[0]}–${ln.range[1]}Hz</span>
+                <span id="fftLanePct_${idx}" class="font-bold text-cyan-300 w-7 text-right">0%</span>
+              </div>
+            </div>
+            <div class="w-full h-1 bg-slate-950 rounded-full overflow-hidden">
+              <div id="fftLaneBar_${idx}" class="h-full rounded-full transition-all duration-75" style="width:0%;background:${ln.color};"></div>
+            </div>
+            <div class="text-[10px] text-slate-400 leading-snug truncate" title="${desc}">${desc}</div>
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <span class="font-mono-num text-[9px] font-bold text-slate-400 shrink-0">EQ</span>
+              <input id="fftEqSlider_${idx}" type="range" min="-12" max="12" step="0.5" value="${gVal}" style="accent-color:${ln.color};" class="flex-1 h-1 cursor-pointer" />
+              <span id="fftEqVal_${idx}" class="font-mono-num text-[10px] font-bold w-11 text-right ${dbCls}">${formatDb(gVal)}</span>
+            </div>
+          `;
+          fftBandLegend.appendChild(item);
+          const sliderEl = document.getElementById(`fftEqSlider_${idx}`);
+          if (sliderEl) {
+            sliderEl.addEventListener('input', (e) => {
+              setEqGain(idx, e.target.value);
+              document.querySelectorAll('.eq-preset-btn').forEach(b => {
+                b.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+              });
+            });
+            sliderEl.addEventListener('dblclick', () => setEqGain(idx, 0));
+          }
+        });
+      }
+
+      function renderFftCard() {
+        if (!fftCtx) return;
+        const lanes = getLanes();
+        const minHz = lanes[0].range[0];
+        const maxHz = lanes[lanes.length - 1].range[1];
+        const nyquist = audioCtx ? audioCtx.sampleRate / 2 : 24000;
+        const binCount = freqData ? freqData.length : 512;
+        const binHz = nyquist / binCount;
+        const active = Boolean(analyser && freqData && isPlaying && !isPaused);
+
+        fftCtx.clearRect(0, 0, fftW, fftH);
+        fftCtx.fillStyle = '#050814';
+        fftCtx.fillRect(0, 0, fftW, fftH);
+
+        fftCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+        fftCtx.lineWidth = 1;
+        for (const ratio of [0.25, 0.5, 0.75]) {
+          const gy = Math.round((fftH - 16) * ratio) + 0.5;
+          fftCtx.beginPath();
+          fftCtx.moveTo(0, gy);
+          fftCtx.lineTo(fftW, gy);
+          fftCtx.stroke();
+        }
+
+        const plotH = fftH - 18;
+        const barW = fftW / FFT_BAR_COUNT;
+        let peakVal = 0;
+        let peakHz = 0;
+
+        for (let i = 0; i < FFT_BAR_COUNT; i++) {
+          const t0 = i / FFT_BAR_COUNT;
+          const t1 = (i + 1) / FFT_BAR_COUNT;
+          const f0 = minHz + (maxHz - minHz) * t0;
+          const f1 = minHz + (maxHz - minHz) * t1;
+          const fMid = (f0 + f1) * 0.5;
+
+          let raw = 0;
+          if (active) {
+            const bStart = Math.max(1, Math.floor(f0 / binHz));
+            const bEnd = Math.min(binCount - 1, Math.ceil(f1 / binHz));
+            let sum = 0;
+            let cnt = 0;
+            for (let b = bStart; b <= bEnd; b++) {
+              sum += freqData[b];
+              cnt++;
+            }
+            raw = cnt > 0 ? sum / cnt : 0;
+            if (raw > peakVal) {
+              peakVal = raw;
+              peakHz = Math.round(fMid);
+            }
+          }
+
+          const norm = raw / 255;
+          if (norm >= fftPeakCaps[i]) {
+            fftPeakCaps[i] = norm;
+          } else {
+            fftPeakCaps[i] = Math.max(0, fftPeakCaps[i] - 0.018);
+          }
+
+          let laneColor = '#22d3ee';
+          for (let l = 0; l < lanes.length; l++) {
+            if (fMid >= lanes[l].range[0] && fMid <= lanes[l].range[1]) {
+              laneColor = lanes[l].color;
+              break;
+            }
+          }
+
+          const bh = Math.max(2, norm * (plotH - 6));
+          const x = i * barW + 1.5;
+          const w = Math.max(2, barW - 3);
+          const y = plotH - bh;
+
+          fftCtx.fillStyle = laneColor;
+          fftCtx.globalAlpha = active ? (0.45 + norm * 0.55) : 0.22;
+          fftCtx.fillRect(x, y, w, bh);
+
+          if (fftPeakCaps[i] > 0.03) {
+            const capY = plotH - fftPeakCaps[i] * (plotH - 6) - 2;
+            fftCtx.globalAlpha = 0.9;
+            fftCtx.fillStyle = '#f8fafc';
+            fftCtx.fillRect(x, Math.max(2, capY), w, 2);
+          }
+          fftCtx.globalAlpha = 1;
+        }
+
+        fftCtx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+        fftCtx.font = '10px "JetBrains Mono", monospace';
+        fftCtx.textBaseline = 'bottom';
+        const ticks = [0, 0.25, 0.5, 0.75, 1];
+        ticks.forEach((tr, ti) => {
+          const hzVal = Math.round(minHz + (maxHz - minHz) * tr);
+          const label = hzVal >= 1000 ? `${(hzVal / 1000).toFixed(1)}k` : `${hzVal}Hz`;
+          fftCtx.textAlign = ti === 0 ? 'left' : (ti === ticks.length - 1 ? 'right' : 'center');
+          const tx = ti === 0 ? 4 : (ti === ticks.length - 1 ? fftW - 4 : fftW * tr);
+          fftCtx.fillText(label, tx, fftH - 2);
+        });
+
+        if (fftPeakDisplay) {
+          const prefix = currentLang === 'en' ? 'Peak: ' : '峰值: ';
+          fftPeakDisplay.textContent = active && peakVal > 8 ? `${prefix}${peakHz} Hz` : `${prefix}-- Hz`;
+        }
+        lanes.forEach((ln, idx) => {
+          let pct = 0;
+          if (active) {
+            const bStart = Math.max(1, Math.floor(ln.range[0] / binHz));
+            const bEnd = Math.min(binCount - 1, Math.ceil(ln.range[1] / binHz));
+            let sum = 0;
+            let cnt = 0;
+            for (let b = bStart; b <= bEnd; b++) {
+              sum += freqData[b];
+              cnt++;
+            }
+            pct = cnt > 0 ? Math.min(100, Math.round((sum / cnt / 255) * 100)) : 0;
+          }
+          const barEl = document.getElementById(`fftLaneBar_${idx}`);
+          const pctEl = document.getElementById(`fftLanePct_${idx}`);
+          if (barEl) barEl.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+        });
+      }
+
       const I18N = {
         zh: {
           learnMore: '說明 (Learn more)',
@@ -2871,6 +3318,8 @@
           quickRestart: '快速重開',
           fullscreen: '切換全螢幕遊玩',
           flowPlaylist: '🎵 打開作者精選 AI 歌單',
+          titleFftCard: '即時動態 FFT 頻譜',
+          eqBarLabel: '即時 EQ 微調（影響聽感與落鍵）',
           guitarPromo: '🎸 試玩 Guitar Anything Rhythm',
           trackProgress: '曲目時間進度',
           overlayTitle: '準備好跟著音樂節拍點擊了嗎？',
@@ -2901,7 +3350,7 @@
           holdOff: '⏳ 長按音符<br><span class="text-[10px] font-medium opacity-80">狀態：關</span>',
           stop: '⏹ 停止/重置',
           tooltipMainVol: '預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。',
-          footerHtml: '<div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37c0347</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/09</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37d1832</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/10</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
         },
         en: {
           learnMore: 'Learn More',
@@ -2936,6 +3385,8 @@
           quickRestart: 'Quick Restart',
           fullscreen: 'Toggle Fullscreen',
           flowPlaylist: '🎵 Open Author’s AI Playlist',
+          titleFftCard: 'Live FFT Spectrum',
+          eqBarLabel: 'Live EQ (Shapes Audio & Beats)',
           guitarPromo: '🎸 Try Guitar Anything Rhythm',
           trackProgress: 'Track Progress',
           overlayTitle: 'Ready to hit the beat?',
@@ -2966,7 +3417,7 @@
           holdOff: '⏳ Hold Notes<br><span class="text-[10px] font-medium opacity-80">Status: OFF</span>',
           stop: '⏹ Stop / Reset',
           tooltipMainVol: 'Default Main Volume is 0% for Browser Tab mode (avoids double audio). Automatically sets to 40% for Built-in Synth and Local Audio.',
-          footerHtml: '<div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37c0347</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/09</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37d1832</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/10</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
         }
       };
 
@@ -3019,6 +3470,10 @@
         document.getElementById('flowPlaylistBrowserLink').textContent = t.flowPlaylist;
         document.getElementById('flowPlaylistPromoLink').textContent = t.flowPlaylist;
         document.getElementById('guitarPromoLink').textContent = t.guitarPromo;
+        document.getElementById('titleFftCard').textContent = t.titleFftCard;
+        document.getElementById('labelEqBar').textContent = t.eqBarLabel;
+        renderFftBandLegend();
+        renderFftCard();
         document.getElementById('labelTrackProgress').textContent = t.trackProgress;
         document.getElementById('overlayTitle').textContent = t.overlayTitle;
 
@@ -3058,9 +3513,11 @@
         document.getElementById('appFooter').innerHTML = t.footerHtml;
 
         if (currentLang === 'en') {
+          document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Live FFT Spectrum &amp; EQ Guide</span>• <b>Real-Time FFT</b>: Analyzes live audio energy (1024-pt FFT) and dominant peak Hz, automatically adapting band legends to your active 4/6-Key &amp; Full/Vocal mode.<br>• <b>Live Band EQ (-12dB to +12dB)</b>: Routed before beat detection so adjusting sliders <b>shapes both audio playback and note density</b> (double-click a slider to reset to 0dB).<br>• <b>Quick Presets</b>: Switch between <code>Flat</code>, <code>Bass+</code>, <code>Vocal+</code>, and <code>EDM</code> anytime.';
           document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Full Band Detection (v 0.37)</span>Analyzes an <b>18-frame</b> moving average with a <b>2s</b> adaptive floor (0.45x–1.20x) and lane balancing:<br>• <b>4-Key</b>: D (20–140Hz), F (140–500Hz), J (500–2000Hz), K (2000–7500Hz)<br>• <b>6-Key</b>: S (20–100Hz), D (100–250Hz), F (250–650Hz), J (650–1800Hz), K (1800–4200Hz), L (4200–8500Hz)<br>• <b>Difficulty (Cooldown / Min-Gap / Max / Fill)</b>:<br>Easy 0.34s·0.18s (1·0.85s) / Normal 0.22s·0.11s (2·0.55s) / Hard 0.14s·0.075s (2·0.36s) / <span class="text-amber-300">Nightmare 0.10s·0.055s (3·0.24s)</span> / <span class="text-rose-400">Hell 0.08s·0.04s (4·0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">Vocal Only Detection (300–3,600 Hz)</span>Filters out sub-bass kicks and cymbals, analyzing <b>18-frame</b> vocal peaks with adaptive floor, lane balancing &amp; sparse fill:<br>• <b>4-Key</b>: D Low Vocal (300–650Hz), F Lead Mid (650–1200Hz), J High Vocal (1200–2200Hz), K Air/Consonants (2200–3600Hz)<br>• <b>6-Key</b>: S (280–520Hz), D (520–850Hz), F (850–1300Hz), J (1300–1900Hz), K (1900–2700Hz), L (2700–3600Hz)<br>(Built-in Synth mode switches to melody-driven notes)';
         } else {
+          document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">即時動態 FFT 頻譜與 EQ 說明</span>• <b>即時頻譜分析</b>：透過 1024 點 FFT 即時顯示目前播放音樂的能量分佈與峰值 Hz，並依 4／6 鍵與全頻段／純人聲自動切換對應頻段說明。<br>• <b>即時 EQ 微調（-12dB ～ +12dB）</b>：濾波器串接於節拍偵測器之前，調整推桿會<b>同步改變聽感與對應軌道落鍵密度</b>（雙擊推桿可單獨歸零）。<br>• <b>一鍵預設</b>：提供 <code>Flat</code>（原音）、<code>Bass+</code>（強化低頻）、<code>Vocal+</code>（突出人聲）與 <code>EDM</code>（派對強化）。';
           document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制（v 0.36）</span>即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>• <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>• <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜取樣機制（300–3,600 Hz）</span>過濾低頻大鼓與高頻鈸聲，僅針對人聲頻率進行 <b>18 幀</b>突波分析、動態門檻自適應、軌道均衡與稀疏補拍：<br>• <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>• <b>6 鍵</b>：S (280–520Hz)、D (520–850Hz)、F (850–1300Hz)、J (1300–1900Hz)、K (1900–2700Hz)、L (2700–3600Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span><br>（內建電音模式會同步切換為僅依主旋律音高落鍵）';
         }
@@ -3076,6 +3533,7 @@
 
       // --- Init ---
       window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('resize', resizeFftCanvas);
       window.onload = () => {
         appVersionBadge.textContent = APP_VERSION;
         applyLanguage(currentLang);
@@ -3083,6 +3541,8 @@
         sfxVolumeVal.textContent = Math.round(parseFloat(sfxVolumeSlider.value) * 100) + '%';
         renderLaneButtons();
         resizeCanvas();
+        resizeFftCanvas();
+        renderFftBandLegend();
         updateHud();
         updateCapturedHeader();
         setStatusBadge(currentLang === 'en' ? 'Synth Ready' : '內建電音就緒');
