@@ -82,9 +82,9 @@
 > **萬物皆可擷取節奏** —— 一款純前端、由瀏覽器音訊即時驅動的 4 鍵／6 鍵音樂節奏遊戲，內建即時動態 FFT 頻譜分析與實時 6 段 EQ 調音。
 
 * **線上遊玩**：<https://free2hk.github.io/>
-* **GitHub 專案主頁**：[https://github.com/fREE2HK/free2hk.github.io/tree/main](https://www.google.com/search?q=https://github.com/fREE2HK/free2hk.github.io/tree/main)
+* **GitHub 專案主頁**：<https://github.com/fREE2HK/free2hk.github.io/tree/main>
 * **作者精選 AI 歌單（Google Flow Music）**：[🎵 打開作者精選 AI 歌單](https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da)
-* **關聯姊妹作**：[🎸 試玩 Guitar Anything Rhythm](https://www.google.com/search?q=https://free2hk.github.io/Guitar-Anything-Rhythm/)
+* **關聯姊妹作**： [🎸 Try Guitar Anything Rhythm](https://free2hk.github.io/Guitar-Anything-Rhythm/)
 * **建議瀏覽器**：Windows / macOS 桌面版 **Google Chrome** 或 **Microsoft Edge**（完整支援分頁音訊擷取與低延遲 Web Audio API）
 
 ## 遊戲特點
