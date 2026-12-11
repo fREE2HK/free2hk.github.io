@@ -3,7 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v0.37d1832 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v0.37f0136 — 萬物皆可擷取節奏</title>
+  <meta name="description" content="萬物皆可擷取節奏 — 支援內建電音、本機音樂檔與瀏覽器分頁音訊擷取的 4 鍵／6 鍵節奏遊戲，內建即時動態 FFT 頻譜分析與實時 6 段 Web Audio EQ。" />
+  <meta name="theme-color" content="#070913" />
+  <link rel="canonical" href="https://free2hk.github.io/" />
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://free2hk.github.io/" />
+  <meta property="og:site_name" content="Pulse Anything Rhythm" />
+  <meta property="og:title" content="Pulse Anything Rhythm — 萬物皆可擷取節奏" />
+  <meta property="og:description" content="純前端 Web Audio 4 鍵／6 鍵音樂節奏遊戲：支援 YouTube／Spotify／Google Flow Music 分頁音訊擷取、即時動態 FFT 頻譜與實時 6 段 EQ 調音。" />
+  <meta property="og:image" content="https://free2hk.github.io/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <!-- X (Twitter) Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pulse Anything Rhythm — 萬物皆可擷取節奏" />
+  <meta name="twitter:description" content="Anything Can Drive the Beat — 4/6-Key Web Audio rhythm game with live FFT spectrum, 6-band EQ, and browser tab audio capture." />
+  <meta name="twitter:image" content="https://free2hk.github.io/og-cover.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,9 +64,60 @@
     input[type="range"] {
       accent-color: #38bdf8;
     }
+    .eq-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      outline: none;
+    }
+    .eq-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: var(--eq-color, #22d3ee);
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px var(--eq-color, #22d3ee);
+      cursor: pointer;
+    }
+    .eq-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: var(--eq-color, #22d3ee);
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px var(--eq-color, #22d3ee);
+      cursor: pointer;
+    }
+    body.zen-mode header,
+    body.zen-mode footer,
+    body.zen-mode #colLeft,
+    body.zen-mode #colCenterRight,
+    body.zen-mode #colRight {
+      display: none !important;
+    }
+    body.zen-mode #mainLayout {
+      max-width: 760px !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+    body.zen-mode #canvasWrap {
+      height: min(76vh, 840px) !important;
+    }
+    body.zen-mode #btnExitZen {
+      display: inline-flex !important;
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
+  <button id="btnExitZen" type="button" class="hidden fixed top-3 right-4 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 text-xs font-bold text-cyan-300 border border-cyan-500/50 shadow-xl backdrop-blur-md transition">
+    ✕ 退出專注模式
+  </button>
   <!-- Header -->
   <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-[1680px] mx-auto px-10 sm:px-16 py-2.5 flex flex-wrap items-start justify-between gap-2">
@@ -65,7 +135,7 @@
               </a>
             </h1>
             <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
-              v0.37d1832
+              v0.37f0136
             </span>
             <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
@@ -115,9 +185,9 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-[minmax(210px,1.0fr)_minmax(420px,2.1fr)_minmax(230px,1.1fr)_minmax(360px,1.75fr)] gap-4 items-start">
+  <main id="mainLayout" class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-[minmax(210px,1.0fr)_minmax(420px,2.1fr)_minmax(230px,1.1fr)_minmax(360px,1.75fr)] gap-4 items-start">
     <!-- Left / Audio Source Panel -->
-    <section class="min-w-0 flex flex-col gap-3">
+    <section id="colLeft" class="min-w-0 flex flex-col gap-3">
       <!-- Audio Source Card -->
       <div class="glass-panel rounded-2xl p-3.5 sm:p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2.5">
@@ -253,8 +323,17 @@
             <kbd class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-700">R</kbd>
           </button>
         </div>
-        <button id="btnFullscreen" type="button" class="w-full py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-[11px] font-semibold text-sky-300 border border-slate-700/80 transition">
-          切換全螢幕遊玩
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btnFullscreen" type="button" class="py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-[11px] font-semibold text-sky-300 border border-slate-700/80 transition truncate">
+            切換全螢幕遊玩
+          </button>
+          <button id="btnZenMode" type="button" class="py-1.5 px-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900/70 text-[11px] font-semibold text-indigo-200 border border-indigo-500/40 transition truncate">
+            🎬 專注模式
+          </button>
+        </div>
+        <button id="btnReducedMotion" type="button" class="w-full py-1.5 px-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-[11px] font-semibold text-slate-300 border border-slate-700/80 transition flex items-center justify-between">
+          <span id="labelReducedMotion">無障礙減動態</span>
+          <span id="reducedMotionState" class="font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">關</span>
         </button>
       </div>
 
@@ -270,7 +349,7 @@
     </section>
 
     <!-- Center / Stats Above Playfield + Playfield -->
-    <section class="min-w-0 flex flex-col items-center w-full gap-3">
+    <section id="colPlayfield" class="min-w-0 flex flex-col items-center w-full gap-3">
       <!-- Stats Breakdown (Moved Above Playfield) -->
       <div class="glass-panel rounded-2xl p-3 w-full shadow-xl space-y-2">
         <div class="flex items-center justify-between text-[11px] px-1 gap-2">
@@ -315,6 +394,64 @@
         <div id="canvasWrap" class="relative w-full h-[600px] sm:h-[705px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
           <canvas id="gameCanvas" class="block w-full h-full"></canvas>
 
+          <!-- End-of-Track Result Overlay -->
+          <div id="resultOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/88 backdrop-blur-md">
+            <div class="w-full max-w-md rounded-2xl bg-slate-900/95 border border-cyan-500/40 p-4 shadow-2xl space-y-3 text-left">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span id="resultTitle" class="text-xs font-bold uppercase tracking-wider text-cyan-300">曲目結算成績</span>
+                    <span id="resultNewBest" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-300 border border-amber-400/60 animate-pulse">NEW BEST!</span>
+                  </div>
+                  <div id="resultTrackName" class="text-sm font-extrabold text-white truncate mt-0.5">--</div>
+                </div>
+                <div id="resultGrade" class="font-mono-num text-3xl font-black px-3 py-1 rounded-xl bg-gradient-to-br from-cyan-500/25 to-fuchsia-500/25 border border-cyan-400/50 text-cyan-200 leading-none">S</div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800 py-2 px-1">
+                  <div id="resultLabelScore" class="text-[10px] text-slate-400 uppercase">分數</div>
+                  <div id="resultScore" class="font-mono-num text-sm font-bold text-cyan-300">000000</div>
+                </div>
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800 py-2 px-1">
+                  <div id="resultLabelCombo" class="text-[10px] text-slate-400 uppercase">最大連擊</div>
+                  <div id="resultCombo" class="font-mono-num text-sm font-bold text-amber-300">0</div>
+                </div>
+                <div class="rounded-xl bg-slate-950/80 border border-slate-800 py-2 px-1">
+                  <div id="resultLabelAcc" class="text-[10px] text-slate-400 uppercase">準確率</div>
+                  <div id="resultAcc" class="font-mono-num text-sm font-bold text-emerald-300">100.0%</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-4 gap-1.5 text-center text-[11px] font-mono-num">
+                <div class="rounded-lg bg-slate-950/70 py-1 border border-slate-800"><span class="text-cyan-300 font-bold">PERF</span> <span id="resPerf">0</span></div>
+                <div class="rounded-lg bg-slate-950/70 py-1 border border-slate-800"><span class="text-emerald-300 font-bold">GOOD</span> <span id="resGood">0</span></div>
+                <div class="rounded-lg bg-slate-950/70 py-1 border border-slate-800"><span class="text-amber-300 font-bold">OK</span> <span id="resOk">0</span></div>
+                <div class="rounded-lg bg-slate-950/70 py-1 border border-slate-800"><span class="text-rose-400 font-bold">MISS</span> <span id="resMiss">0</span></div>
+              </div>
+
+              <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px]">
+                  <span id="resultHistLabel" class="font-bold text-slate-300">打擊偏差分佈 (Early / Late)</span>
+                  <span id="resultAvgOffset" class="font-mono-num text-cyan-300">0 ms</span>
+                </div>
+                <canvas id="resultOffsetCanvas" class="block w-full h-20 rounded-lg bg-slate-900/70"></canvas>
+                <div id="resultSyncTip" class="text-[10px] text-slate-400 leading-snug"></div>
+              </div>
+
+              <div id="resultPbRow" class="text-[11px] text-slate-400 font-mono-num flex items-center justify-between px-1"></div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btnResultReplay" type="button" class="py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-extrabold text-xs transition">
+                  ↻ 再玩一次
+                </button>
+                <button id="btnResultClose" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+                  關閉視窗
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Overlay prompt when idle -->
           <div id="idleOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-slate-950/60 backdrop-blur-[2px] pointer-events-none">
             <div id="overlayModeTag" class="text-xs uppercase tracking-widest text-cyan-400 font-bold mb-1">4-KEY RHYTHM ENGINE</div>
@@ -339,7 +476,7 @@
     </section>
 
     <!-- Center-Right / Live Dynamic FFT Spectrum & EQ -->
-    <section class="relative z-20 hover:z-40 focus-within:z-40 min-w-0 flex flex-col gap-3">
+    <section id="colCenterRight" class="relative z-20 hover:z-40 focus-within:z-40 min-w-0 flex flex-col gap-3">
       <!-- Live Dynamic FFT Spectrum & Hz Guide Card -->
       <div class="glass-panel relative z-20 rounded-2xl p-3 w-full shadow-xl space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-1.5 px-0.5">
@@ -370,6 +507,7 @@
             <button type="button" data-eq-preset="bass" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Bass+</button>
             <button type="button" data-eq-preset="vocal" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Vocal+</button>
             <button type="button" data-eq-preset="edm" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">EDM</button>
+            <button id="btnEqCustom" type="button" data-eq-preset="custom" class="eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">自訂</button>
           </div>
         </div>
         <div id="fftBandLegend" class="grid grid-cols-1 gap-1.5"></div>
@@ -377,7 +515,7 @@
     </section>
 
     <!-- Right / Gameplay Settings & Transport -->
-    <section class="min-w-0 flex flex-col gap-3">
+    <section id="colRight" class="min-w-0 flex flex-col gap-3">
       <!-- Gameplay Settings & Transport -->
       <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
@@ -464,11 +602,14 @@
                 <input id="lookaheadToggle" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400" />
                 <span id="labelLookahead">音訊預讀同步（延遲對齊落點）</span>
               </label>
-              <span id="syncOffsetVal" class="font-mono-num text-[11px] text-cyan-300">0 ms（預設）</span>
+              <div class="flex items-center gap-1.5">
+                <span id="syncOffsetVal" class="font-mono-num text-[11px] text-cyan-300">0 ms（預設）</span>
+                <button id="btnCalibrateSync" type="button" class="px-1.5 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 text-[10px] font-bold text-cyan-300 border border-cyan-500/40 transition whitespace-nowrap">🎯 4拍校準</button>
+              </div>
             </div>
             <div class="flex items-center gap-2">
               <span id="labelSyncEarly" class="text-[10px] text-slate-400 shrink-0">提前 -1000ms</span>
-              <input id="syncOffsetSlider" type="range" min="-1000" max="1000" step="100" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <input id="syncOffsetSlider" type="range" min="-1000" max="1000" step="10" value="0" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
               <span id="labelSyncLate" class="text-[10px] text-slate-400 shrink-0">延遲 +1000ms</span>
             </div>
           </div>
@@ -553,9 +694,9 @@
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37d1832</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37f0136</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/10</span>
+          <span class="font-mono-num text-slate-400">2026/12/12</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -567,12 +708,42 @@
     </div>
   </footer>
 
+  <!-- 4-Beat Tap-to-Calibrate Modal -->
+  <div id="calibrateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-cyan-500/40 p-5 shadow-2xl space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 id="calTitle" class="text-sm font-extrabold text-cyan-300">🎯 4 拍聽聲延遲校準</h3>
+        <button id="btnCalibrateClose" type="button" class="text-xs px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">✕</button>
+      </div>
+      <p id="calDesc" class="text-xs text-slate-300 leading-relaxed">
+        聽見節拍器「嘀」聲時，同步點擊下方按鈕或按 <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">Space</kbd>（至少 4 次）。
+      </p>
+      <div id="calDots" class="flex items-center justify-center gap-3 py-1">
+        <span class="cal-dot w-4 h-4 rounded-full bg-slate-800 border border-slate-600 transition-transform"></span>
+        <span class="cal-dot w-4 h-4 rounded-full bg-slate-800 border border-slate-600 transition-transform"></span>
+        <span class="cal-dot w-4 h-4 rounded-full bg-slate-800 border border-slate-600 transition-transform"></span>
+        <span class="cal-dot w-4 h-4 rounded-full bg-slate-800 border border-slate-600 transition-transform"></span>
+      </div>
+      <button id="btnCalibrateTap" type="button" class="w-full py-5 rounded-2xl bg-gradient-to-r from-cyan-500/25 to-indigo-500/25 hover:from-cyan-500/40 hover:to-indigo-500/40 active:scale-95 border-2 border-cyan-400/60 text-cyan-200 font-extrabold text-base shadow-lg transition">
+        👆 跟著節拍點擊 / Space
+      </button>
+      <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-2.5 text-xs space-y-1">
+        <div id="calStatus" class="font-mono-num text-slate-300">準備中...</div>
+        <div id="calResult" class="font-mono-num font-bold text-emerald-300">偵測延遲：-- ms</div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnCalibrateRestart" type="button" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">重新測拍</button>
+        <button id="btnCalibrateApply" type="button" disabled class="py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-extrabold text-slate-950 transition">套用至同步</button>
+      </div>
+    </div>
+  </div>
+
   <audio id="localAudioEl" class="hidden" crossorigin="anonymous"></audio>
 
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v0.37d1832';
+      const APP_VERSION = 'v0.37f0136';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -813,6 +984,23 @@
       let playElapsedSec = 0;
       let lastFramePerf = 0;
       let analyser = null;
+      let timeData = null;
+      let allOffsetsMs = [];
+      let trackEnding = false;
+      let trackClearWaitStart = 0;
+      let zenMode = false;
+      let reducedMotionMode = false;
+      try {
+        const savedRm = localStorage.getItem('pulse_reduced_motion_v1');
+        if (savedRm !== null) reducedMotionMode = savedRm === '1';
+        else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) reducedMotionMode = true;
+      } catch (_) {}
+      const starfield = Array.from({ length: 28 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.4 + Math.random() * 1.4,
+        size: 1 + Math.random() * 1.8
+      }));
       let eqInput = null;
       let eqOutput = null;
       let eqFilters = [];
@@ -968,6 +1156,7 @@
           analyser.fftSize = 1024;
           analyser.smoothingTimeConstant = 0.6;
           freqData = new Uint8Array(analyser.frequencyBinCount);
+          timeData = new Uint8Array(analyser.fftSize);
 
           delayNode = audioCtx.createDelay(3.5);
           updateDelayTime();
@@ -1097,6 +1286,9 @@
         playElapsedSec = 0;
         recentHitTimes = [];
         recentOffsetsMs = [];
+        allOffsetsMs = [];
+        trackEnding = false;
+        trackClearWaitStart = 0;
         stats = { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, ok: 0, miss: 0 };
         notes = [];
         effects = [];
@@ -1711,6 +1903,7 @@
           const signedOffsetMs = Math.round((now - note.targetTime) * 1000);
           recentHitTimes.push(performance.now());
           recentOffsetsMs.push(signedOffsetMs);
+          allOffsetsMs.push(signedOffsetMs);
           if (recentOffsetsMs.length > 20) recentOffsetsMs.shift();
           stats.combo++;
           if (stats.combo > stats.maxCombo) stats.maxCombo = stats.combo;
@@ -1721,13 +1914,13 @@
           if (label === 'PERFECT') {
             effects.push({ x: cx, y: hitY, color: '#ffffff', radius: 8, alpha: 0.95, maxW: 3 });
             effects.push({ x: cx, y: hitY, color: lanes[lane].color, radius: 22, alpha: 0.85, maxW: 2.5 });
-            shakeIntensity = Math.min(8, shakeIntensity + 5.0);
+            if (!reducedMotionMode) shakeIntensity = Math.min(8, shakeIntensity + 5.0);
           } else if (label === 'GOOD') {
-            shakeIntensity = Math.min(4.5, shakeIntensity + 2.4);
+            if (!reducedMotionMode) shakeIntensity = Math.min(4.5, shakeIntensity + 2.4);
           }
 
           // +100% stronger hit particles
-          const pCount = label === 'PERFECT' ? 28 : label === 'GOOD' ? 16 : 8;
+          const pCount = reducedMotionMode ? (label === 'PERFECT' ? 6 : 3) : (label === 'PERFECT' ? 28 : label === 'GOOD' ? 16 : 8);
           for (let p = 0; p < pCount; p++) {
             const angle = -Math.PI + Math.random() * Math.PI * 2;
             const spd = (label === 'PERFECT' ? 3.6 : 2.4) + Math.random() * 5.6;
@@ -1743,7 +1936,7 @@
           }
 
           // Dramatic Full-Height Lightning Arc + Rising Flame Flare (clamped inside playfield)
-          if (label === 'PERFECT' || label === 'GOOD') {
+          if (!reducedMotionMode && (label === 'PERFECT' || label === 'GOOD')) {
             const boltCount = label === 'PERFECT' ? 2 : 1;
             const maxH = label === 'PERFECT' ? Math.max(80, hitY - 16) : Math.max(60, hitY * 0.72);
             for (let b = 0; b < boltCount; b++) {
@@ -1787,11 +1980,32 @@
         const lanes = getLanes();
         const laneW = canvasW / laneCount;
         const hitY = canvasH * HIT_LINE_RATIO;
-        const isFever = stats.combo >= 20;
+        const isFever = stats.combo >= 25;
         const isSuperFever = stats.combo >= 50;
 
         ctx.fillStyle = '#050814';
         ctx.fillRect(-10, -10, canvasW + 20, canvasH + 20);
+
+        // Starfield / Fever Hyperspace Streaks
+        if (!reducedMotionMode) {
+          const starSpeed = isPlaying && !isPaused ? (isSuperFever ? 0.011 : isFever ? 0.0065 : 0.0018) : 0.0004;
+          for (let s = 0; s < starfield.length; s++) {
+            const st = starfield[s];
+            st.y += starSpeed * st.z;
+            if (st.y > 1.05) { st.y = -0.05; st.x = Math.random(); }
+            const sx = st.x * canvasW;
+            const sy = st.y * canvasH;
+            ctx.fillStyle = isSuperFever ? 'rgba(232, 121, 249, 0.45)' : isFever ? 'rgba(56, 189, 248, 0.35)' : 'rgba(148, 163, 184, 0.22)';
+            if (isFever && isPlaying && !isPaused) {
+              const streakLen = (isSuperFever ? 22 : 12) * st.z;
+              ctx.fillRect(sx, sy - streakLen, st.size * 0.9, streakLen);
+            } else {
+              ctx.beginPath();
+              ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
 
         // Bass Pulse & Spectrum Backdrop
         if (analyser && freqData && isPlaying && !isPaused) {
@@ -1826,9 +2040,47 @@
         }
         renderFftCard();
 
-        // Fever Mode Pulsing Edge Aura
+        // Time-Domain Oscilloscope Waveform Backdrop (Bass-Reactive)
+        if (isPlaying && !isPaused && analyser && timeData) {
+          const waveY = hitY * 0.22;
+          const waveAmp = (14 + bassPulse * 18) * (reducedMotionMode ? 0.45 : 1);
+          const waveCol = lanes[0] ? lanes[0].color : '#22d3ee';
+          ctx.save();
+          ctx.strokeStyle = waveCol;
+          ctx.globalAlpha = isFever ? 0.28 : 0.19;
+          ctx.lineWidth = isFever ? 2.2 : 1.6;
+          ctx.beginPath();
+          const pts = 64;
+          if (sourceMode === 'demo') {
+            const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
+            const tNow = performance.now() * 0.005;
+            const beatFactor = (track.bpm || 120) / 120;
+            for (let i = 0; i <= pts; i++) {
+              const u = i / pts;
+              const env = Math.sin(u * Math.PI);
+              const val = Math.sin(u * Math.PI * 6 * beatFactor + tNow) * 0.65 + Math.cos(u * Math.PI * 13 - tNow * 1.4) * 0.35;
+              const wx = u * canvasW;
+              const wy = waveY + val * waveAmp * env;
+              if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+            }
+          } else {
+            analyser.getByteTimeDomainData(timeData);
+            const step = Math.floor(timeData.length / pts);
+            for (let i = 0; i <= pts; i++) {
+              const idx = Math.min(timeData.length - 1, i * step);
+              const v = (timeData[idx] - 128) / 128;
+              const wx = (i / pts) * canvasW;
+              const wy = waveY + v * waveAmp * 1.6;
+              if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Fever / Overdrive Pulsing Edge Aura & Side Rails
         if (isFever && isPlaying) {
-          const auraAlpha = (isSuperFever ? 0.35 : 0.20) + bassPulse * 0.22;
+          const auraAlpha = reducedMotionMode ? 0.24 : ((isSuperFever ? 0.38 : 0.22) + bassPulse * 0.25);
           const edgeGrad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
           edgeGrad.addColorStop(0, `rgba(34, 211, 238, ${auraAlpha})`);
           edgeGrad.addColorStop(0.5, `rgba(232, 121, 249, ${auraAlpha})`);
@@ -1836,6 +2088,35 @@
           ctx.strokeStyle = edgeGrad;
           ctx.lineWidth = isSuperFever ? 6 : 4;
           ctx.strokeRect(2, 2, canvasW - 4, canvasH - 4);
+
+          if (!reducedMotionMode) {
+            const railGlow = ctx.createLinearGradient(0, 0, 0, hitY);
+            railGlow.addColorStop(0, 'rgba(34, 211, 238, 0)');
+            railGlow.addColorStop(0.5, isSuperFever ? 'rgba(232, 121, 249, 0.32)' : 'rgba(56, 189, 248, 0.22)');
+            railGlow.addColorStop(1, 'rgba(251, 191, 36, 0.40)');
+            ctx.fillStyle = railGlow;
+            ctx.fillRect(0, 0, 6, hitY);
+            ctx.fillRect(canvasW - 6, 0, 6, hitY);
+          }
+
+          // Fever / Overdrive Badge at top of playfield
+          ctx.save();
+          const badgeText = isSuperFever ? '⚡ OVERDRIVE 3.0x' : '🔥 FEVER';
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(badgeText).width + 20;
+          const bx = canvasW / 2 - tw / 2;
+          ctx.fillStyle = isSuperFever ? 'rgba(168, 85, 247, 0.30)' : 'rgba(6, 182, 212, 0.25)';
+          ctx.strokeStyle = isSuperFever ? 'rgba(232, 121, 249, 0.85)' : 'rgba(34, 211, 238, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(bx, 12, tw, 22, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, canvasW / 2, 23);
+          ctx.restore();
         }
 
         for (let i = 0; i < laneCount; i++) {
@@ -1867,12 +2148,18 @@
           }
         }
 
-        ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
-        ctx.lineWidth = 3;
+        ctx.save();
+        ctx.strokeStyle = isFever ? 'rgba(244, 114, 182, 0.92)' : 'rgba(248, 250, 252, 0.78)';
+        ctx.lineWidth = reducedMotionMode ? 3 : (3 + bassPulse * 2.2);
+        if (!reducedMotionMode && bassPulse > 0.15) {
+          ctx.shadowColor = isFever ? '#e879f9' : '#22d3ee';
+          ctx.shadowBlur = 8 + bassPulse * 14;
+        }
         ctx.beginPath();
         ctx.moveTo(0, hitY);
         ctx.lineTo(canvasW, hitY);
         ctx.stroke();
+        ctx.restore();
 
         const padX = laneCount === 6 ? 6 : 10;
         for (let i = 0; i < laneCount; i++) {
@@ -1894,18 +2181,19 @@
           lastFramePerf = perfNow;
           updateTrackTimeUI();
 
-          if (sourceMode === 'demo') {
+          if (sourceMode === 'demo' && !trackEnding) {
             const curTrack = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
             if (playElapsedSec >= (curTrack.durationSec || 96)) {
-              ctx.restore();
-              stopGame();
-              showAlert(`曲目結束！最終分數 ${stats.score}，最大連擊 ${stats.maxCombo}。`, 'info');
-              return;
+              trackEnding = true;
+              trackClearWaitStart = 0;
+              stopDemoSequencer();
             }
           }
 
           const now = audioCtx.currentTime;
-          detectOnsets(now);
+          if (!trackEnding) {
+            detectOnsets(now);
+          }
 
           for (let i = notes.length - 1; i >= 0; i--) {
             const n = notes[i];
@@ -2137,6 +2425,18 @@
             }
             ctx.restore();
           }
+
+          if (trackEnding && notes.length === 0) {
+            if (trackClearWaitStart === 0) {
+              trackClearWaitStart = performance.now();
+            } else if (performance.now() - trackClearWaitStart >= 1000) {
+              ctx.restore();
+              const snap = { ...stats, offsets: [...allOffsetsMs] };
+              stopGame();
+              showResultCard(snap);
+              return;
+            }
+          }
         }
 
         // Electric Lightning Bolts on Hit
@@ -2197,12 +2497,12 @@
 
         if (autoplayMode && isPlaying) {
           ctx.save();
-          ctx.font = '800 20px "JetBrains Mono", monospace';
+          ctx.font = '800 16px "JetBrains Mono", monospace';
           ctx.textAlign = 'center';
           ctx.shadowColor = '#e879f9';
           ctx.shadowBlur = 12;
           ctx.fillStyle = 'rgba(245, 208, 254, 0.96)';
-          ctx.fillText('● AUTOPLAY MODE ACTIVE', canvasW / 2, 28);
+          ctx.fillText('● AUTOPLAY MODE ACTIVE', canvasW / 2, 56);
           ctx.restore();
         }
 
@@ -2258,6 +2558,7 @@
         setTimeout(() => { if (typeof syncEqSourceRouting === 'function') syncEqSourceRouting(); }, 0);
         if (isPlaying) stopGame();
         sourceMode = mode;
+        setTimeout(() => { if (typeof updateStopButtonLabel === 'function') updateStopButtonLabel(); }, 0);
         hideAlert();
 
         [tabDemo, tabFile, tabBrowser].forEach(t => {
@@ -2422,6 +2723,7 @@
         isPaused = false;
         lastFramePerf = performance.now();
         idleOverlay.classList.add('hidden');
+        document.getElementById('resultOverlay').classList.add('hidden');
         btnStart.textContent = I18N[currentLang].pause;
         setStatusBadge('遊戲進行中', true);
 
@@ -2454,6 +2756,8 @@
         isPlaying = false;
         isPaused = false;
         lastFramePerf = 0;
+        trackEnding = false;
+        trackClearWaitStart = 0;
         stopDemoSequencer();
         if (rafId) {
           cancelAnimationFrame(rafId);
@@ -2484,11 +2788,23 @@
           btnToggleHold.className = 'col-span-4 py-2 px-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 font-bold text-[11px] sm:text-xs leading-tight border border-slate-700 transition';
         }
       });
+      function updateStopButtonLabel() {
+        const t = I18N[currentLang];
+        if (btnStop) {
+          btnStop.textContent = sourceMode === 'browser' ? t.stopBrowser : t.stop;
+        }
+      }
+
       btnStop.addEventListener('click', () => {
-        const shouldWhisper = !autoplayMode && (currentDifficulty === 'nightmare' || currentDifficulty === 'hell' || stats.miss >= 5);
+        const totalHits = stats.perfect + stats.good + stats.ok + stats.miss;
+        const shouldShowBrowserResult = (sourceMode === 'browser' && totalHits >= 5);
+        const snap = shouldShowBrowserResult ? { ...stats, offsets: [...allOffsetsMs] } : null;
+        const shouldWhisper = !shouldShowBrowserResult && !autoplayMode && (currentDifficulty === 'nightmare' || currentDifficulty === 'hell' || stats.miss >= 5);
         stopGame();
         resetStats();
-        if (shouldWhisper) {
+        if (shouldShowBrowserResult && snap) {
+          showResultCard(snap);
+        } else if (shouldWhisper) {
           showAlert('手速跟不上嗎？試著在開始前輸入 KONAMI CODE...', 'info');
         }
       });
@@ -2496,8 +2812,8 @@
       localAudioEl.addEventListener('loadedmetadata', updateTrackTimeUI);
       localAudioEl.addEventListener('ended', () => {
         if (isPlaying && sourceMode === 'file') {
-          stopGame();
-          showAlert(`曲目結束！最終分數 ${stats.score}，最大連擊 ${stats.maxCombo}。`, 'info');
+          trackEnding = true;
+          trackClearWaitStart = 0;
         }
       });
 
@@ -2765,6 +3081,24 @@
         }
 
         if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          const calModalEl = document.getElementById('calibrateModal');
+          if (calModalEl && !calModalEl.classList.contains('hidden')) {
+            if (e.code === 'Space') {
+              e.preventDefault();
+              recordCalibrateTap();
+              return;
+            }
+            if (e.code === 'Escape') {
+              e.preventDefault();
+              closeCalibrateModal();
+              return;
+            }
+          }
+          if (e.code === 'Escape' && zenMode) {
+            e.preventDefault();
+            setZenMode(false);
+            return;
+          }
           if (e.code === 'Space' && isPlaying) {
             e.preventDefault();
             startGame();
@@ -3090,22 +3424,50 @@
       }
 
       const EQ_PRESETS = {
-        flat:  { 4: [0, 0, 0, 0],          6: [0, 0, 0, 0, 0, 0] },
-        bass:  { 4: [6.5, 3.0, 0, -1.0],   6: [7.0, 4.5, 1.5, 0, -0.5, -1.0] },
-        vocal: { 4: [-3.0, 1.0, 5.5, 3.0], 6: [-4.0, -2.0, 2.0, 5.5, 4.0, 2.0] },
-        edm:   { 4: [5.5, 2.0, -1.0, 4.5], 6: [6.0, 3.5, 0.5, -1.0, 3.5, 5.0] }
+        flat:   { 4: [0, 0, 0, 0],          6: [0, 0, 0, 0, 0, 0] },
+        bass:   { 4: [6.5, 3.0, 0, -1.0],   6: [7.0, 4.5, 1.5, 0, -0.5, -1.0] },
+        vocal:  { 4: [-3.0, 1.0, 5.5, 3.0], 6: [-4.0, -2.0, 2.0, 5.5, 4.0, 2.0] },
+        edm:    { 4: [5.5, 2.0, -1.0, 4.5], 6: [6.0, 3.5, 0.5, -1.0, 3.5, 5.0] },
+        custom: { 4: [0, 0, 0, 0],          6: [0, 0, 0, 0, 0, 0] }
       };
+
+      function loadCustomEqFromStorage() {
+        try {
+          const raw = localStorage.getItem('pulse_custom_eq_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed[4]) && parsed[4].length === 4) EQ_PRESETS.custom[4] = parsed[4].map(Number);
+            if (Array.isArray(parsed[6]) && parsed[6].length === 6) EQ_PRESETS.custom[6] = parsed[6].map(Number);
+          }
+        } catch (_) {}
+      }
+      function saveCustomEqToStorage() {
+        try {
+          EQ_PRESETS.custom[laneCount] = eqGains.slice(0, laneCount);
+          localStorage.setItem('pulse_custom_eq_v1', JSON.stringify(EQ_PRESETS.custom));
+        } catch (_) {}
+      }
+      loadCustomEqFromStorage();
+
+      function highlightEqPresetBtn(presetKey) {
+        document.querySelectorAll('.eq-preset-btn').forEach(b => {
+          if (b.dataset.eqPreset === presetKey) {
+            b.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+          } else {
+            b.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+          }
+        });
+      }
 
       document.querySelectorAll('.eq-preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const p = btn.dataset.eqPreset;
+          if (p === 'custom') loadCustomEqFromStorage();
           const vals = EQ_PRESETS[p] && EQ_PRESETS[p][laneCount];
           if (!vals) return;
           vals.forEach((v, i) => setEqGain(i, v));
-          document.querySelectorAll('.eq-preset-btn').forEach(b => {
-            b.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
-          });
-          btn.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
+          highlightEqPresetBtn(p);
+          try { localStorage.setItem('pulse_eq_active_preset_v1', p); } catch (_) {}
         });
       });
 
@@ -3144,7 +3506,7 @@
             <div class="text-[10px] text-slate-400 leading-snug truncate" title="${desc}">${desc}</div>
             <div class="flex items-center gap-1.5 pt-0.5">
               <span class="font-mono-num text-[9px] font-bold text-slate-400 shrink-0">EQ</span>
-              <input id="fftEqSlider_${idx}" type="range" min="-12" max="12" step="0.5" value="${gVal}" style="accent-color:${ln.color};" class="flex-1 h-1 cursor-pointer" />
+              <input id="fftEqSlider_${idx}" type="range" min="-12" max="12" step="0.5" value="${gVal}" style="--eq-color:${ln.color};background:linear-gradient(90deg, ${ln.color}33, ${ln.color}88);" class="eq-slider flex-1 cursor-pointer" />
               <span id="fftEqVal_${idx}" class="font-mono-num text-[10px] font-bold w-11 text-right ${dbCls}">${formatDb(gVal)}</span>
             </div>
           `;
@@ -3153,11 +3515,15 @@
           if (sliderEl) {
             sliderEl.addEventListener('input', (e) => {
               setEqGain(idx, e.target.value);
-              document.querySelectorAll('.eq-preset-btn').forEach(b => {
-                b.className = 'eq-preset-btn px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
-              });
+              saveCustomEqToStorage();
+              highlightEqPresetBtn('custom');
+              try { localStorage.setItem('pulse_eq_active_preset_v1', 'custom'); } catch (_) {}
             });
-            sliderEl.addEventListener('dblclick', () => setEqGain(idx, 0));
+            sliderEl.addEventListener('dblclick', () => {
+              setEqGain(idx, 0);
+              saveCustomEqToStorage();
+              highlightEqPresetBtn('custom');
+            });
           }
         });
       }
@@ -3317,6 +3683,25 @@
           quickPause: '暫停／繼續',
           quickRestart: '快速重開',
           fullscreen: '切換全螢幕遊玩',
+          zenEnter: '🎬 專注模式',
+          zenExit: '✕ 退出專注模式',
+          reducedMotionLabel: '無障礙減動態',
+          onLabel: '開',
+          offLabel: '關',
+          eqCustom: '自訂',
+          calibrateBtn: '🎯 4拍校準',
+          calTitle: '🎯 4 拍聽聲延遲校準',
+          calDesc: '聽見節拍器「嘀」聲時，同步點擊下方按鈕或按 <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">Space</kbd>（至少 4 次）。',
+          calTap: '👆 跟著節拍點擊 / Space',
+          calRestart: '重新測拍',
+          calApply: '套用至同步',
+          resTitle: '曲目結算成績',
+          resScore: '分數',
+          resCombo: '最大連擊',
+          resAcc: '準確率',
+          resHist: '打擊偏差分佈 (Early / Late)',
+          resReplay: '↻ 再玩一次',
+          resClose: '關閉視窗',
           flowPlaylist: '🎵 打開作者精選 AI 歌單',
           titleFftCard: '即時動態 FFT 頻譜',
           eqBarLabel: '即時 EQ 微調（影響聽感與落鍵）',
@@ -3349,8 +3734,9 @@
           holdOn: '⏳ 長按音符<br><span class="text-[10px] font-medium opacity-90">狀態：開</span>',
           holdOff: '⏳ 長按音符<br><span class="text-[10px] font-medium opacity-80">狀態：關</span>',
           stop: '⏹ 停止/重置',
+          stopBrowser: '⏹ 停止/結算',
           tooltipMainVol: '預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37d1832</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/10</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37f0136</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/12</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
         },
         en: {
           learnMore: 'Learn More',
@@ -3383,7 +3769,26 @@
           titleQuickCtrl: 'Quick Controls',
           quickPause: 'Pause / Resume',
           quickRestart: 'Quick Restart',
-          fullscreen: 'Toggle Fullscreen',
+          fullscreen: 'Fullscreen',
+          zenEnter: '🎬 Focus Mode',
+          zenExit: '✕ Exit Focus Mode',
+          reducedMotionLabel: 'Reduced Motion',
+          onLabel: 'ON',
+          offLabel: 'OFF',
+          eqCustom: 'Custom',
+          calibrateBtn: '🎯 Calibrate',
+          calTitle: '🎯 4-Beat Tap Calibration',
+          calDesc: 'Tap the button below or press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono-num text-cyan-300">Space</kbd> in sync with the metronome clicks (at least 4 taps).',
+          calTap: '👆 Tap on the Beat / Space',
+          calRestart: 'Restart',
+          calApply: 'Apply Offset',
+          resTitle: 'Track Results',
+          resScore: 'Score',
+          resCombo: 'Max Combo',
+          resAcc: 'Accuracy',
+          resHist: 'Hit Offset Distribution (Early / Late)',
+          resReplay: '↻ Play Again',
+          resClose: 'Close',
           flowPlaylist: '🎵 Open Author’s AI Playlist',
           titleFftCard: 'Live FFT Spectrum',
           eqBarLabel: 'Live EQ (Shapes Audio & Beats)',
@@ -3416,8 +3821,9 @@
           holdOn: '⏳ Hold Notes<br><span class="text-[10px] font-medium opacity-90">Status: ON</span>',
           holdOff: '⏳ Hold Notes<br><span class="text-[10px] font-medium opacity-80">Status: OFF</span>',
           stop: '⏹ Stop / Reset',
+          stopBrowser: '⏹ Stop / Finish',
           tooltipMainVol: 'Default Main Volume is 0% for Browser Tab mode (avoids double audio). Automatically sets to 40% for Built-in Synth and Local Audio.',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37d1832</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/10</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37f0136</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/12</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
         }
       };
 
@@ -3467,6 +3873,24 @@
         document.getElementById('labelQuickPause').textContent = t.quickPause;
         document.getElementById('labelQuickRestart').textContent = t.quickRestart;
         btnFullscreen.textContent = t.fullscreen;
+        document.getElementById('btnZenMode').textContent = t.zenEnter;
+        document.getElementById('btnExitZen').textContent = t.zenExit;
+        document.getElementById('labelReducedMotion').textContent = t.reducedMotionLabel;
+        document.getElementById('reducedMotionState').textContent = reducedMotionMode ? t.onLabel : t.offLabel;
+        document.getElementById('btnEqCustom').textContent = t.eqCustom;
+        document.getElementById('btnCalibrateSync').textContent = t.calibrateBtn;
+        document.getElementById('calTitle').textContent = t.calTitle;
+        document.getElementById('calDesc').innerHTML = t.calDesc;
+        document.getElementById('btnCalibrateTap').textContent = t.calTap;
+        document.getElementById('btnCalibrateRestart').textContent = t.calRestart;
+        document.getElementById('btnCalibrateApply').textContent = t.calApply;
+        document.getElementById('resultTitle').textContent = t.resTitle;
+        document.getElementById('resultLabelScore').textContent = t.resScore;
+        document.getElementById('resultLabelCombo').textContent = t.resCombo;
+        document.getElementById('resultLabelAcc').textContent = t.resAcc;
+        document.getElementById('resultHistLabel').textContent = t.resHist;
+        document.getElementById('btnResultReplay').textContent = t.resReplay;
+        document.getElementById('btnResultClose').textContent = t.resClose;
         document.getElementById('flowPlaylistBrowserLink').textContent = t.flowPlaylist;
         document.getElementById('flowPlaylistPromoLink').textContent = t.flowPlaylist;
         document.getElementById('guitarPromoLink').textContent = t.guitarPromo;
@@ -3509,7 +3933,7 @@
 
         btnStart.textContent = isPlaying ? (isPaused ? t.resume : t.pause) : t.start;
         btnToggleHold.innerHTML = holdNotesEnabled ? t.holdOn : t.holdOff;
-        btnStop.textContent = t.stop;
+        btnStop.textContent = sourceMode === 'browser' ? t.stopBrowser : t.stop;
         document.getElementById('appFooter').innerHTML = t.footerHtml;
 
         if (currentLang === 'en') {
@@ -3531,12 +3955,296 @@
         applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
       });
 
+      // --- Zen / Focus Mode ---
+      function setZenMode(enabled) {
+        zenMode = Boolean(enabled);
+        document.body.classList.toggle('zen-mode', zenMode);
+        setTimeout(() => { resizeCanvas(); }, 40);
+      }
+      document.getElementById('btnZenMode').addEventListener('click', () => setZenMode(!zenMode));
+      document.getElementById('btnExitZen').addEventListener('click', () => setZenMode(false));
+
+      // --- Reduced Motion Accessibility Toggle ---
+      function updateReducedMotionUI() {
+        const badge = document.getElementById('reducedMotionState');
+        const btn = document.getElementById('btnReducedMotion');
+        const t = I18N[currentLang];
+        if (badge) {
+          badge.textContent = reducedMotionMode ? t.onLabel : t.offLabel;
+          badge.className = reducedMotionMode
+            ? 'font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/50'
+            : 'font-mono-num text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+        }
+        if (btn) {
+          btn.className = reducedMotionMode
+            ? 'w-full py-1.5 px-2 rounded-lg bg-emerald-950/50 hover:bg-emerald-900/50 text-[11px] font-semibold text-emerald-200 border border-emerald-500/40 transition flex items-center justify-between'
+            : 'w-full py-1.5 px-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-[11px] font-semibold text-slate-300 border border-slate-700/80 transition flex items-center justify-between';
+        }
+      }
+      document.getElementById('btnReducedMotion').addEventListener('click', () => {
+        reducedMotionMode = !reducedMotionMode;
+        if (reducedMotionMode) shakeIntensity = 0;
+        try { localStorage.setItem('pulse_reduced_motion_v1', reducedMotionMode ? '1' : '0'); } catch (_) {}
+        updateReducedMotionUI();
+        drawFrame();
+      });
+      updateReducedMotionUI();
+
+      // --- End-of-Track Result Card & Offset Histogram ---
+      function getTrackStorageKey() {
+        const trackId = sourceMode === 'demo'
+          ? (DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0].name || 'demo')
+          : sourceMode === 'browser'
+            ? (tabTrackTitle || customTrackInput.value.trim() || 'browser')
+            : (fileNameLabel.textContent || 'local');
+        return `${sourceMode}:${trackId}:${laneCount}:${currentDifficulty}`;
+      }
+
+      function computeGrade(acc, miss) {
+        if (acc >= 98 && miss === 0) return 'S+';
+        if (acc >= 93) return 'S';
+        if (acc >= 85) return 'A';
+        if (acc >= 75) return 'B';
+        return 'C';
+      }
+
+      function drawOffsetHistogram(offsets) {
+        const c = document.getElementById('resultOffsetCanvas');
+        if (!c) return;
+        const rect = c.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width || 360));
+        const h = Math.max(72, Math.floor(rect.height || 80));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        c.width = w * dpr;
+        c.height = h * dpr;
+        const g = c.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+
+        const buckets = 15;
+        const counts = new Array(buckets).fill(0);
+        offsets.forEach(ms => {
+          const clamped = Math.max(-180, Math.min(179.9, ms));
+          const idx = Math.floor(((clamped + 180) / 360) * buckets);
+          counts[Math.max(0, Math.min(buckets - 1, idx))]++;
+        });
+        const maxC = Math.max(1, ...counts);
+        const bw = (w - 16) / buckets;
+        const plotH = h - 18;
+
+        g.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(w / 2, 2);
+        g.lineTo(w / 2, plotH);
+        g.stroke();
+
+        for (let i = 0; i < buckets; i++) {
+          const cnt = counts[i];
+          const bh = cnt > 0 ? Math.max(3, (cnt / maxC) * (plotH - 6)) : 2;
+          const x = 8 + i * bw + 1.5;
+          const y = plotH - bh;
+          const mid = i - Math.floor(buckets / 2);
+          g.fillStyle = Math.abs(mid) <= 1 ? '#34d399' : (mid < 0 ? '#38bdf8' : '#fbbf24');
+          g.globalAlpha = cnt > 0 ? 0.9 : 0.2;
+          g.fillRect(x, y, Math.max(2, bw - 3), bh);
+        }
+        g.globalAlpha = 1;
+        g.fillStyle = 'rgba(148, 163, 184, 0.85)';
+        g.font = '9px "JetBrains Mono", monospace';
+        g.textBaseline = 'bottom';
+        g.textAlign = 'left'; g.fillText('-180ms', 6, h - 2);
+        g.textAlign = 'center'; g.fillText('0ms', w / 2, h - 2);
+        g.textAlign = 'right'; g.fillText('+180ms', w - 6, h - 2);
+      }
+
+      function showResultCard(snap) {
+        const total = snap.perfect + snap.good + snap.ok + snap.miss;
+        const acc = total === 0 ? 100 : ((snap.perfect * 1 + snap.good * 0.7 + snap.ok * 0.4) / total) * 100;
+        const grade = computeGrade(acc, snap.miss);
+        const trackTitle = sourceMode === 'demo'
+          ? (DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0].name || 'Built-in Synth')
+          : sourceMode === 'browser'
+            ? (tabTrackTitle || customTrackInput.value.trim() || (currentLang === 'en' ? 'Browser Tab Audio' : '瀏覽器分頁音訊'))
+            : (fileNameLabel.textContent || 'Local Audio');
+
+        document.getElementById('resultTrackName').textContent = trackTitle;
+        document.getElementById('resultGrade').textContent = grade;
+        document.getElementById('resultScore').textContent = String(snap.score).padStart(6, '0');
+        document.getElementById('resultCombo').textContent = String(snap.maxCombo);
+        document.getElementById('resultAcc').textContent = acc.toFixed(1) + '%';
+        document.getElementById('resPerf').textContent = snap.perfect;
+        document.getElementById('resGood').textContent = snap.good;
+        document.getElementById('resOk').textContent = snap.ok;
+        document.getElementById('resMiss').textContent = snap.miss;
+
+        const offsets = snap.offsets || [];
+        const avgMs = offsets.length ? Math.round(offsets.reduce((a, b) => a + b, 0) / offsets.length) : 0;
+        document.getElementById('resultAvgOffset').textContent = `${avgMs > 0 ? '+' : ''}${avgMs} ms`;
+        const tipEl = document.getElementById('resultSyncTip');
+        if (offsets.length < 3) {
+          tipEl.textContent = currentLang === 'en' ? 'Play more notes to generate an offset recommendation.' : '擊中更多音符即可分析同步建議。';
+        } else if (Math.abs(avgMs) <= 15) {
+          tipEl.textContent = currentLang === 'en' ? 'Timing is locked in! Your Audio Lookahead Sync is well calibrated.' : '節奏非常精準！目前的音訊預讀同步設定相當理想。';
+        } else {
+          const dir = avgMs > 0 ? (currentLang === 'en' ? 'late' : '偏晚') : (currentLang === 'en' ? 'early' : '偏早');
+          tipEl.textContent = currentLang === 'en'
+            ? `Average hit was ${Math.abs(avgMs)}ms ${dir}. Try adjusting Lookahead Sync by ${avgMs > 0 ? '-' : '+'}${Math.round(Math.abs(avgMs) / 10) * 10}ms.`
+            : `平均擊鍵${dir} ${Math.abs(avgMs)}ms，建議微調「音訊預讀同步」約 ${avgMs > 0 ? '-' : '+'}${Math.round(Math.abs(avgMs) / 10) * 10}ms。`;
+        }
+
+        let isNewBest = false;
+        let pbText = '';
+        try {
+          const raw = localStorage.getItem('pulse_pb_v1');
+          const allPb = raw ? JSON.parse(raw) : {};
+          const key = getTrackStorageKey();
+          const prev = allPb[key];
+          if (!prev || snap.score > (prev.score || 0)) {
+            isNewBest = true;
+            allPb[key] = { score: snap.score, acc: Number(acc.toFixed(1)), maxCombo: snap.maxCombo, grade };
+            localStorage.setItem('pulse_pb_v1', JSON.stringify(allPb));
+          }
+          const best = allPb[key];
+          pbText = currentLang === 'en'
+            ? `Personal Best (${laneCount}K ${currentDifficulty}): ${String(best.score).padStart(6, '0')} (${best.grade})`
+            : `個人最佳 (${laneCount}鍵 ${currentDifficulty})：${String(best.score).padStart(6, '0')} (${best.grade})`;
+        } catch (_) {}
+
+        document.getElementById('resultNewBest').classList.toggle('hidden', !isNewBest);
+        document.getElementById('resultPbRow').textContent = pbText;
+
+        const overlay = document.getElementById('resultOverlay');
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => drawOffsetHistogram(offsets));
+      }
+
+      document.getElementById('btnResultClose').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+      });
+      document.getElementById('btnResultReplay').addEventListener('click', () => {
+        document.getElementById('resultOverlay').classList.add('hidden');
+        startGame();
+      });
+
+      // --- 4-Beat Tap-to-Calibrate Wizard ---
+      let calTimerId = null;
+      let calBeatTimes = [];
+      let calOffsets = [];
+      let calBeatIndex = 0;
+
+      function playCalClick(accent) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(accent ? 1200 : 880, now);
+        g.gain.setValueAtTime(accent ? 0.35 : 0.25, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      function startCalMetronome() {
+        if (calTimerId) clearInterval(calTimerId);
+        calBeatTimes = [];
+        calOffsets = [];
+        calBeatIndex = 0;
+        document.getElementById('btnCalibrateApply').disabled = true;
+        document.getElementById('calResult').textContent = currentLang === 'en' ? 'Detected Offset: -- ms' : '偵測延遲：-- ms';
+        document.getElementById('calStatus').textContent = currentLang === 'en' ? 'Listen and tap on each click...' : '請聽節拍聲並同步點擊...';
+        const dots = document.querySelectorAll('.cal-dot');
+        dots.forEach(d => { d.className = 'cal-dot w-4 h-4 rounded-full bg-slate-800 border border-slate-600 transition-transform'; });
+
+        const tick = () => {
+          const step = calBeatIndex % 4;
+          const t = performance.now();
+          calBeatTimes.push(t);
+          if (calBeatTimes.length > 16) calBeatTimes.shift();
+          playCalClick(step === 0);
+          dots.forEach((d, idx) => {
+            if (idx === step) {
+              d.className = 'cal-dot w-4 h-4 rounded-full bg-cyan-400 border border-cyan-200 scale-125 shadow-md shadow-cyan-400/70 transition-transform';
+            } else {
+              d.className = 'cal-dot w-4 h-4 rounded-full bg-slate-800 border border-slate-600 transition-transform';
+            }
+          });
+          calBeatIndex++;
+        };
+        tick();
+        calTimerId = setInterval(tick, 600);
+      }
+
+      function recordCalibrateTap() {
+        if (calBeatTimes.length === 0) return;
+        const tapTime = performance.now();
+        let bestDiff = Infinity;
+        for (const bt of calBeatTimes) {
+          const diff = tapTime - bt;
+          if (Math.abs(diff) < Math.abs(bestDiff)) bestDiff = diff;
+        }
+        const nextBeat = calBeatTimes[calBeatTimes.length - 1] + 600;
+        if (Math.abs(tapTime - nextBeat) < Math.abs(bestDiff)) bestDiff = tapTime - nextBeat;
+
+        if (Math.abs(bestDiff) <= 300) {
+          calOffsets.push(Math.round(bestDiff));
+          const avg = Math.round(calOffsets.reduce((a, b) => a + b, 0) / calOffsets.length);
+          const rounded = Math.max(-1000, Math.min(1000, Math.round(avg / 10) * 10));
+          document.getElementById('calStatus').textContent = currentLang === 'en'
+            ? `Recorded ${calOffsets.length} tap(s) (Last: ${Math.round(bestDiff)} ms)`
+            : `已記錄 ${calOffsets.length} 次敲擊（本次 ${Math.round(bestDiff)} ms）`;
+          document.getElementById('calResult').textContent = currentLang === 'en'
+            ? `Detected Offset: ${rounded > 0 ? '+' : ''}${rounded} ms`
+            : `偵測延遲：${rounded > 0 ? '+' : ''}${rounded} ms`;
+          if (calOffsets.length >= 4) {
+            document.getElementById('btnCalibrateApply').disabled = false;
+          }
+        }
+      }
+
+      function closeCalibrateModal() {
+        if (calTimerId) { clearInterval(calTimerId); calTimerId = null; }
+        document.getElementById('calibrateModal').classList.add('hidden');
+      }
+
+      document.getElementById('btnCalibrateSync').addEventListener('click', () => {
+        ensureAudioContext();
+        if (isPlaying && !isPaused) startGame();
+        document.getElementById('calibrateModal').classList.remove('hidden');
+        startCalMetronome();
+      });
+      document.getElementById('btnCalibrateClose').addEventListener('click', closeCalibrateModal);
+      document.getElementById('btnCalibrateRestart').addEventListener('click', startCalMetronome);
+      document.getElementById('btnCalibrateTap').addEventListener('click', recordCalibrateTap);
+      document.getElementById('btnCalibrateApply').addEventListener('click', () => {
+        if (calOffsets.length === 0) return;
+        const avg = Math.round(calOffsets.reduce((a, b) => a + b, 0) / calOffsets.length);
+        const rounded = Math.max(-1000, Math.min(1000, Math.round(avg / 10) * 10));
+        syncOffsetMs = rounded;
+        syncOffsetSlider.value = rounded;
+        syncOffsetSlider.dispatchEvent(new Event('input'));
+        closeCalibrateModal();
+        showAlert(currentLang === 'en'
+          ? `Applied calibrated sync offset: ${rounded > 0 ? '+' : ''}${rounded} ms`
+          : `已套用校準後的同步延遲：${rounded > 0 ? '+' : ''}${rounded} ms`, 'info');
+      });
+
       // --- Init ---
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('resize', resizeFftCanvas);
       window.onload = () => {
         appVersionBadge.textContent = APP_VERSION;
         applyLanguage(currentLang);
+        try {
+          const savedPreset = localStorage.getItem('pulse_eq_active_preset_v1');
+          if (savedPreset && EQ_PRESETS[savedPreset] && EQ_PRESETS[savedPreset][laneCount]) {
+            EQ_PRESETS[savedPreset][laneCount].forEach((v, i) => setEqGain(i, v));
+            highlightEqPresetBtn(savedPreset);
+          }
+        } catch (_) {}
         volumeVal.textContent = Math.round(parseFloat(volumeSlider.value) * 100) + '%';
         sfxVolumeVal.textContent = Math.round(parseFloat(sfxVolumeSlider.value) * 100) + '%';
         renderLaneButtons();
