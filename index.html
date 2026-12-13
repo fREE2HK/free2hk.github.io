@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v0.37f0136 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v0.4a1214 — 萬物皆可擷取節奏</title>
   <meta name="description" content="萬物皆可擷取節奏 — 支援內建電音、本機音樂檔與瀏覽器分頁音訊擷取的 4 鍵／6 鍵節奏遊戲，內建即時動態 FFT 頻譜分析與實時 6 段 Web Audio EQ。" />
   <meta name="theme-color" content="#070913" />
   <link rel="canonical" href="https://free2hk.github.io/" />
@@ -135,7 +135,7 @@
               </a>
             </h1>
             <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
-              v0.37f0136
+              v0.4a1214
             </span>
             <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
@@ -278,6 +278,20 @@
           <button type="button" data-theme="sakura" class="theme-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800/80 text-slate-300 border border-slate-700 hover:border-slate-500 transition flex items-center justify-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-400"></span>櫻花粉紫
           </button>
+        </div>
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <span id="labelPlayfieldView" class="text-[11px] font-semibold text-slate-400 shrink-0">軌道視角</span>
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-900/90 border border-slate-800 flex-1 max-w-[178px]">
+            <button type="button" data-view="2d" class="viewmode-btn py-1 px-2 rounded-md text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition">經典 2D</button>
+            <button type="button" data-view="3d" class="viewmode-btn py-1 px-2 rounded-md text-[11px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition">空間軌道</button>
+          </div>
+        </div>
+        <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <span id="labelBossMode" class="text-[11px] font-semibold text-slate-400 shrink-0">⚔️ Boss 討伐</span>
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-900/90 border border-slate-800 flex-1 max-w-[178px]">
+            <button type="button" data-boss="off" class="bossmode-btn py-1 px-2 rounded-md text-[11px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600/60 transition">關閉</button>
+            <button type="button" data-boss="on" class="bossmode-btn py-1 px-2 rounded-md text-[11px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition">⚔️ 開啟</button>
+          </div>
         </div>
       </div>
 
@@ -430,6 +444,11 @@
                 <div class="rounded-lg bg-slate-950/70 py-1 border border-slate-800"><span class="text-rose-400 font-bold">MISS</span> <span id="resMiss">0</span></div>
               </div>
 
+              <div id="resultBossRow" class="hidden rounded-xl bg-rose-950/35 border border-rose-500/40 px-3 py-1.5 flex items-center justify-between text-xs">
+                <span id="resultBossLabel" class="font-bold text-rose-300">⚔️ BOSS 討伐戰績</span>
+                <span id="resultBossVal" class="font-mono-num font-extrabold text-amber-300">最終等級 LV.1（擊破 0 隻）</span>
+              </div>
+
               <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between text-[10px]">
                   <span id="resultHistLabel" class="font-bold text-slate-300">打擊偏差分佈 (Early / Late)</span>
@@ -471,6 +490,19 @@
 
         <!-- On-Screen Touch / Click Keys (Dynamically rendered for 4 or 6 lanes) -->
         <div id="laneButtonsWrap" class="grid grid-cols-4 gap-2 mt-2.5"></div>
+        <!-- Boss Beam Trigger Bar (visible when Boss Raid Mode is ON) -->
+        <div id="bossBeamBarWrap" class="hidden mt-2 flex items-center gap-2">
+          <div class="flex-1 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2.5">
+            <span id="bossHudLevel" class="font-mono-num text-[11px] font-extrabold text-rose-400 shrink-0">BOSS LV.1</span>
+            <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div id="bossEnergyFill" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 transition-all duration-100"></div>
+            </div>
+            <span id="bossEnergyText" class="font-mono-num text-[10px] font-bold text-cyan-300 w-10 text-right shrink-0">0%</span>
+          </div>
+          <button id="btnFireBossBeam" type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-slate-800/80 text-slate-500 border border-slate-700 font-extrabold text-xs transition whitespace-nowrap">
+            ⚡ 光束砲 (Shift)
+          </button>
+        </div>
       </div>
 
     </section>
@@ -546,7 +578,7 @@
                 <span tabindex="0" class="group absolute right-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-700/90 hover:bg-cyan-500/40 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600">
                   ?
                   <span id="tooltipFullBand" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute top-full right-0 mt-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
-                    <span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制（v 0.36）</span>
+                    <span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制</span>
                     即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>
                     • <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>
                     • <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>
@@ -694,9 +726,9 @@
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37f0136</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.4a1214</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/12</span>
+          <span class="font-mono-num text-slate-400">2026/12/14</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -743,7 +775,7 @@
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v0.37f0136';
+      const APP_VERSION = 'v0.4a1214';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -995,6 +1027,385 @@
         if (savedRm !== null) reducedMotionMode = savedRm === '1';
         else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) reducedMotionMode = true;
       } catch (_) {}
+      let perspectiveMode = false;
+      try {
+        const savedView = localStorage.getItem('pulse_perspective_mode_v1');
+        if (savedView === '3d') perspectiveMode = true;
+      } catch (_) {}
+
+      // --- Boss Raid Mode State ---
+      let bossMode = false;
+      try {
+        if (localStorage.getItem('pulse_boss_mode_v1') === '1') bossMode = true;
+      } catch (_) {}
+      let bossState = {
+        level: 1,
+        hp: 1000,
+        maxHp: 1000,
+        energy: 0,
+        defeated: 0,
+        hitFlash: 0,
+        shake: 0,
+        defeatFlash: 0
+      };
+      let bossBeams = [];
+      let bossDmgPopups = [];
+
+      function getPerspTopY() {
+        return bossMode ? 104 : 12;
+      }
+
+      // --- 3D Balanced Perspective Projection Helpers ---
+      const PERSP_TOP_RATIO = 0.46;
+      const PERSP_BOT_RATIO = 0.94;
+      function mapPerspP(u) {
+        if (u <= 0) return u * 0.65;
+        if (u <= 1) return 0.65 * u + 0.35 * u * u;
+        return 1 + (u - 1) * 1.35;
+      }
+      function projectPersp(u, hitY) {
+        const p = mapPerspP(u);
+        const topY = getPerspTopY();
+        const topW = canvasW * PERSP_TOP_RATIO;
+        const botW = canvasW * PERSP_BOT_RATIO;
+        const y = topY + p * (hitY - topY);
+        const hw = Math.max(40, topW + p * (botW - topW));
+        const leftX = (canvasW - hw) / 2;
+        const lw = hw / laneCount;
+        const scale = hw / botW;
+        return { p, y, hw, leftX, lw, scale };
+      }
+      function getLaneHitCenterX(lane) {
+        if (!perspectiveMode) {
+          const laneW = canvasW / laneCount;
+          return lane * laneW + laneW / 2;
+        }
+        const botW = canvasW * PERSP_BOT_RATIO;
+        const leftX = (canvasW - botW) / 2;
+        const lw = botW / laneCount;
+        return leftX + (lane + 0.5) * lw;
+      }
+      function resetBossState() {
+        bossState = {
+          level: 1,
+          hp: 1000,
+          maxHp: 1000,
+          energy: 0,
+          defeated: 0,
+          hitFlash: 0,
+          shake: 0,
+          defeatFlash: 0
+        };
+        bossBeams = [];
+        bossDmgPopups = [];
+        updateBossHudBar();
+      }
+
+      function updateBossHudBar() {
+        const wrap = document.getElementById('bossBeamBarWrap');
+        if (!wrap) return;
+        wrap.classList.toggle('hidden', !bossMode);
+        if (!bossMode) return;
+        const lvlEl = document.getElementById('bossHudLevel');
+        const fillEl = document.getElementById('bossEnergyFill');
+        const txtEl = document.getElementById('bossEnergyText');
+        const btnEl = document.getElementById('btnFireBossBeam');
+        const pct = Math.min(100, Math.round(bossState.energy));
+        const ready = pct >= 100 && isPlaying && !isPaused;
+        if (lvlEl) lvlEl.textContent = `BOSS LV.${bossState.level}`;
+        if (fillEl) {
+          fillEl.style.width = `${pct}%`;
+          fillEl.className = pct >= 100
+            ? 'h-full bg-gradient-to-r from-amber-300 via-fuchsia-400 to-cyan-300 transition-all duration-100 animate-pulse'
+            : 'h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 transition-all duration-100';
+        }
+        if (txtEl) txtEl.textContent = `${pct}%`;
+        if (btnEl) {
+          btnEl.disabled = !ready;
+          btnEl.className = ready
+            ? 'px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-fuchsia-500 to-cyan-400 hover:brightness-110 text-slate-950 border border-amber-200 font-extrabold text-xs shadow-lg shadow-fuchsia-500/40 animate-pulse transition whitespace-nowrap cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-xl bg-slate-800/80 text-slate-500 border border-slate-700 font-extrabold text-xs transition whitespace-nowrap';
+        }
+      }
+
+      function playBossBeamSfx() {
+        if (!sfxEnabled || !audioCtx || !sfxGain) return;
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(180, now);
+        osc1.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+        osc1.frequency.exponentialRampToValueAtTime(120, now + 0.42);
+        osc2.frequency.setValueAtTime(440, now);
+        osc2.frequency.exponentialRampToValueAtTime(1320, now + 0.18);
+        osc2.frequency.exponentialRampToValueAtTime(220, now + 0.42);
+        g.gain.setValueAtTime(0.32, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        osc1.connect(g);
+        osc2.connect(g);
+        g.connect(sfxGain);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + 0.45); osc2.stop(now + 0.45);
+      }
+
+      function playBossDefeatSfx() {
+        if (!sfxEnabled || !audioCtx || !sfxGain) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          const t0 = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.24, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(t0);
+          osc.stop(t0 + 0.30);
+        });
+      }
+
+      function applyBossDamage(dmg, isBeam = false) {
+        if (!bossMode || !isPlaying || isPaused) return;
+        bossState.hp = Math.max(0, bossState.hp - dmg);
+        bossState.hitFlash = isBeam ? 1.0 : Math.min(1.0, bossState.hitFlash + 0.32);
+        bossState.shake = isBeam ? 10 : Math.min(5, bossState.shake + 2.2);
+        const bossY = perspectiveMode ? 52 : 48;
+        bossDmgPopups.push({
+          text: isBeam ? `-${dmg}!` : `-${dmg}`,
+          x: canvasW / 2 + (Math.random() - 0.5) * 44,
+          y: bossY + 18 + (Math.random() - 0.5) * 10,
+          color: isBeam ? '#fde047' : '#38bdf8',
+          alpha: 1,
+          scale: isBeam ? 1.45 : 0.95
+        });
+
+        if (bossState.hp <= 0) {
+          bossState.defeated++;
+          bossState.defeatFlash = 1.0;
+          stats.score += 5000;
+          playBossDefeatSfx();
+          popups.push({
+            text: `⚔️ BOSS DEFEATED +5000`,
+            color: '#fde047',
+            y: canvasH * HIT_LINE_RATIO - 68,
+            alpha: 1,
+            scale: 1.35
+          });
+          if (!reducedMotionMode) {
+            shakeIntensity = Math.min(10, shakeIntensity + 6.5);
+            for (let p = 0; p < 36; p++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 2.5 + Math.random() * 6.5;
+              particles.push({
+                x: canvasW / 2,
+                y: bossY,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                color: p % 3 === 0 ? '#ffffff' : (p % 3 === 1 ? '#fde047' : '#f43f5e'),
+                size: 3.5 + Math.random() * 4.5,
+                alpha: 1
+              });
+            }
+          }
+          bossState.level++;
+          bossState.maxHp = Math.round(1000 + (bossState.level - 1) * 550);
+          bossState.hp = bossState.maxHp;
+          updateHud();
+        }
+      }
+
+      function chargeBossEnergy(amount) {
+        if (!bossMode || !isPlaying || isPaused) return;
+        bossState.energy = Math.min(100, bossState.energy + amount);
+        if (stats.combo > 0 && stats.combo % 25 === 0) {
+          bossState.energy = 100;
+        }
+        updateBossHudBar();
+      }
+
+      function triggerBossBeam() {
+        if (!bossMode || !isPlaying || isPaused || bossState.energy < 100) return;
+        bossState.energy = 0;
+        updateBossHudBar();
+        playBossBeamSfx();
+        const hitY = canvasH * HIT_LINE_RATIO;
+        const bossX = canvasW / 2;
+        const bossY = perspectiveMode ? 52 : 48;
+        const lanes = getLanes();
+        for (let i = 0; i < laneCount; i++) {
+          const sx = getLaneHitCenterX(i);
+          const tx = bossX + (i - (laneCount - 1) / 2) * 4;
+          const ty = bossY;
+          const laneOffset = i - (laneCount - 1) / 2;
+          const dirSign = laneOffset === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(laneOffset);
+          const curveSpread = dirSign * (42 + Math.random() * 76) + (Math.random() - 0.5) * 48;
+          const cx = (sx + tx) * 0.5 + curveSpread;
+          const cy = hitY * (0.40 + Math.random() * 0.25) + ty * 0.35;
+          bossBeams.push({
+            sx,
+            sy: hitY,
+            cx,
+            cy,
+            tx,
+            ty,
+            color: lanes[i].color,
+            prog: 0.08,
+            alpha: 1,
+            width: laneCount === 6 ? 7 : 9,
+            impacted: false
+          });
+          laneFlashes[i] = 1.0;
+        }
+        if (!reducedMotionMode) {
+          shakeIntensity = Math.min(10, shakeIntensity + 7.5);
+        }
+        const beamDmg = 450 + Math.min(350, stats.combo * 4);
+        applyBossDamage(beamDmg, true);
+        updateHud();
+      }
+
+      function drawCyberBoss() {
+        if (!bossMode) return;
+        const t = performance.now() * 0.001;
+        const bossY = (perspectiveMode ? 52 : 48) + Math.sin(t * 2.4) * (reducedMotionMode ? 1.5 : 4.5);
+        const jx = bossState.shake > 0.2 ? (Math.random() - 0.5) * bossState.shake * 2 : 0;
+        const jy = bossState.shake > 0.2 ? (Math.random() - 0.5) * bossState.shake * 2 : 0;
+        bossState.shake *= 0.82;
+        const bx = canvasW / 2 + jx;
+        const by = bossY + jy;
+
+        const tier = ((bossState.level - 1) % 3) + 1;
+        const primary = tier === 1 ? '#f43f5e' : tier === 2 ? '#a855f7' : '#f59e0b';
+        const secondary = tier === 1 ? '#22d3ee' : tier === 2 ? '#fde047' : '#ec4899';
+        const flash = bossState.hitFlash > 0.05;
+        bossState.hitFlash *= 0.84;
+        bossState.defeatFlash *= 0.88;
+
+        ctx.save();
+        const auraR = perspectiveMode ? 42 : 36;
+        const auraGrad = ctx.createRadialGradient(bx, by, 4, bx, by, auraR);
+        auraGrad.addColorStop(0, flash ? 'rgba(255,255,255,0.45)' : primary + '44');
+        auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(bx, by, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(reducedMotionMode ? 0 : t * 0.9);
+        ctx.strokeStyle = flash ? '#ffffff' : secondary;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 27, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(reducedMotionMode ? 0 : -t * 0.55);
+        ctx.strokeStyle = flash ? '#ffffff' : primary;
+        ctx.fillStyle = flash ? 'rgba(255,255,255,0.45)' : primary + '2e';
+        ctx.shadowColor = primary;
+        ctx.shadowBlur = flash ? 22 : 12;
+        ctx.lineWidth = 2.2;
+        const sides = tier === 1 ? 4 : tier === 2 ? 6 : 8;
+        const rOuter = 20;
+        ctx.beginPath();
+        for (let i = 0; i < sides; i++) {
+          const ang = (i / sides) * Math.PI * 2;
+          const r = (tier === 3 && i % 2 === 1) ? rOuter * 0.68 : rOuter;
+          const px = Math.cos(ang) * r;
+          const py = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = flash ? '#ffffff' : secondary;
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5 + bassPulse * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const barW = Math.min(240, canvasW * 0.52);
+        const barX = canvasW / 2 - barW / 2;
+        const barY = perspectiveMode ? 84 : 80;
+        const hpRatio = Math.max(0, Math.min(1, bossState.hp / Math.max(1, bossState.maxHp)));
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, 8, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        const hpGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        hpGrad.addColorStop(0, primary);
+        hpGrad.addColorStop(1, secondary);
+        ctx.fillStyle = hpGrad;
+        if (hpRatio > 0) {
+          ctx.beginPath();
+          ctx.roundRect(barX + 1, barY + 1, Math.max(4, (barW - 2) * hpRatio), 6, 999);
+          ctx.fill();
+        }
+
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(`LV.${bossState.level}  ${bossState.hp}/${bossState.maxHp}`, canvasW / 2, barY - 6);
+
+        if (bossState.energy >= 100 && isPlaying) {
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          ctx.fillStyle = '#fde047';
+          ctx.shadowColor = '#f59e0b';
+          ctx.shadowBlur = 10;
+          ctx.fillText('⚡ BEAM READY — PRESS [SHIFT]', canvasW / 2, barY + 18);
+        }
+        ctx.restore();
+      }
+
+      function spawnLaneBolt(lane, hitY, boltCount, segs, maxFrac, width, color) {
+        if (perspectiveMode) {
+          const g0 = projectPersp(1, hitY);
+          const cx0 = g0.leftX + (lane + 0.5) * g0.lw;
+          for (let b = 0; b < boltCount; b++) {
+            const pts = [{ x: cx0 + (Math.random() - 0.5) * 14, y: hitY }];
+            for (let sg = 1; sg <= segs; sg++) {
+              const u = Math.max(0, 1 - (sg / segs) * maxFrac);
+              const g = projectPersp(u, hitY);
+              const segCx = g.leftX + (lane + 0.5) * g.lw;
+              pts.push({
+                x: segCx + (Math.random() - 0.5) * (g.lw * 0.78),
+                y: g.y
+              });
+            }
+            bolts.push({ pts, color, alpha: 1, width });
+          }
+        } else {
+          const laneW = canvasW / laneCount;
+          const cx = lane * laneW + laneW / 2;
+          const maxH = maxFrac >= 0.99 ? Math.max(80, hitY - 16) : Math.max(60, hitY * maxFrac);
+          for (let b = 0; b < boltCount; b++) {
+            const pts = [{ x: cx + (Math.random() - 0.5) * 14, y: hitY }];
+            for (let sg = 1; sg <= segs; sg++) {
+              pts.push({
+                x: cx + (Math.random() - 0.5) * (laneW * 0.78),
+                y: Math.max(12, hitY - (maxH * (sg / segs)))
+              });
+            }
+            bolts.push({ pts, color, alpha: 1, width });
+          }
+        }
+      }
       const starfield = Array.from({ length: 28 }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -1287,6 +1698,7 @@
         recentHitTimes = [];
         recentOffsetsMs = [];
         allOffsetsMs = [];
+        resetBossState();
         trackEnding = false;
         trackClearWaitStart = 0;
         stats = { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, ok: 0, miss: 0 };
@@ -1872,8 +2284,8 @@
         }
 
         const hitY = canvasH * HIT_LINE_RATIO;
-        const laneW = canvasW / laneCount;
-        const cx = lane * laneW + laneW / 2;
+        const laneW = (perspectiveMode ? canvasW * PERSP_BOT_RATIO : canvasW) / laneCount;
+        const cx = getLaneHitCenterX(lane);
 
         if (bestIdx !== -1 && bestDiff <= 0.18) {
           const note = notes[bestIdx];
@@ -1935,23 +2347,19 @@
             });
           }
 
-          // Dramatic Full-Height Lightning Arc + Rising Flame Flare (clamped inside playfield)
+          // Dramatic Full-Height Lightning Arc (follows 2D or 3D lane perspective)
           if (!reducedMotionMode && (label === 'PERFECT' || label === 'GOOD')) {
             const boltCount = label === 'PERFECT' ? 2 : 1;
-            const maxH = label === 'PERFECT' ? Math.max(80, hitY - 16) : Math.max(60, hitY * 0.72);
-            for (let b = 0; b < boltCount; b++) {
-              const pts = [{ x: cx + (Math.random() - 0.5) * 14, y: hitY }];
-              const segs = label === 'PERFECT' ? 13 : 9;
-              for (let sg = 1; sg <= segs; sg++) {
-                pts.push({
-                  x: cx + (Math.random() - 0.5) * (laneW * 0.78),
-                  y: Math.max(12, hitY - (maxH * (sg / segs)))
-                });
-              }
-              bolts.push({ pts, color: lanes[lane].color, alpha: 1, width: label === 'PERFECT' ? 3.4 : 2.3 });
-            }
+            const segs = label === 'PERFECT' ? 13 : 9;
+            const maxFrac = label === 'PERFECT' ? 1.0 : 0.72;
+            spawnLaneBolt(lane, hitY, boltCount, segs, maxFrac, label === 'PERFECT' ? 3.4 : 2.3, lanes[lane].color);
+          }
 
-
+          if (bossMode) {
+            const dmg = label === 'PERFECT' ? 35 : label === 'GOOD' ? 20 : 10;
+            const eng = label === 'PERFECT' ? 4 : label === 'GOOD' ? 3 : 2;
+            applyBossDamage(dmg, false);
+            chargeBossEnergy(eng);
           }
 
           comboPopScale = 1.38;
@@ -2007,24 +2415,22 @@
           }
         }
 
-        // Bass Pulse & Spectrum Backdrop
+        // Bass Pulse & Spectrum Backdrop (Unified Live FFT for Demo Synth, Local File & Browser Tab)
         if (analyser && freqData && isPlaying && !isPaused) {
+          analyser.getByteFrequencyData(freqData);
+          let lowSum = 0;
+          for (let k = 1; k <= 6; k++) lowSum += freqData[k] || 0;
+          const fftBass = Math.min(1, (lowSum / (6 * 255)) * 1.4);
           if (sourceMode === 'demo') {
             const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
             const beatPhase = (performance.now() / 1000) * (track.bpm / 60) * Math.PI * 2;
-            bassPulse = Math.pow(Math.max(0, Math.sin(beatPhase)), 4) * 0.7;
-            const barCount = 32;
-            const bw = canvasW / barCount;
-            for (let i = 0; i < barCount; i++) {
-              const pulse = ((Math.sin(performance.now() * 0.008 + i * 0.45) * 0.5 + 0.5) * 44 + 8) * (1 + bassPulse * 0.45);
-              ctx.fillStyle = isFever ? 'rgba(232, 121, 249, 0.12)' : 'rgba(56, 189, 248, 0.09)';
-              ctx.fillRect(i * bw + 1, hitY - pulse, bw - 2, pulse);
-            }
+            const synthBeat = Math.pow(Math.max(0, Math.sin(beatPhase)), 4) * 0.55;
+            bassPulse = Math.max(fftBass, synthBeat);
           } else {
-            analyser.getByteFrequencyData(freqData);
-            let lowSum = 0;
-            for (let k = 1; k <= 6; k++) lowSum += freqData[k] || 0;
-            bassPulse = Math.min(1, (lowSum / (6 * 255)) * 1.4);
+            bassPulse = fftBass;
+          }
+
+          if (!perspectiveMode) {
             const barCount = 40;
             const bw = canvasW / barCount;
             for (let i = 0; i < barCount; i++) {
@@ -2034,6 +2440,19 @@
               ctx.fillStyle = spectrumMode === 'vocal' ? 'rgba(232, 121, 249, 0.18)' : (isFever ? 'rgba(56, 189, 248, 0.18)' : 'rgba(129, 140, 248, 0.14)');
               ctx.fillRect(i * bw + 1, hitY - h, bw - 2, h);
             }
+          } else {
+            const sideCount = 14;
+            for (let i = 0; i < sideCount; i++) {
+              const binIdx = spectrumMode === 'vocal' ? (6 + i * 4) : (i * 6);
+              const val = freqData[binIdx] || 0;
+              const w = (val / 255) * (canvasW * 0.16) * (1 + bassPulse * 0.25);
+              const frac = i / sideCount;
+              const yPos = getPerspTopY() + 24 + frac * (hitY * 0.68);
+              const barH = Math.max(4, (hitY * 0.68) / sideCount - 4);
+              ctx.fillStyle = spectrumMode === 'vocal' ? 'rgba(232, 121, 249, 0.24)' : (isFever ? 'rgba(56, 189, 248, 0.24)' : 'rgba(129, 140, 248, 0.20)');
+              ctx.fillRect(4, yPos, w, barH);
+              ctx.fillRect(canvasW - 4 - w, yPos, w, barH);
+            }
           }
         } else {
           bassPulse *= 0.9;
@@ -2042,8 +2461,8 @@
 
         // Time-Domain Oscilloscope Waveform Backdrop (Bass-Reactive)
         if (isPlaying && !isPaused && analyser && timeData) {
-          const waveY = hitY * 0.22;
-          const waveAmp = (14 + bassPulse * 18) * (reducedMotionMode ? 0.45 : 1);
+          const waveY = perspectiveMode ? (hitY * 0.11) : (hitY * 0.22);
+          const waveAmp = (14 + bassPulse * 18) * (reducedMotionMode ? 0.45 : 1) * (perspectiveMode ? 0.72 : 1);
           const waveCol = lanes[0] ? lanes[0].color : '#22d3ee';
           ctx.save();
           ctx.strokeStyle = waveCol;
@@ -2051,28 +2470,14 @@
           ctx.lineWidth = isFever ? 2.2 : 1.6;
           ctx.beginPath();
           const pts = 64;
-          if (sourceMode === 'demo') {
-            const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
-            const tNow = performance.now() * 0.005;
-            const beatFactor = (track.bpm || 120) / 120;
-            for (let i = 0; i <= pts; i++) {
-              const u = i / pts;
-              const env = Math.sin(u * Math.PI);
-              const val = Math.sin(u * Math.PI * 6 * beatFactor + tNow) * 0.65 + Math.cos(u * Math.PI * 13 - tNow * 1.4) * 0.35;
-              const wx = u * canvasW;
-              const wy = waveY + val * waveAmp * env;
-              if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
-            }
-          } else {
-            analyser.getByteTimeDomainData(timeData);
-            const step = Math.floor(timeData.length / pts);
-            for (let i = 0; i <= pts; i++) {
-              const idx = Math.min(timeData.length - 1, i * step);
-              const v = (timeData[idx] - 128) / 128;
-              const wx = (i / pts) * canvasW;
-              const wy = waveY + v * waveAmp * 1.6;
-              if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
-            }
+          analyser.getByteTimeDomainData(timeData);
+          const step = Math.floor(timeData.length / pts);
+          for (let i = 0; i <= pts; i++) {
+            const idx = Math.min(timeData.length - 1, i * step);
+            const v = (timeData[idx] - 128) / 128;
+            const wx = (i / pts) * canvasW;
+            const wy = waveY + v * waveAmp * 1.6;
+            if (i === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
           }
           ctx.stroke();
           ctx.restore();
@@ -2089,7 +2494,7 @@
           ctx.lineWidth = isSuperFever ? 6 : 4;
           ctx.strokeRect(2, 2, canvasW - 4, canvasH - 4);
 
-          if (!reducedMotionMode) {
+          if (!reducedMotionMode && !perspectiveMode) {
             const railGlow = ctx.createLinearGradient(0, 0, 0, hitY);
             railGlow.addColorStop(0, 'rgba(34, 211, 238, 0)');
             railGlow.addColorStop(0.5, isSuperFever ? 'rgba(232, 121, 249, 0.32)' : 'rgba(56, 189, 248, 0.22)');
@@ -2119,58 +2524,222 @@
           ctx.restore();
         }
 
-        for (let i = 0; i < laneCount; i++) {
-          const x = i * laneW;
-          const col = lanes[i].color;
-          if (laneFlashes[i] > 0.01 || lanePressed[i]) {
-            const intensity = Math.max(laneFlashes[i], lanePressed[i] ? 0.55 : 0);
-            const grad = ctx.createLinearGradient(x, 0, x, hitY);
-            grad.addColorStop(0, 'rgba(0,0,0,0)');
-            grad.addColorStop(0.45, col + Math.floor(intensity * 35).toString(16).padStart(2, '0'));
-            grad.addColorStop(1, col + Math.floor(intensity * 120).toString(16).padStart(2, '0'));
-            ctx.fillStyle = grad;
-            ctx.fillRect(x, 0, laneW, hitY);
-            laneFlashes[i] *= 0.84;
+        const padX = laneCount === 6 ? 6 : 10;
+
+        if (!perspectiveMode) {
+          // --- CLASSIC 2D PLAYFIELD ---
+          for (let i = 0; i < laneCount; i++) {
+            const x = i * laneW;
+            const col = lanes[i].color;
+            if (laneFlashes[i] > 0.01 || lanePressed[i]) {
+              const intensity = Math.max(laneFlashes[i], lanePressed[i] ? 0.55 : 0);
+              const grad = ctx.createLinearGradient(x, 0, x, hitY);
+              grad.addColorStop(0, 'rgba(0,0,0,0)');
+              grad.addColorStop(0.45, col + Math.floor(intensity * 35).toString(16).padStart(2, '0'));
+              grad.addColorStop(1, col + Math.floor(intensity * 120).toString(16).padStart(2, '0'));
+              ctx.fillStyle = grad;
+              ctx.fillRect(x, 0, laneW, hitY);
+              laneFlashes[i] *= 0.84;
+            }
+
+            if (lanePressed[i]) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+              ctx.fillRect(x, hitY, laneW, canvasH - hitY);
+            }
+
+            if (i > 0) {
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              ctx.lineTo(x, canvasH);
+              ctx.stroke();
+            }
           }
 
-          if (lanePressed[i]) {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
-            ctx.fillRect(x, hitY, laneW, canvasH - hitY);
+          ctx.save();
+          ctx.strokeStyle = isFever ? 'rgba(244, 114, 182, 0.92)' : 'rgba(248, 250, 252, 0.78)';
+          ctx.lineWidth = reducedMotionMode ? 3 : (3 + bassPulse * 2.2);
+          if (!reducedMotionMode && bassPulse > 0.15) {
+            ctx.shadowColor = isFever ? '#e879f9' : '#22d3ee';
+            ctx.shadowBlur = 8 + bassPulse * 14;
           }
+          ctx.beginPath();
+          ctx.moveTo(0, hitY);
+          ctx.lineTo(canvasW, hitY);
+          ctx.stroke();
+          ctx.restore();
 
-          if (i > 0) {
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
-            ctx.lineWidth = 1;
+          for (let i = 0; i < laneCount; i++) {
+            ctx.strokeStyle = lanePressed[i] ? '#ffffff' : lanes[i].color;
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, canvasH);
+            ctx.roundRect(i * laneW + padX, hitY - 11, laneW - padX * 2, 22, 8);
             ctx.stroke();
           }
-        }
+        } else {
+          // --- 3D PERSPECTIVE HIGHWAY (BALANCED READABILITY ANGLE) ---
+          const gTop = projectPersp(0, hitY);
+          const gHit = projectPersp(1, hitY);
+          const endU = Math.min(1.25, 1 + (canvasH - hitY) / Math.max(40, hitY - getPerspTopY()) * 0.74);
+          const gEnd = projectPersp(endU, hitY);
 
-        ctx.save();
-        ctx.strokeStyle = isFever ? 'rgba(244, 114, 182, 0.92)' : 'rgba(248, 250, 252, 0.78)';
-        ctx.lineWidth = reducedMotionMode ? 3 : (3 + bassPulse * 2.2);
-        if (!reducedMotionMode && bassPulse > 0.15) {
-          ctx.shadowColor = isFever ? '#e879f9' : '#22d3ee';
-          ctx.shadowBlur = 8 + bassPulse * 14;
-        }
-        ctx.beginPath();
-        ctx.moveTo(0, hitY);
-        ctx.lineTo(canvasW, hitY);
-        ctx.stroke();
-        ctx.restore();
-
-        const padX = laneCount === 6 ? 6 : 10;
-        for (let i = 0; i < laneCount; i++) {
-          const cx = i * laneW + laneW / 2;
-          ctx.strokeStyle = lanePressed[i] ? '#ffffff' : lanes[i].color;
-          ctx.lineWidth = 2.5;
+          // Highway Dark Translucent Deck
+          ctx.save();
+          const deckGrad = ctx.createLinearGradient(0, getPerspTopY(), 0, canvasH);
+          deckGrad.addColorStop(0, 'rgba(10, 16, 38, 0.52)');
+          deckGrad.addColorStop(0.75, 'rgba(7, 12, 30, 0.88)');
+          deckGrad.addColorStop(1, 'rgba(4, 7, 20, 0.96)');
+          ctx.fillStyle = deckGrad;
           ctx.beginPath();
-          ctx.roundRect(i * laneW + padX, hitY - 11, laneW - padX * 2, 22, 8);
+          ctx.moveTo(gTop.leftX, gTop.y);
+          ctx.lineTo(gTop.leftX + gTop.hw, gTop.y);
+          ctx.lineTo(gEnd.leftX + gEnd.hw, canvasH);
+          ctx.lineTo(gEnd.leftX, canvasH);
+          ctx.closePath();
+          ctx.fill();
+
+          // Scrolling Perspective Beat Grid Lines
+          const gridPhase = (isPlaying && !isPaused && !reducedMotionMode) ? ((performance.now() * 0.0014) % 1) : 0;
+          const gridCount = 6;
+          for (let g = 0; g < gridCount; g++) {
+            const gu = (g + gridPhase) / gridCount;
+            const gg = projectPersp(gu, hitY);
+            ctx.strokeStyle = isFever ? `rgba(232, 121, 249, ${0.06 + gu * 0.12})` : `rgba(56, 189, 248, ${0.05 + gu * 0.11})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(gg.leftX, gg.y);
+            ctx.lineTo(gg.leftX + gg.hw, gg.y);
+            ctx.stroke();
+          }
+
+          // Trapezoidal Lane Flashes & Converging Lane Dividers
+          for (let i = 0; i < laneCount; i++) {
+            const col = lanes[i].color;
+            if (laneFlashes[i] > 0.01 || lanePressed[i]) {
+              const intensity = Math.max(laneFlashes[i], lanePressed[i] ? 0.58 : 0);
+              const grad = ctx.createLinearGradient(0, getPerspTopY(), 0, hitY);
+              grad.addColorStop(0, 'rgba(0,0,0,0)');
+              grad.addColorStop(0.42, col + Math.floor(intensity * 36).toString(16).padStart(2, '0'));
+              grad.addColorStop(1, col + Math.floor(intensity * 135).toString(16).padStart(2, '0'));
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(gTop.leftX + i * gTop.lw, gTop.y);
+              ctx.lineTo(gTop.leftX + (i + 1) * gTop.lw, gTop.y);
+              ctx.lineTo(gHit.leftX + (i + 1) * gHit.lw, hitY);
+              ctx.lineTo(gHit.leftX + i * gHit.lw, hitY);
+              ctx.closePath();
+              ctx.fill();
+              laneFlashes[i] *= 0.84;
+            }
+            if (i > 0) {
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(gTop.leftX + i * gTop.lw, gTop.y);
+              ctx.lineTo(gEnd.leftX + i * gEnd.lw, canvasH);
+              ctx.stroke();
+            }
+          }
+
+          // Outer Neon Side-Rails along Highway Edges
+          ctx.strokeStyle = isFever ? '#e879f9' : (lanes[0] ? lanes[0].color : '#22d3ee');
+          ctx.lineWidth = isFever ? 3 : 2.2;
+          if (!reducedMotionMode) {
+            ctx.shadowColor = ctx.strokeStyle;
+            ctx.shadowBlur = isFever ? 16 : 10;
+          }
+          ctx.beginPath();
+          ctx.moveTo(gTop.leftX, gTop.y);
+          ctx.lineTo(gEnd.leftX, canvasH);
           ctx.stroke();
 
+          ctx.strokeStyle = isFever ? '#fde047' : (lanes[laneCount - 1] ? lanes[laneCount - 1].color : '#e879f9');
+          if (!reducedMotionMode) ctx.shadowColor = ctx.strokeStyle;
+          ctx.beginPath();
+          ctx.moveTo(gTop.leftX + gTop.hw, gTop.y);
+          ctx.lineTo(gEnd.leftX + gEnd.hw, canvasH);
+          ctx.stroke();
 
+          // Horizon Bar at Top
+          ctx.shadowBlur = 6;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(gTop.leftX, gTop.y);
+          ctx.lineTo(gTop.leftX + gTop.hw, gTop.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Glowing 3D Judgment Line
+          ctx.save();
+          ctx.strokeStyle = isFever ? 'rgba(244, 114, 182, 0.95)' : 'rgba(248, 250, 252, 0.88)';
+          ctx.lineWidth = reducedMotionMode ? 3 : (3.2 + bassPulse * 2.2);
+          if (!reducedMotionMode) {
+            ctx.shadowColor = isFever ? '#e879f9' : '#22d3ee';
+            ctx.shadowBlur = 10 + bassPulse * 14;
+          }
+          ctx.beginPath();
+          ctx.moveTo(gHit.leftX - 4, hitY);
+          ctx.lineTo(gHit.leftX + gHit.hw + 4, hitY);
+          ctx.stroke();
+          ctx.restore();
+
+          // 3D Mechanical Keycaps below Judgment Line
+          const gKeyTop = projectPersp(1.015, hitY);
+          const gKeyBot = projectPersp(1.135, hitY);
+          const keyBotY = Math.min(canvasH - 8, gKeyBot.y);
+          const keyPad = laneCount === 6 ? 4 : 7;
+          for (let i = 0; i < laneCount; i++) {
+            const col = lanes[i].color;
+            const pressed = Boolean(lanePressed[i]);
+            const pressDy = pressed ? 3.5 : 0;
+            const tL = gKeyTop.leftX + i * gKeyTop.lw + keyPad;
+            const tR = gKeyTop.leftX + (i + 1) * gKeyTop.lw - keyPad;
+            const bL = gKeyBot.leftX + i * gKeyBot.lw + keyPad;
+            const bR = gKeyBot.leftX + (i + 1) * gKeyBot.lw - keyPad;
+
+            ctx.save();
+            // Keycap 3D Base / Skirt
+            ctx.fillStyle = pressed ? col + '55' : 'rgba(15, 23, 42, 0.95)';
+            ctx.beginPath();
+            ctx.moveTo(bL, keyBotY - 2);
+            ctx.lineTo(bR, keyBotY - 2);
+            ctx.lineTo(bR + 1, Math.min(canvasH - 2, keyBotY + 6));
+            ctx.lineTo(bL - 1, Math.min(canvasH - 2, keyBotY + 6));
+            ctx.closePath();
+            ctx.fill();
+
+            // Keycap Top Slanted Face
+            const capGrad = ctx.createLinearGradient(0, gKeyTop.y + pressDy, 0, keyBotY + pressDy * 0.4);
+            capGrad.addColorStop(0, pressed ? col + 'aa' : 'rgba(30, 41, 59, 0.94)');
+            capGrad.addColorStop(1, pressed ? col + '66' : 'rgba(15, 23, 42, 0.98)');
+            ctx.fillStyle = capGrad;
+            ctx.strokeStyle = pressed ? '#ffffff' : col;
+            ctx.lineWidth = pressed ? 2.4 : 1.8;
+            if (pressed && !reducedMotionMode) {
+              ctx.shadowColor = col;
+              ctx.shadowBlur = 16;
+            }
+            ctx.beginPath();
+            ctx.moveTo(tL, gKeyTop.y + pressDy);
+            ctx.lineTo(tR, gKeyTop.y + pressDy);
+            ctx.lineTo(bR, keyBotY + pressDy * 0.4);
+            ctx.lineTo(bL, keyBotY + pressDy * 0.4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Key Label
+            const keyMidX = (tL + tR + bL + bR) / 4;
+            const keyMidY = (gKeyTop.y + keyBotY) / 2 + pressDy * 0.7;
+            ctx.fillStyle = pressed ? '#ffffff' : col;
+            ctx.font = `800 ${laneCount === 6 ? 13 : 15}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(lanes[i].label, keyMidX, keyMidY);
+            ctx.restore();
+          }
         }
 
         if (isPlaying && !isPaused && audioCtx) {
@@ -2212,12 +2781,13 @@
               ? Math.max(0, Math.min(1, (now - n.targetTime) / Math.max(0.1, n.holdDur)))
               : 0;
             if (isHold && n.holding && !n.holdCompleted) {
-              const cx = n.lane * laneW + laneW / 2;
+              const cx = getLaneHitCenterX(n.lane);
               if (autoplayMode || lanePressed[n.lane]) {
                 laneFlashes[n.lane] = Math.max(laneFlashes[n.lane], 0.72 + holdProgress * 0.25);
                 if (now - n.lastTickAt >= 0.11) {
                   n.lastTickAt = now;
                   stats.score += 35;
+                  if (bossMode) { applyBossDamage(8, false); chargeBossEnergy(1); }
                   playHoldTickSfx(holdProgress);
                   for (let sp = 0; sp < 8; sp++) {
                     const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
@@ -2238,22 +2808,15 @@
                   n.holding = false;
                   n.holdCompleted = true;
                   stats.score += 100;
+                  if (bossMode) { applyBossDamage(50, false); chargeBossEnergy(5); }
                   playHoldFinishSfx();
                   shakeIntensity = Math.min(8, shakeIntensity + 4.8);
                   effects.push({ x: cx, y: hitY, color: lanes[n.lane].color, radius: 16, alpha: 1, maxW: 4.5 });
                   effects.push({ x: cx, y: hitY, color: '#ffffff', radius: 8, alpha: 0.95, maxW: 3 });
 
-                  // Full-height Finish Lightning Arcs + 28 Burst Particles
-                  const maxH = Math.max(80, hitY - 16);
-                  for (let b = 0; b < 2; b++) {
-                    const pts = [{ x: cx + (Math.random() - 0.5) * 14, y: hitY }];
-                    for (let sg = 1; sg <= 13; sg++) {
-                      pts.push({
-                        x: cx + (Math.random() - 0.5) * (laneW * 0.78),
-                        y: Math.max(12, hitY - (maxH * (sg / 13)))
-                      });
-                    }
-                    bolts.push({ pts, color: lanes[n.lane].color, alpha: 1, width: 3.4 });
+                  // Full-height Finish Lightning Arcs (follows 2D or 3D lane perspective) + 28 Burst Particles
+                  if (!reducedMotionMode) {
+                    spawnLaneBolt(n.lane, hitY, 2, 13, 1.0, 3.4, lanes[n.lane].color);
                   }
                   for (let p = 0; p < 28; p++) {
                     const angle = -Math.PI + Math.random() * Math.PI * 2;
@@ -2312,116 +2875,295 @@
               continue;
             }
 
-            const nx = n.lane * laneW + padX;
-            const nw = laneW - padX * 2;
             const col = lanes[n.lane].color;
 
             ctx.save();
-            if (isHold) {
-              const cx = n.lane * laneW + laneW / 2;
-              const drawHeadY = n.holding ? hitY : y;
-              const bodyTop = Math.min(drawHeadY, tailY);
-              const bodyH = Math.max(0, drawHeadY - bodyTop);
-              const jitterX = n.holding ? Math.sin(now * 55) * 1.6 : 0;
+            if (!perspectiveMode) {
+              const nx = n.lane * laneW + padX;
+              const nw = laneW - padX * 2;
+              if (isHold) {
+                const cx = n.lane * laneW + laneW / 2;
+                const drawHeadY = n.holding ? hitY : y;
+                const bodyTop = Math.min(drawHeadY, tailY);
+                const bodyH = Math.max(0, drawHeadY - bodyTop);
+                const jitterX = n.holding ? Math.sin(now * 55) * 1.6 : 0;
 
-              // Glowing active lane border rails while holding
-              if (n.holding) {
-                const lx = n.lane * laneW;
-                ctx.save();
-                ctx.strokeStyle = col;
+                if (n.holding) {
+                  const lx = n.lane * laneW;
+                  ctx.save();
+                  ctx.strokeStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 14;
+                  ctx.lineWidth = 2.5;
+                  ctx.globalAlpha = 0.75 + Math.sin(now * 28) * 0.2;
+                  ctx.beginPath();
+                  ctx.moveTo(lx + 3, 0); ctx.lineTo(lx + 3, hitY);
+                  ctx.moveTo(lx + laneW - 3, 0); ctx.lineTo(lx + laneW - 3, hitY);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                if (bodyH > 2) {
+                  ctx.globalAlpha = n.holdReleased ? 0.28 : (n.holding ? 0.96 : 0.72);
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = n.holding ? 18 : 6;
+                  ctx.fillStyle = n.holding ? col + '77' : col + '44';
+                  ctx.strokeStyle = n.holding ? '#ffffff' : col;
+                  ctx.lineWidth = n.holding ? 2.5 : 2;
+                  ctx.beginPath();
+                  ctx.roundRect(nx + 6 + jitterX, bodyTop, Math.max(6, nw - 12), bodyH, 6);
+                  ctx.fill();
+                  ctx.stroke();
+
+                  ctx.fillStyle = n.holding ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)';
+                  ctx.fillRect(nx + nw * 0.5 - (n.holding ? 3 : 2) + jitterX, bodyTop + 3, n.holding ? 6 : 4, Math.max(0, bodyH - 6));
+                }
+
+                ctx.globalAlpha = n.holdReleased ? 0.35 : 1;
                 ctx.shadowColor = col;
-                ctx.shadowBlur = 14;
-                ctx.lineWidth = 2.5;
-                ctx.globalAlpha = 0.75 + Math.sin(now * 28) * 0.2;
-                ctx.beginPath();
-                ctx.moveTo(lx + 3, 0); ctx.lineTo(lx + 3, hitY);
-                ctx.moveTo(lx + laneW - 3, 0); ctx.lineTo(lx + laneW - 3, hitY);
-                ctx.stroke();
-                ctx.restore();
-              }
-
-              if (bodyH > 2) {
-                ctx.globalAlpha = n.holdReleased ? 0.28 : (n.holding ? 0.96 : 0.72);
-                ctx.shadowColor = col;
-                ctx.shadowBlur = n.holding ? 18 : 6;
-                ctx.fillStyle = n.holding ? col + '77' : col + '44';
-                ctx.strokeStyle = n.holding ? '#ffffff' : col;
-                ctx.lineWidth = n.holding ? 2.5 : 2;
-                ctx.beginPath();
-                ctx.roundRect(nx + 6 + jitterX, bodyTop, Math.max(6, nw - 12), bodyH, 6);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = n.holding ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.45)';
-                ctx.fillRect(nx + nw * 0.5 - (n.holding ? 3 : 2) + jitterX, bodyTop + 3, n.holding ? 6 : 4, Math.max(0, bodyH - 6));
-              }
-
-              ctx.globalAlpha = n.holdReleased ? 0.35 : 1;
-              ctx.shadowColor = col;
-              ctx.shadowBlur = n.holding ? 24 : 16;
-              ctx.fillStyle = col;
-              ctx.beginPath();
-              ctx.roundRect(nx + jitterX, drawHeadY - 10, nw, 20, 8);
-              ctx.fill();
-
-              ctx.fillStyle = '#ffffff';
-              ctx.font = '800 9px "JetBrains Mono", monospace';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('HOLD', nx + nw / 2 + jitterX, drawHeadY);
-
-              // Enlarged Circular Charge Gauge & 0% -> 100% readout BELOW judgment line (matching current note color)
-              if (n.holding) {
-                const gaugeY = Math.min(canvasH - 26, (hitY + canvasH) / 2);
-                ctx.save();
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                ctx.beginPath();
-                ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.strokeStyle = col + '38';
-                ctx.lineWidth = 4.5;
-                ctx.beginPath();
-                ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.strokeStyle = col;
-                ctx.shadowColor = col;
-                ctx.shadowBlur = 16;
-                ctx.lineWidth = 5;
-                ctx.beginPath();
-                ctx.arc(cx, gaugeY, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * holdProgress);
-                ctx.stroke();
-
+                ctx.shadowBlur = n.holding ? 24 : 16;
                 ctx.fillStyle = col;
-                ctx.shadowColor = col;
-                ctx.shadowBlur = 10;
-                ctx.font = '800 15px "JetBrains Mono", monospace';
+                ctx.beginPath();
+                ctx.roundRect(nx + jitterX, drawHeadY - 10, nw, 20, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 9px "JetBrains Mono", monospace';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(`${Math.round(holdProgress * 100)}%`, cx, gaugeY + 1);
-                ctx.restore();
+                ctx.fillText('HOLD', nx + nw / 2 + jitterX, drawHeadY);
+
+                if (n.holding) {
+                  const gaugeY = Math.min(canvasH - 26, (hitY + canvasH) / 2);
+                  ctx.save();
+                  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                  ctx.beginPath();
+                  ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
+                  ctx.fill();
+
+                  ctx.strokeStyle = col + '38';
+                  ctx.lineWidth = 4.5;
+                  ctx.beginPath();
+                  ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
+                  ctx.stroke();
+
+                  ctx.strokeStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 16;
+                  ctx.lineWidth = 5;
+                  ctx.beginPath();
+                  ctx.arc(cx, gaugeY, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * holdProgress);
+                  ctx.stroke();
+
+                  ctx.fillStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 10;
+                  ctx.font = '800 15px "JetBrains Mono", monospace';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText(`${Math.round(holdProgress * 100)}%`, cx, gaugeY + 1);
+                  ctx.restore();
+                }
+              } else {
+                const trailH = Math.min(42, Math.max(16, noteSpeed * 0.06));
+                const trailGrad = ctx.createLinearGradient(nx, y - trailH, nx, y);
+                trailGrad.addColorStop(0, 'rgba(0,0,0,0)');
+                trailGrad.addColorStop(1, col + '55');
+                ctx.fillStyle = trailGrad;
+                ctx.fillRect(nx + 4, y - trailH, Math.max(4, nw - 8), trailH);
+
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.roundRect(nx, y - 9, nw, 18, 7);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                ctx.beginPath();
+                ctx.roundRect(nx + 4, y - 5, Math.max(4, nw - 8), 5, 3);
+                ctx.fill();
               }
             } else {
-              // Motion trail glow above note
-              const trailH = Math.min(42, Math.max(16, noteSpeed * 0.06));
-              const trailGrad = ctx.createLinearGradient(nx, y - trailH, nx, y);
-              trailGrad.addColorStop(0, 'rgba(0,0,0,0)');
-              trailGrad.addColorStop(1, col + '55');
-              ctx.fillStyle = trailGrad;
-              ctx.fillRect(nx + 4, y - trailH, Math.max(4, nw - 8), trailH);
+              // --- 3D PERSPECTIVE NOTE & HOLD RENDERING ---
+              const tailU = isHold ? ((now - n.spawnTime - n.holdDur) / totalDur) : progress;
+              if (isHold) {
+                const headU = n.holding ? 1.0 : progress;
+                const drawTailU = Math.max(0, tailU);
+                const drawHeadU = Math.min(1.14, headU);
+                const gHead = projectPersp(drawHeadU, hitY);
+                const gTail = projectPersp(drawTailU, hitY);
+                const jitterX = n.holding ? Math.sin(now * 55) * 1.4 : 0;
 
-              ctx.shadowColor = col;
-              ctx.shadowBlur = 14;
-              ctx.fillStyle = col;
-              ctx.beginPath();
-              ctx.roundRect(nx, y - 9, nw, 18, 7);
-              ctx.fill();
+                if (n.holding) {
+                  const gTopLane = projectPersp(0, hitY);
+                  const gHitLane = projectPersp(1, hitY);
+                  ctx.save();
+                  ctx.strokeStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 14;
+                  ctx.lineWidth = 2.5;
+                  ctx.globalAlpha = 0.78 + Math.sin(now * 28) * 0.18;
+                  ctx.beginPath();
+                  ctx.moveTo(gTopLane.leftX + n.lane * gTopLane.lw + 2, gTopLane.y);
+                  ctx.lineTo(gHitLane.leftX + n.lane * gHitLane.lw + 2, hitY);
+                  ctx.moveTo(gTopLane.leftX + (n.lane + 1) * gTopLane.lw - 2, gTopLane.y);
+                  ctx.lineTo(gHitLane.leftX + (n.lane + 1) * gHitLane.lw - 2, hitY);
+                  ctx.stroke();
+                  ctx.restore();
+                }
 
-              ctx.fillStyle = 'rgba(255,255,255,0.65)';
-              ctx.beginPath();
-              ctx.roundRect(nx + 4, y - 5, Math.max(4, nw - 8), 5, 3);
-              ctx.fill();
+                if (drawHeadU > drawTailU + 0.005) {
+                  const tPad = padX * gTail.scale + 4 * gTail.scale;
+                  const hPad = padX * gHead.scale + 4 * gHead.scale;
+                  const tL = gTail.leftX + n.lane * gTail.lw + tPad + jitterX;
+                  const tR = gTail.leftX + (n.lane + 1) * gTail.lw - tPad + jitterX;
+                  const hL = gHead.leftX + n.lane * gHead.lw + hPad + jitterX;
+                  const hR = gHead.leftX + (n.lane + 1) * gHead.lw - hPad + jitterX;
+
+                  ctx.globalAlpha = n.holdReleased ? 0.28 : (n.holding ? 0.96 : 0.76);
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = n.holding ? 18 : 8;
+                  ctx.fillStyle = n.holding ? col + '88' : col + '4d';
+                  ctx.strokeStyle = n.holding ? '#ffffff' : col;
+                  ctx.lineWidth = n.holding ? 2.2 : 1.6;
+                  ctx.beginPath();
+                  ctx.moveTo(tL, gTail.y);
+                  ctx.lineTo(tR, gTail.y);
+                  ctx.lineTo(hR, gHead.y);
+                  ctx.lineTo(hL, gHead.y);
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+
+                  // Center energy core
+                  const tMid = (tL + tR) / 2;
+                  const hMid = (hL + hR) / 2;
+                  ctx.fillStyle = n.holding ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.5)';
+                  ctx.beginPath();
+                  ctx.moveTo(tMid - 2 * gTail.scale, gTail.y);
+                  ctx.lineTo(tMid + 2 * gTail.scale, gTail.y);
+                  ctx.lineTo(hMid + 3 * gHead.scale, gHead.y);
+                  ctx.lineTo(hMid - 3 * gHead.scale, gHead.y);
+                  ctx.closePath();
+                  ctx.fill();
+                }
+
+                // 3D Hold Head Cap
+                const capH = Math.max(8, 17 * gHead.scale);
+                const cPad = padX * gHead.scale;
+                const cL = gHead.leftX + n.lane * gHead.lw + cPad + jitterX;
+                const cR = gHead.leftX + (n.lane + 1) * gHead.lw - cPad + jitterX;
+                ctx.globalAlpha = n.holdReleased ? 0.35 : 1;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = n.holding ? 22 : 14;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.roundRect(cL, gHead.y - capH * 0.5, Math.max(8, cR - cL), capH, 6 * gHead.scale);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 ${Math.max(7, Math.round(9 * gHead.scale))}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('HOLD', (cL + cR) / 2, gHead.y);
+
+                if (n.holding) {
+                  const cx = getLaneHitCenterX(n.lane);
+                  const gaugeY = Math.min(canvasH - 26, (hitY + canvasH) / 2);
+                  ctx.save();
+                  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                  ctx.beginPath();
+                  ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.strokeStyle = col + '38';
+                  ctx.lineWidth = 4.5;
+                  ctx.beginPath();
+                  ctx.arc(cx, gaugeY, 25, 0, Math.PI * 2);
+                  ctx.stroke();
+                  ctx.strokeStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 16;
+                  ctx.lineWidth = 5;
+                  ctx.beginPath();
+                  ctx.arc(cx, gaugeY, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * holdProgress);
+                  ctx.stroke();
+                  ctx.fillStyle = col;
+                  ctx.shadowColor = col;
+                  ctx.shadowBlur = 10;
+                  ctx.font = '800 15px "JetBrains Mono", monospace';
+                  ctx.textAlign = 'center';
+                  ctx.textBaseline = 'middle';
+                  ctx.fillText(`${Math.round(holdProgress * 100)}%`, cx, gaugeY + 1);
+                  ctx.restore();
+                }
+              } else if (progress >= -0.02) {
+                const drawU = Math.max(0, progress);
+                const gCur = projectPersp(drawU, hitY);
+                const gBack = projectPersp(Math.max(0, drawU - 0.055), hitY);
+                const sc = gCur.scale;
+                const noteH = Math.max(6, 15 * sc);
+                const depthH = Math.max(2.5, 5.5 * sc);
+                const cPad = padX * sc;
+                const bPad = padX * gBack.scale;
+
+                const fL = gCur.leftX + n.lane * gCur.lw + cPad;
+                const fR = gCur.leftX + (n.lane + 1) * gCur.lw - cPad;
+                const bL = gBack.leftX + n.lane * gBack.lw + bPad;
+                const bR = gBack.leftX + (n.lane + 1) * gBack.lw - bPad;
+                const topEdgeY = gCur.y - noteH * 0.55;
+                const botEdgeY = gCur.y + noteH * 0.45;
+
+                // Subtle perspective motion trail
+                if (!reducedMotionMode && drawU > 0.03) {
+                  const trGrad = ctx.createLinearGradient(0, gBack.y - noteH, 0, gCur.y);
+                  trGrad.addColorStop(0, 'rgba(0,0,0,0)');
+                  trGrad.addColorStop(1, col + '4d');
+                  ctx.fillStyle = trGrad;
+                  ctx.beginPath();
+                  ctx.moveTo(bL + 2, gBack.y - noteH * 0.5);
+                  ctx.lineTo(bR - 2, gBack.y - noteH * 0.5);
+                  ctx.lineTo(fR - 2, topEdgeY);
+                  ctx.lineTo(fL + 2, topEdgeY);
+                  ctx.closePath();
+                  ctx.fill();
+                }
+
+                // 3D Front Bevel Thickness
+                ctx.fillStyle = col;
+                ctx.globalAlpha = 0.55;
+                ctx.beginPath();
+                ctx.moveTo(fL, botEdgeY);
+                ctx.lineTo(fR, botEdgeY);
+                ctx.lineTo(fR - 1.5 * sc, botEdgeY + depthH);
+                ctx.lineTo(fL + 1.5 * sc, botEdgeY + depthH);
+                ctx.closePath();
+                ctx.fill();
+
+                // 3D Top Slanted Trapezoid Face
+                ctx.globalAlpha = 1;
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 13 * sc;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.moveTo(fL + 3 * sc, topEdgeY);
+                ctx.lineTo(fR - 3 * sc, topEdgeY);
+                ctx.lineTo(fR, botEdgeY);
+                ctx.lineTo(fL, botEdgeY);
+                ctx.closePath();
+                ctx.fill();
+
+                // Specular Highlight Strip
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+                ctx.beginPath();
+                ctx.moveTo(fL + 5 * sc, topEdgeY + 2 * sc);
+                ctx.lineTo(fR - 5 * sc, topEdgeY + 2 * sc);
+                ctx.lineTo(fR - 3 * sc, topEdgeY + 5.5 * sc);
+                ctx.lineTo(fL + 3 * sc, topEdgeY + 5.5 * sc);
+                ctx.closePath();
+                ctx.fill();
+              }
             }
             ctx.restore();
           }
@@ -2467,7 +3209,11 @@
           ctx.globalAlpha = e.alpha;
           ctx.lineWidth = e.maxW || 3.5;
           ctx.beginPath();
-          ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+          if (perspectiveMode) {
+            ctx.ellipse(e.x, e.y, e.radius, e.radius * 0.42, 0, 0, Math.PI * 2);
+          } else {
+            ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+          }
           ctx.stroke();
           ctx.globalAlpha = 1;
           e.radius += 4.5;
@@ -2495,6 +3241,76 @@
           if (pt.alpha <= 0) particles.splice(i, 1);
         }
 
+        if (bossMode) {
+          if (autoplayMode && isPlaying && !isPaused && bossState.energy >= 100) {
+            triggerBossBeam();
+          }
+          drawCyberBoss();
+
+          for (let i = bossBeams.length - 1; i >= 0; i--) {
+            const bm = bossBeams[i];
+            bm.prog = Math.min(1, bm.prog + (reducedMotionMode ? 0.35 : 0.14));
+            const t = bm.prog;
+            const q1x = bm.sx + (bm.cx - bm.sx) * t;
+            const q1y = bm.sy + (bm.cy - bm.sy) * t;
+            const m2x = bm.cx + (bm.tx - bm.cx) * t;
+            const m2y = bm.cy + (bm.ty - bm.cy) * t;
+            const tipX = q1x + (m2x - q1x) * t;
+            const tipY = q1y + (m2y - q1y) * t;
+
+            ctx.save();
+            ctx.globalAlpha = bm.alpha;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = bm.color;
+            ctx.shadowBlur = 22;
+            ctx.strokeStyle = bm.color;
+            ctx.lineWidth = bm.width * (0.7 + bm.alpha * 0.8);
+            ctx.beginPath();
+            ctx.moveTo(bm.sx, bm.sy);
+            ctx.quadraticCurveTo(q1x, q1y, tipX, tipY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(2, bm.width * 0.35);
+            ctx.beginPath();
+            ctx.moveTo(bm.sx, bm.sy);
+            ctx.quadraticCurveTo(q1x, q1y, tipX, tipY);
+            ctx.stroke();
+
+            if (bm.prog < 1) {
+              ctx.fillStyle = '#ffffff';
+              ctx.shadowColor = bm.color;
+              ctx.shadowBlur = 24;
+              ctx.beginPath();
+              ctx.arc(tipX, tipY, bm.width * 0.85, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (!bm.impacted) {
+              bm.impacted = true;
+              effects.push({ x: bm.tx, y: bm.ty, color: bm.color, radius: 8, alpha: 0.95, maxW: 3 });
+            }
+            ctx.restore();
+
+            if (bm.prog >= 1) {
+              bm.alpha -= 0.06;
+            }
+            if (bm.alpha <= 0) bossBeams.splice(i, 1);
+          }
+
+          for (let i = bossDmgPopups.length - 1; i >= 0; i--) {
+            const dp = bossDmgPopups[i];
+            ctx.save();
+            ctx.globalAlpha = dp.alpha;
+            ctx.fillStyle = dp.color;
+            ctx.font = `800 ${Math.round(13 * dp.scale)}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText(dp.text, dp.x, dp.y);
+            ctx.restore();
+            dp.y -= 0.7;
+            dp.alpha -= 0.032;
+            if (dp.alpha <= 0) bossDmgPopups.splice(i, 1);
+          }
+        }
+
         if (autoplayMode && isPlaying) {
           ctx.save();
           ctx.font = '800 16px "JetBrains Mono", monospace';
@@ -2502,7 +3318,7 @@
           ctx.shadowColor = '#e879f9';
           ctx.shadowBlur = 12;
           ctx.fillStyle = 'rgba(245, 208, 254, 0.96)';
-          ctx.fillText('● AUTOPLAY MODE ACTIVE', canvasW / 2, 56);
+          ctx.fillText('● AUTOPLAY MODE ACTIVE', canvasW / 2, bossMode ? 118 : 56);
           ctx.restore();
         }
 
@@ -3104,6 +3920,10 @@
             startGame();
             return;
           }
+          if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.key === 'Shift') && isPlaying && !isPaused) {
+            if (bossMode) triggerBossBeam();
+            return;
+          }
           if (e.code === 'KeyR' && isPlaying) {
             e.preventDefault();
             stopGame();
@@ -3673,6 +4493,13 @@
           captureBtn: '擷取瀏覽器分頁音訊<br><span class="text-[11px] font-medium text-indigo-100/90">（YouTube / Spotify 等）</span>',
           browserGuide: '<p class="font-semibold text-cyan-300">使用方式（建議在 Windows Chrome / Edge 開啟）：</p><p>1. 在另一個瀏覽器分頁播放想玩的音樂。</p><p>2. 點擊上方按鈕，選擇該分頁並勾選「分享分頁音訊」。</p><p class="text-amber-300/90">註：Chrome／Edge 基於跨分頁隱私限制，通常僅會回傳「Tab audio」而隱藏實際歌名；如需在上方顯示歌名，可點擊標題旁的「設定曲名」自行輸入。</p>',
           titleThemes: '視覺主題配色',
+          playfieldViewLabel: '軌道視角',
+          view2d: '經典 2D',
+          view3d: '空間軌道',
+          bossModeLabel: '⚔️ Boss 討伐',
+          bossOff: '關閉',
+          bossOn: '⚔️ 開啟',
+          bossBeamBtn: '⚡ 光束砲 (Shift)',
           themes: { neon: '賽博霓虹', inferno: '烈焰紅金', aurora: '極光翠綠', sakura: '櫻花粉紫' },
           titlePerf: '即時節奏表現分析',
           npsLabel: '點擊速度 (NPS)',
@@ -3736,7 +4563,7 @@
           stop: '⏹ 停止/重置',
           stopBrowser: '⏹ 停止/結算',
           tooltipMainVol: '預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37f0136</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/12</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.4a1214</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/14</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
         },
         en: {
           learnMore: 'Learn More',
@@ -3760,6 +4587,13 @@
           captureBtn: 'Capture Browser Tab Audio<br><span class="text-[11px] font-medium text-indigo-100/90">(YouTube / Spotify, etc.)</span>',
           browserGuide: '<p class="font-semibold text-cyan-300">How to use (Best in desktop Chrome / Edge):</p><p>1. Play music in another browser tab.</p><p>2. Click above, pick that tab, and check "Share tab audio".</p><p class="text-amber-300/90">Note: Chrome/Edge hides actual song titles for privacy and returns "Tab audio". Use "Set Name" above to customize the title.</p>',
           titleThemes: 'Visual Theme',
+          playfieldViewLabel: 'Playfield View',
+          view2d: 'Classic 2D',
+          view3d: 'Spatial',
+          bossModeLabel: '⚔️ Boss Raid',
+          bossOff: 'OFF',
+          bossOn: '⚔️ ON',
+          bossBeamBtn: '⚡ Fire Beam (Shift)',
           themes: { neon: 'Cyber Neon', inferno: 'Inferno Gold', aurora: 'Aurora Mint', sakura: 'Sakura Pulse' },
           titlePerf: 'Live Performance',
           npsLabel: 'Speed (NPS)',
@@ -3823,7 +4657,7 @@
           stop: '⏹ Stop / Reset',
           stopBrowser: '⏹ Stop / Finish',
           tooltipMainVol: 'Default Main Volume is 0% for Browser Tab mode (avoids double audio). Automatically sets to 40% for Built-in Synth and Local Audio.',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.37f0136</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/12</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.4a1214</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/14</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
         }
       };
 
@@ -3853,6 +4687,20 @@
         document.getElementById('browserGuideBox').innerHTML = t.browserGuide;
 
         document.getElementById('titleThemes').textContent = t.titleThemes;
+        const lblView = document.getElementById('labelPlayfieldView');
+        if (lblView) lblView.textContent = t.playfieldViewLabel;
+        const btnV2d = document.querySelector('.viewmode-btn[data-view="2d"]');
+        const btnV3d = document.querySelector('.viewmode-btn[data-view="3d"]');
+        if (btnV2d) btnV2d.textContent = t.view2d;
+        if (btnV3d) btnV3d.textContent = t.view3d;
+        const lblBoss = document.getElementById('labelBossMode');
+        if (lblBoss) lblBoss.textContent = t.bossModeLabel;
+        const btnBOff = document.querySelector('.bossmode-btn[data-boss="off"]');
+        const btnBOn = document.querySelector('.bossmode-btn[data-boss="on"]');
+        if (btnBOff) btnBOff.textContent = t.bossOff;
+        if (btnBOn) btnBOn.textContent = t.bossOn;
+        const btnBeam = document.getElementById('btnFireBossBeam');
+        if (btnBeam) btnBeam.textContent = t.bossBeamBtn;
         themeNameLabel.textContent = t.themes[currentTheme] || t.themes.neon;
         themeBtns.forEach(b => {
           const k = b.dataset.theme;
@@ -3938,11 +4786,11 @@
 
         if (currentLang === 'en') {
           document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Live FFT Spectrum &amp; EQ Guide</span>• <b>Real-Time FFT</b>: Analyzes live audio energy (1024-pt FFT) and dominant peak Hz, automatically adapting band legends to your active 4/6-Key &amp; Full/Vocal mode.<br>• <b>Live Band EQ (-12dB to +12dB)</b>: Routed before beat detection so adjusting sliders <b>shapes both audio playback and note density</b> (double-click a slider to reset to 0dB).<br>• <b>Quick Presets</b>: Switch between <code>Flat</code>, <code>Bass+</code>, <code>Vocal+</code>, and <code>EDM</code> anytime.';
-          document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Full Band Detection (v 0.37)</span>Analyzes an <b>18-frame</b> moving average with a <b>2s</b> adaptive floor (0.45x–1.20x) and lane balancing:<br>• <b>4-Key</b>: D (20–140Hz), F (140–500Hz), J (500–2000Hz), K (2000–7500Hz)<br>• <b>6-Key</b>: S (20–100Hz), D (100–250Hz), F (250–650Hz), J (650–1800Hz), K (1800–4200Hz), L (4200–8500Hz)<br>• <b>Difficulty (Cooldown / Min-Gap / Max / Fill)</b>:<br>Easy 0.34s·0.18s (1·0.85s) / Normal 0.22s·0.11s (2·0.55s) / Hard 0.14s·0.075s (2·0.36s) / <span class="text-amber-300">Nightmare 0.10s·0.055s (3·0.24s)</span> / <span class="text-rose-400">Hell 0.08s·0.04s (4·0.16s)</span>';
+          document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Full Band Detection</span>Analyzes an <b>18-frame</b> moving average with a <b>2s</b> adaptive floor (0.45x–1.20x) and lane balancing:<br>• <b>4-Key</b>: D (20–140Hz), F (140–500Hz), J (500–2000Hz), K (2000–7500Hz)<br>• <b>6-Key</b>: S (20–100Hz), D (100–250Hz), F (250–650Hz), J (650–1800Hz), K (1800–4200Hz), L (4200–8500Hz)<br>• <b>Difficulty (Cooldown / Min-Gap / Max / Fill)</b>:<br>Easy 0.34s·0.18s (1·0.85s) / Normal 0.22s·0.11s (2·0.55s) / Hard 0.14s·0.075s (2·0.36s) / <span class="text-amber-300">Nightmare 0.10s·0.055s (3·0.24s)</span> / <span class="text-rose-400">Hell 0.08s·0.04s (4·0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">Vocal Only Detection (300–3,600 Hz)</span>Filters out sub-bass kicks and cymbals, analyzing <b>18-frame</b> vocal peaks with adaptive floor, lane balancing &amp; sparse fill:<br>• <b>4-Key</b>: D Low Vocal (300–650Hz), F Lead Mid (650–1200Hz), J High Vocal (1200–2200Hz), K Air/Consonants (2200–3600Hz)<br>• <b>6-Key</b>: S (280–520Hz), D (520–850Hz), F (850–1300Hz), J (1300–1900Hz), K (1900–2700Hz), L (2700–3600Hz)<br>(Built-in Synth mode switches to melody-driven notes)';
         } else {
           document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">即時動態 FFT 頻譜與 EQ 說明</span>• <b>即時頻譜分析</b>：透過 1024 點 FFT 即時顯示目前播放音樂的能量分佈與峰值 Hz，並依 4／6 鍵與全頻段／純人聲自動切換對應頻段說明。<br>• <b>即時 EQ 微調（-12dB ～ +12dB）</b>：濾波器串接於節拍偵測器之前，調整推桿會<b>同步改變聽感與對應軌道落鍵密度</b>（雙擊推桿可單獨歸零）。<br>• <b>一鍵預設</b>：提供 <code>Flat</code>（原音）、<code>Bass+</code>（強化低頻）、<code>Vocal+</code>（突出人聲）與 <code>EDM</code>（派對強化）。';
-          document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制（v 0.36）</span>即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>• <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>• <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span>';
+          document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制</span>即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>• <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>• <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜取樣機制（300–3,600 Hz）</span>過濾低頻大鼓與高頻鈸聲，僅針對人聲頻率進行 <b>18 幀</b>突波分析、動態門檻自適應、軌道均衡與稀疏補拍：<br>• <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>• <b>6 鍵</b>：S (280–520Hz)、D (520–850Hz)、F (850–1300Hz)、J (1300–1900Hz)、K (1900–2700Hz)、L (2700–3600Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span><br>（內建電音模式會同步切換為僅依主旋律音高落鍵）';
         }
 
@@ -3989,6 +4837,58 @@
         drawFrame();
       });
       updateReducedMotionUI();
+
+      // --- Playfield View Mode (Classic 2D / 3D Perspective) ---
+      const viewmodeBtns = document.querySelectorAll('.viewmode-btn');
+      function updateViewModeUI() {
+        viewmodeBtns.forEach(b => {
+          const is3dBtn = b.dataset.view === '3d';
+          const active = is3dBtn === perspectiveMode;
+          b.className = active
+            ? 'viewmode-btn py-1 px-2 rounded-md text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition'
+            : 'viewmode-btn py-1 px-2 rounded-md text-[11px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
+        });
+      }
+      viewmodeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          perspectiveMode = btn.dataset.view === '3d';
+          try { localStorage.setItem('pulse_perspective_mode_v1', perspectiveMode ? '3d' : '2d'); } catch (_) {}
+          updateViewModeUI();
+          drawFrame();
+        });
+      });
+      updateViewModeUI();
+
+      // --- Boss Raid Mode Toggle ---
+      const bossmodeBtns = document.querySelectorAll('.bossmode-btn');
+      function updateBossModeUI() {
+        bossmodeBtns.forEach(b => {
+          const isOnBtn = b.dataset.boss === 'on';
+          const active = isOnBtn === bossMode;
+          if (active) {
+            b.className = isOnBtn
+              ? 'bossmode-btn py-1 px-2 rounded-md text-[11px] font-bold bg-rose-500/25 text-rose-300 border border-rose-500/60 transition'
+              : 'bossmode-btn py-1 px-2 rounded-md text-[11px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600/60 transition';
+          } else {
+            b.className = 'bossmode-btn py-1 px-2 rounded-md text-[11px] font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
+          }
+        });
+        updateBossHudBar();
+      }
+      bossmodeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          bossMode = btn.dataset.boss === 'on';
+          try { localStorage.setItem('pulse_boss_mode_v1', bossMode ? '1' : '0'); } catch (_) {}
+          if (bossMode) resetBossState();
+          updateBossModeUI();
+          drawFrame();
+        });
+      });
+      const btnFireBeamEl = document.getElementById('btnFireBossBeam');
+      if (btnFireBeamEl) {
+        btnFireBeamEl.addEventListener('click', () => triggerBossBeam());
+      }
+      updateBossModeUI();
 
       // --- End-of-Track Result Card & Offset Histogram ---
       function getTrackStorageKey() {
@@ -4077,6 +4977,23 @@
         document.getElementById('resGood').textContent = snap.good;
         document.getElementById('resOk').textContent = snap.ok;
         document.getElementById('resMiss').textContent = snap.miss;
+
+        const resBossRow = document.getElementById('resultBossRow');
+        if (resBossRow) {
+          if (bossMode) {
+            resBossRow.classList.remove('hidden');
+            const lbl = document.getElementById('resultBossLabel');
+            const val = document.getElementById('resultBossVal');
+            if (lbl) lbl.textContent = currentLang === 'en' ? '⚔️ Boss Raid' : '⚔️ BOSS 討伐戰績';
+            if (val) {
+              val.textContent = currentLang === 'en'
+                ? `Final LV.${bossState.level} (${bossState.defeated} Defeated)`
+                : `最終等級 LV.${bossState.level}（擊破 ${bossState.defeated} 隻）`;
+            }
+          } else {
+            resBossRow.classList.add('hidden');
+          }
+        }
 
         const offsets = snap.offsets || [];
         const avgMs = offsets.length ? Math.round(offsets.reduce((a, b) => a + b, 0) / offsets.length) : 0;
