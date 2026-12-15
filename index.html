@@ -4896,6 +4896,14 @@
           try { localStorage.setItem('pulse_boss_mode_v1', bossMode ? '1' : '0'); } catch (_) {}
           if (bossMode) resetBossState();
           updateBossModeUI();
+          drawFrame();
+        });
+      });
+      const btnFireBeamEl = document.getElementById('btnFireBossBeam');
+      if (btnFireBeamEl) {
+        btnFireBeamEl.addEventListener('click', () => triggerBossBeam());
+      }
+      updateBossModeUI();
 
       // --- Non-Desktop / Non-Chrome/Edge Recommendation Banner ---
       (function initBrowserRecBanner() {
@@ -4924,14 +4932,6 @@
           });
         }
       })();
-          drawFrame();
-        });
-      });
-      const btnFireBeamEl = document.getElementById('btnFireBossBeam');
-      if (btnFireBeamEl) {
-        btnFireBeamEl.addEventListener('click', () => triggerBossBeam());
-      }
-      updateBossModeUI();
 
       // --- End-of-Track Result Card & Offset Histogram ---
       function getTrackStorageKey() {
