@@ -94,6 +94,7 @@
       cursor: pointer;
     }
     body.zen-mode header,
+    body.zen-mode #browserRecBanner,
     body.zen-mode footer,
     body.zen-mode #colLeft,
     body.zen-mode #colCenterRight,
@@ -183,6 +184,16 @@
       </div>
     </div>
   </header>
+
+  <!-- Non-Desktop / Other Browser Recommendation Banner (Dismissible, Non-Sticky) -->
+  <div id="browserRecBanner" class="hidden w-full bg-amber-950/35 border-b border-amber-500/25 text-amber-100/90">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 text-[11px] sm:text-xs leading-snug">
+      <p id="browserRecText" class="min-w-0">
+        💡 <span class="font-semibold text-amber-300">瀏覽器建議：</span>目前為行動裝置或非 Chrome／Edge 環境，仍可正常瀏覽與試玩「內建電音／本機音樂檔」；如需體驗<strong>瀏覽器分頁音訊擷取</strong>與<strong>最佳鍵盤節奏手感</strong>，建議使用 <strong>Windows / macOS 桌面版 Google Chrome 或 Microsoft Edge</strong>。
+      </p>
+      <button id="btnCloseBrowserRec" type="button" title="關閉提示" aria-label="關閉提示" class="shrink-0 w-6 h-6 rounded-md bg-slate-900/60 hover:bg-slate-800 text-amber-200/80 hover:text-white border border-amber-500/30 flex items-center justify-center text-xs transition">✕</button>
+    </div>
+  </div>
 
   <!-- Main Content -->
   <main id="mainLayout" class="flex-1 max-w-[1520px] w-full mx-auto px-3 sm:px-5 py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-[minmax(210px,1.0fr)_minmax(420px,2.1fr)_minmax(230px,1.1fr)_minmax(360px,1.75fr)] gap-4 items-start">
@@ -3173,7 +3184,7 @@
               trackClearWaitStart = performance.now();
             } else if (performance.now() - trackClearWaitStart >= 1000) {
               ctx.restore();
-              const snap = { ...stats, offsets: [...allOffsetsMs] };
+              const snap = { ...stats, offsets: [...allOffsetsMs], bossLevel: bossState.level, bossDefeated: bossState.defeated };
               stopGame();
               showResultCard(snap);
               return;
@@ -3614,7 +3625,7 @@
       btnStop.addEventListener('click', () => {
         const totalHits = stats.perfect + stats.good + stats.ok + stats.miss;
         const shouldShowBrowserResult = (sourceMode === 'browser' && totalHits >= 5);
-        const snap = shouldShowBrowserResult ? { ...stats, offsets: [...allOffsetsMs] } : null;
+        const snap = shouldShowBrowserResult ? { ...stats, offsets: [...allOffsetsMs], bossLevel: bossState.level, bossDefeated: bossState.defeated } : null;
         const shouldWhisper = !shouldShowBrowserResult && !autoplayMode && (currentDifficulty === 'nightmare' || currentDifficulty === 'hell' || stats.miss >= 5);
         stopGame();
         resetStats();
@@ -4481,6 +4492,7 @@
           shareLabel: '分享：',
           copyLink: '複製連結',
           copiedLink: '已複製 ✓',
+          browserRecHtml: '💡 <span class="font-semibold text-amber-300">瀏覽器建議：</span>目前為行動裝置或非 Chrome／Edge 環境，仍可正常瀏覽與試玩「內建電音／本機音樂檔」；如需體驗<strong>瀏覽器分頁音訊擷取</strong>與<strong>最佳鍵盤節奏手感</strong>，建議使用 <strong>Windows / macOS 桌面版 Google Chrome 或 Microsoft Edge</strong>。',
           titleAudioSource: '1. 選擇音樂來源',
           tabDemo: '內建電音',
           tabFile: '本機音樂檔',
@@ -4575,6 +4587,7 @@
           shareLabel: 'Share:',
           copyLink: 'Copy Link',
           copiedLink: 'Copied ✓',
+          browserRecHtml: '💡 <span class="font-semibold text-amber-300">Browser Tip:</span> You are on a mobile device or non-Chrome/Edge browser. You can still browse and play <strong>Built-in Synth</strong> &amp; <strong>Local Audio</strong>; for <strong>Browser Tab Audio Capture</strong> and the best keyboard feel, we recommend desktop <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on Windows / macOS.',
           titleAudioSource: '1. Audio Source',
           tabDemo: 'Built-in Synth',
           tabFile: 'Local Audio',
@@ -4674,6 +4687,8 @@
         btnEditTrackName.textContent = customTrackInput.classList.contains('hidden') ? t.btnEditTrack : t.btnSaveTrack;
         document.getElementById('shareLabel').textContent = t.shareLabel;
         document.getElementById('btnCopyLink').textContent = t.copyLink;
+        const recTextEl = document.getElementById('browserRecText');
+        if (recTextEl && t.browserRecHtml) recTextEl.innerHTML = t.browserRecHtml;
         document.getElementById('titleAudioSource').textContent = t.titleAudioSource;
         tabDemo.textContent = t.tabDemo;
         tabFile.textContent = t.tabFile;
@@ -4881,6 +4896,34 @@
           try { localStorage.setItem('pulse_boss_mode_v1', bossMode ? '1' : '0'); } catch (_) {}
           if (bossMode) resetBossState();
           updateBossModeUI();
+
+      // --- Non-Desktop / Non-Chrome/Edge Recommendation Banner ---
+      (function initBrowserRecBanner() {
+        const banner = document.getElementById('browserRecBanner');
+        const closeBtn = document.getElementById('btnCloseBrowserRec');
+        if (!banner) return;
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('pulse_hide_browser_rec_v1') === '1'; } catch (_) {}
+        if (dismissed) return;
+
+        const ua = navigator.userAgent || '';
+        const isTouchMac = navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua);
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua) || isTouchMac;
+        const isWinOrMacDesktop = !isMobile && /Windows NT|Macintosh|Mac OS X/i.test(ua);
+        const isEdge = /\bEdg\//.test(ua);
+        const isChrome = /\bChrome\//.test(ua) && !/\bOPR\//.test(ua);
+        const isRecommended = isWinOrMacDesktop && (isEdge || isChrome);
+
+        if (!isRecommended) {
+          banner.classList.remove('hidden');
+        }
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            banner.classList.add('hidden');
+            try { sessionStorage.setItem('pulse_hide_browser_rec_v1', '1'); } catch (_) {}
+          });
+        }
+      })();
           drawFrame();
         });
       });
@@ -4986,9 +5029,11 @@
             const val = document.getElementById('resultBossVal');
             if (lbl) lbl.textContent = currentLang === 'en' ? '⚔️ Boss Raid' : '⚔️ BOSS 討伐戰績';
             if (val) {
+              const bLvl = snap.bossLevel ?? bossState.level;
+              const bDef = snap.bossDefeated ?? bossState.defeated;
               val.textContent = currentLang === 'en'
-                ? `Final LV.${bossState.level} (${bossState.defeated} Defeated)`
-                : `最終等級 LV.${bossState.level}（擊破 ${bossState.defeated} 隻）`;
+                ? `Final LV.${bLvl} (${bDef} Defeated)`
+                : `最終等級 LV.${bLvl}（擊破 ${bDef} 隻）`;
             }
           } else {
             resBossRow.classList.add('hidden');
