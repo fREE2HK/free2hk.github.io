@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v0.4a1214 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v0.5a0117 — 萬物皆可擷取節奏</title>
   <meta name="description" content="萬物皆可擷取節奏 — 支援內建電音、本機音樂檔與瀏覽器分頁音訊擷取的 4 鍵／6 鍵節奏遊戲，內建即時動態 FFT 頻譜分析與實時 6 段 Web Audio EQ。" />
   <meta name="theme-color" content="#070913" />
   <link rel="canonical" href="https://free2hk.github.io/" />
@@ -136,7 +136,7 @@
               </a>
             </h1>
             <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
-              v0.4a1214
+              v0.5a0117
             </span>
             <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
@@ -714,6 +714,32 @@
           </div>
         </div>
 
+        <!-- Chart Design Layer Toggle (Tasks 1–4) -->
+        <div class="bg-slate-900/60 rounded-xl p-2.5 border border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="labelChartDesign" class="text-xs font-bold text-slate-200 truncate">🎛️ 譜面設計層</span>
+              <span id="labelChartDesignBeta" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0">測試取樣中</span>
+              <span tabindex="0" class="relative group inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-help border border-slate-600 shrink-0">
+                ?
+                <span id="tooltipChartDesign" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
+                  <span class="block font-bold text-cyan-300 mb-1">譜面設計層（開啟時）</span>
+                  • <b>段落起伏</b>：依 12 秒能量曲線區分主歌與副歌，動態調整音符密度<br>
+                  • <b>呼吸休止</b>：連續密集段落後，於能量谷值自動留出短暫喘息空檔<br>
+                  • <b>難度分層</b>：依難度調整單雙押與花樣變化（長按仍由「長按音符」開關控制）<br>
+                  <span class="block mt-1 text-amber-300/90">⚠ 「動態譜面」目前仍在測試取樣中，歡迎隨時切回「經典（v0.4 原版）」對比體感。</span>
+                  <span class="block mt-0.5 text-slate-400">（僅套用於本機音檔與瀏覽器分頁音訊）</span>
+                </span>
+              </span>
+            </div>
+            <span id="chartDesignPhaseBadge" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 shrink-0">動態段落</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+            <button type="button" data-design="on" class="designmode-btn py-2 px-2.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-500/25 transition">✨ 開啟（動態譜面）</button>
+            <button type="button" data-design="off" class="designmode-btn py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition">🎚️ 經典（v0.4 原版）</button>
+          </div>
+        </div>
+
         <!-- Play / Hold Toggle / Stop -->
         <div class="grid grid-cols-12 gap-2 pt-2">
           <button id="btnStart" type="button" class="col-span-5 py-3.5 px-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition whitespace-nowrap">
@@ -737,9 +763,9 @@
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.4a1214</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.5a0117</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/14</span>
+          <span class="font-mono-num text-slate-400">2026/12/17</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -786,7 +812,7 @@
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v0.4a1214';
+      const APP_VERSION = 'v0.5a0117';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -1710,6 +1736,7 @@
         recentOffsetsMs = [];
         allOffsetsMs = [];
         resetBossState();
+        resetDesignState();
         trackEnding = false;
         trackClearWaitStart = 0;
         stats = { score: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, ok: 0, miss: 0 };
@@ -2012,12 +2039,114 @@
         );
       }
 
+      // --- Centralized Chart Design Layer Config (Tasks 1–4) ---
+      const CHART_DESIGN_CONFIG = {
+        enabledByDefault: true,
+        // Task 1: Intensity Curve (12s long-window vs 2s short-window)
+        longWindowSampleIntervalSec: 0.10,
+        longWindowMaxSamples: 120,
+        minLongSamplesForCurve: 15,
+        verseRatioThreshold: 0.88,
+        chorusRatioThreshold: 1.14,
+        verseThresholdMult: 1.28,
+        chorusThresholdMult: 0.78,
+        verseMinGapMult: 1.22,
+        chorusMinGapMult: 0.82,
+        curveLerpAlpha: 0.08,
+        // Task 2: Energy-Gated Breather (Rest window after sustained density)
+        breatherMinNotes: 26,
+        breatherMinElapsedSec: 11.0,
+        breatherValleyRatio: 0.94,
+        breatherForceNotes: 42,
+        breatherDurationByDiff: {
+          easy: 0.55,
+          normal: 0.45,
+          hard: 0.38,
+          nightmare: 0.30,
+          hell: 0.24
+        },
+        // Task 3 & 4: Pattern Variation & Difficulty Layering
+        difficultyProfiles: {
+          easy:      { densityBias: 1.12, doubleRatio: 0.0,  holdBias: 0.55 },
+          normal:    { densityBias: 1.00, doubleRatio: 0.76, holdBias: 1.00 },
+          hard:      { densityBias: 0.92, doubleRatio: 0.70, holdBias: 1.15 },
+          nightmare: { densityBias: 0.86, doubleRatio: 0.64, holdBias: 1.25 },
+          hell:      { densityBias: 0.82, doubleRatio: 0.58, holdBias: 1.35 }
+        }
+      };
+
+      let chartDesignEnabled = CHART_DESIGN_CONFIG.enabledByDefault;
+      try {
+        const savedDesign = localStorage.getItem('pulse_chart_design_v1');
+        if (savedDesign === '0') chartDesignEnabled = false;
+        else if (savedDesign === '1') chartDesignEnabled = true;
+      } catch (_) {}
+
+      let longEnergyHistory = [];
+      let lastLongSampleAt = 0;
+      let designState = {
+        phase: 'normal',
+        thresholdMult: 1.0,
+        minGapMult: 1.0,
+        notesSinceBreather: 0,
+        lastBreatherAt: 0,
+        breatherUntil: 0,
+        lastBadgeKey: ''
+      };
+
+      function resetDesignState() {
+        longEnergyHistory = [];
+        lastLongSampleAt = 0;
+        designState = {
+          phase: 'normal',
+          thresholdMult: 1.0,
+          minGapMult: 1.0,
+          notesSinceBreather: 0,
+          lastBreatherAt: 0,
+          breatherUntil: 0,
+          lastBadgeKey: ''
+        };
+        updateChartDesignPhaseBadge();
+      }
+
+      function updateChartDesignPhaseBadge() {
+        const badge = document.getElementById('chartDesignPhaseBadge');
+        if (!badge) return;
+        let key = 'classic';
+        if (chartDesignEnabled) {
+          key = designState.phase || 'normal';
+        }
+        const lang = currentLang === 'en' ? 'en' : 'zh';
+        const keyWithLang = `${lang}:${key}`;
+        if (designState.lastBadgeKey === keyWithLang) return;
+        designState.lastBadgeKey = keyWithLang;
+        const labels = {
+          zh: { classic: '經典原版', verse: '前奏/主歌', normal: '動態段落', chorus: '副歌爆發', breather: '呼吸休止' },
+          en: { classic: 'Classic', verse: 'Verse', normal: 'Dynamic', chorus: 'Chorus+', breather: 'Breather' }
+        };
+        const clsMap = {
+          classic: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 shrink-0',
+          verse: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 shrink-0',
+          normal: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 shrink-0',
+          chorus: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/50 shrink-0',
+          breather: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0'
+        };
+        badge.textContent = labels[lang][key] || labels[lang].normal;
+        badge.className = clsMap[key] || clsMap.normal;
+      }
+
       function maybeCreateHoldDuration(now, energyRatio = 1.2) {
         if (!holdNotesEnabled) return 0;
         if (now - lastHoldSpawnAt < 5.0) return 0;
         const hasActiveHold = notes.some(n => n.holdDur > 0 && !n.missed && !n.holdCompleted && !n.holdReleased);
         if (hasActiveHold) return 0;
-        if (Math.random() < 0.26) {
+        const _designHoldMult = chartDesignEnabled
+          ? (designState.phase === 'chorus' ? 1.45 : designState.phase === 'verse' ? 0.55 : 1.0)
+          : 1.0;
+        const _diffHoldBias = chartDesignEnabled
+          ? ((CHART_DESIGN_CONFIG.difficultyProfiles[currentDifficulty] || { holdBias: 1.0 }).holdBias)
+          : 1.0;
+        if (Math.random() < Math.min(0.60, 0.26 * _designHoldMult * _diffHoldBias)) {
           lastHoldSpawnAt = now;
           if (sourceMode === 'demo') {
             analyser.getByteFrequencyData(freqData);
@@ -2180,23 +2309,90 @@
         const globalAvg = globalEnergyHistory.reduce((a, b) => a + b, 0) / globalEnergyHistory.length;
         const adaptiveScale = Math.max(0.45, Math.min(1.20, globalAvg / 48));
 
+        // --- Chart Design Layer (Tasks 1–4, toggleable, defaults ON) ---
+        const diffProfile = CHART_DESIGN_CONFIG.difficultyProfiles[currentDifficulty] || CHART_DESIGN_CONFIG.difficultyProfiles.normal;
+        let designFloorMult = 1.0;
+        let designGapMult = 1.0;
+        let effectiveMaxSimultaneous = maxSimultaneous;
+
+        if (chartDesignEnabled) {
+          // Task 1: 12s Long-Window Intensity Curve
+          if (now - lastLongSampleAt >= CHART_DESIGN_CONFIG.longWindowSampleIntervalSec) {
+            lastLongSampleAt = now;
+            longEnergyHistory.push(frameAvgEnergy);
+            if (longEnergyHistory.length > CHART_DESIGN_CONFIG.longWindowMaxSamples) {
+              longEnergyHistory.shift();
+            }
+          }
+          let targetThreshMult = 1.0;
+          let targetGapMult = 1.0;
+          let nextPhase = 'normal';
+          if (longEnergyHistory.length >= CHART_DESIGN_CONFIG.minLongSamplesForCurve) {
+            const longAvg = longEnergyHistory.reduce((a, b) => a + b, 0) / longEnergyHistory.length;
+            const eRatio = globalAvg / Math.max(1, longAvg);
+            if (eRatio < CHART_DESIGN_CONFIG.verseRatioThreshold) {
+              nextPhase = 'verse';
+              targetThreshMult = CHART_DESIGN_CONFIG.verseThresholdMult;
+              targetGapMult = CHART_DESIGN_CONFIG.verseMinGapMult;
+            } else if (eRatio > CHART_DESIGN_CONFIG.chorusRatioThreshold) {
+              nextPhase = 'chorus';
+              targetThreshMult = CHART_DESIGN_CONFIG.chorusThresholdMult;
+              targetGapMult = CHART_DESIGN_CONFIG.chorusMinGapMult;
+            }
+          }
+          const lerpA = CHART_DESIGN_CONFIG.curveLerpAlpha;
+          designState.thresholdMult += (targetThreshMult - designState.thresholdMult) * lerpA;
+          designState.minGapMult += (targetGapMult - designState.minGapMult) * lerpA;
+          designState.phase = nextPhase;
+
+          // Task 2: Energy-Gated Breather Window
+          if (now < designState.breatherUntil) {
+            designState.phase = 'breather';
+            updateChartDesignPhaseBadge();
+            return;
+          }
+          if (
+            designState.notesSinceBreather >= CHART_DESIGN_CONFIG.breatherMinNotes &&
+            (now - designState.lastBreatherAt) >= CHART_DESIGN_CONFIG.breatherMinElapsedSec &&
+            (frameAvgEnergy < globalAvg * CHART_DESIGN_CONFIG.breatherValleyRatio || designState.notesSinceBreather >= CHART_DESIGN_CONFIG.breatherForceNotes)
+          ) {
+            const bDur = CHART_DESIGN_CONFIG.breatherDurationByDiff[currentDifficulty] || 0.45;
+            designState.breatherUntil = now + bDur;
+            designState.lastBreatherAt = now + bDur;
+            designState.notesSinceBreather = 0;
+            designState.phase = 'breather';
+            updateChartDesignPhaseBadge();
+            return;
+          }
+
+          designFloorMult = designState.thresholdMult * diffProfile.densityBias;
+          designGapMult = designState.minGapMult;
+
+          // Task 4: Difficulty Pattern Cap (Easy stays single-note; Normal verse prefers single-note)
+          if (currentDifficulty === 'easy' || (currentDifficulty === 'normal' && designState.phase === 'verse')) {
+            effectiveMaxSimultaneous = 1;
+          }
+          updateChartDesignPhaseBadge();
+        }
+
         // 3. Global Min-Gap Guard
-        const minGap = GLOBAL_MIN_GAPS[currentDifficulty] || 0.11;
+        const minGap = (GLOBAL_MIN_GAPS[currentDifficulty] || 0.11) * designGapMult;
         if (now - lastGlobalSpawnAt < minGap) return;
 
         // Collect candidates passing adaptive floor + onset ratio + lane cooldown
         const avgSpawnCount = laneSpawnCounts.slice(0, laneCount).reduce((a, b) => a + b, 0) / laneCount;
         const idleElapsed = lastGlobalSpawnAt > 0 ? (now - lastGlobalSpawnAt) : 0;
-        const maxIdleGap = MAX_IDLE_GAPS[currentDifficulty] || 0.55;
+        const maxIdleGap = (MAX_IDLE_GAPS[currentDifficulty] || 0.55) * (chartDesignEnabled && designState.phase === 'verse' ? 1.25 : 1.0);
         // Gently relax sensitivity if compressed/steady audio hasn't spiked recently
-        const effectiveSens = idleElapsed > maxIdleGap * 0.55 ? Math.max(1.03, sensitivity * 0.88) : sensitivity;
+        const baseSens = sensitivity * (chartDesignEnabled ? Math.max(0.82, Math.min(1.18, designFloorMult)) : 1.0);
+        const effectiveSens = idleElapsed > maxIdleGap * 0.55 ? Math.max(1.03, baseSens * 0.88) : baseSens;
         const candidates = [];
         const readyLanes = [];
 
         for (let lane = 0; lane < laneCount; lane++) {
           if (bandHistory[lane].length < 6) continue;
           const diffMult = currentDifficulty === 'hell' ? 0.65 : currentDifficulty === 'nightmare' ? 0.80 : currentDifficulty === 'hard' ? 0.90 : 1.0;
-          const floorVal = Math.max(9, lanes[lane].floor * adaptiveScale * diffMult);
+          const floorVal = Math.max(9, lanes[lane].floor * adaptiveScale * diffMult * designFloorMult);
           const energy = laneEnergies[lane];
           const avg = laneAvgs[lane];
           const cooldownOk = (now - lastSpawnAt[lane] >= laneCooldown) && !isLaneBlockedByHold(lane, now + travel);
@@ -2247,7 +2443,28 @@
           }
         }
 
-        const pickCount = Math.min(maxSimultaneous, candidates.length);
+        // Task 3: Chorus Double-Note Promotion when Design Layer is ON
+        if (
+          chartDesignEnabled &&
+          designState.phase === 'chorus' &&
+          effectiveMaxSimultaneous >= 2 &&
+          diffProfile.doubleRatio > 0 &&
+          candidates.length === 1 &&
+          readyLanes.length > 1
+        ) {
+          const primaryLane = candidates[0].lane;
+          const secondary = readyLanes
+            .filter(r => r.lane !== primaryLane && r.energy >= r.avg * effectiveSens * diffProfile.doubleRatio)
+            .sort((a, b) => b.energy - a.energy)[0];
+          if (secondary) {
+            candidates.push({ lane: secondary.lane, score: 0.8, ratio: secondary.energy / Math.max(1, secondary.avg) });
+          }
+        }
+
+        const pickCount = Math.min(effectiveMaxSimultaneous, candidates.length);
+        if (chartDesignEnabled) {
+          designState.notesSinceBreather += pickCount;
+        }
         lastGlobalSpawnAt = now;
         for (let i = 0; i < pickCount; i++) {
           const chosen = candidates[i].lane;
@@ -4566,6 +4783,10 @@
           sfxBtns: ['🎵 木魚', '🥁 重低鼓', '🔔 街機鈴', '⚡ 雷射', '👏 拍手', '⌨️ 青軸', '👾 8-Bit', '💿 鈸聲', '🎹 拇指琴', '🛎️ 牛鈴'],
           sfxNames: ['🎵 清脆木魚', '🥁 厚實重低鼓', '🔔 街機金屬鈴', '⚡ 賽博雷射', '👏 清脆拍手', '⌨️ 機械鍵盤青軸', '👾 8-Bit 金幣', '💿 緊湊銅鈸', '🎹 柔和拇指琴', '🛎️ 808 牛鈴'],
           diffTitle: '難度選擇',
+          chartDesignLabel: '🎛️ 譜面設計層',
+          chartDesignBeta: '測試取樣中',
+          designOn: '✨ 開啟（動態譜面）',
+          designOff: '🎚️ 經典（v0.4 原版）',
           diffs: { easy: '簡單<br>Easy', normal: '標準<br>Normal', hard: '困難<br>Hard', nightmare: '惡夢<br>Nightmare', hell: '地獄<br>Hell' },
           start: '▶ 開始遊戲',
           pause: '⏸ 暫停遊戲',
@@ -4575,7 +4796,7 @@
           stop: '⏹ 停止/重置',
           stopBrowser: '⏹ 停止/結算',
           tooltipMainVol: '預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.4a1214</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/14</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.5a0117</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/17</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
         },
         en: {
           learnMore: 'Learn More',
@@ -4661,6 +4882,10 @@
           sfxBtns: ['🎵 Wood', '🥁 Kick', '🔔 Bell', '⚡ Laser', '👏 Clap', '⌨️ Mech', '👾 8-Bit', '💿 Hat', '🎹 Pluck', '🛎️ Cowbell'],
           sfxNames: ['🎵 Woodblock', '🥁 Punchy Kick', '🔔 Arcade Bell', '⚡ Cyber Laser', '👏 Crisp Clap', '⌨️ Mech Switch', '👾 8-Bit Coin', '💿 Closed Hi-Hat', '🎹 Soft Kalimba', '🛎️ 808 Cowbell'],
           diffTitle: 'Difficulty',
+          chartDesignLabel: '🎛️ Chart Design',
+          chartDesignBeta: 'Sampling Beta',
+          designOn: '✨ On (Dynamic)',
+          designOff: '🎚️ Classic (v0.4)',
           diffs: { easy: 'Easy', normal: 'Normal', hard: 'Hard', nightmare: 'Nightmare', hell: 'Hell' },
           start: '▶ Start',
           pause: '⏸ Pause',
@@ -4670,7 +4895,7 @@
           stop: '⏹ Stop / Reset',
           stopBrowser: '⏹ Stop / Finish',
           tooltipMainVol: 'Default Main Volume is 0% for Browser Tab mode (avoids double audio). Automatically sets to 40% for Built-in Synth and Local Audio.',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.4a1214</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/14</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.5a0117</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/17</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
         }
       };
 
@@ -4789,6 +5014,18 @@
         sfxPresetLabel.textContent = t.sfxNames[sfxPresetIndex] || '';
 
         document.getElementById('labelDiffTitle').textContent = t.diffTitle;
+        const lblDesign = document.getElementById('labelChartDesign');
+        if (lblDesign) lblDesign.textContent = t.chartDesignLabel;
+        const lblDesignBeta = document.getElementById('labelChartDesignBeta');
+        if (lblDesignBeta) lblDesignBeta.textContent = t.chartDesignBeta;
+        const btnDOn = document.querySelector('.designmode-btn[data-design="on"]');
+        const btnDOff = document.querySelector('.designmode-btn[data-design="off"]');
+        if (btnDOn) btnDOn.textContent = t.designOn;
+        if (btnDOff) btnDOff.textContent = t.designOff;
+        if (typeof updateChartDesignPhaseBadge === 'function') {
+          designState.lastBadgeKey = '';
+          updateChartDesignPhaseBadge();
+        }
         diffBtns.forEach(b => {
           const d = b.dataset.diff;
           if (t.diffs[d]) b.innerHTML = t.diffs[d];
@@ -4800,10 +5037,12 @@
         document.getElementById('appFooter').innerHTML = t.footerHtml;
 
         if (currentLang === 'en') {
+          document.getElementById('tooltipChartDesign').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Chart Design Layer (When On)</span>• <b>Dynamic Pacing</b>: Tracks 12s energy curves to shape Verse vs. Chorus density<br>• <b>Smart Breathers</b>: Inserts brief rest windows at energy valleys after dense runs<br>• <b>Difficulty Layering</b>: Scales double-notes and patterns by tier (Holds still follow the Hold Notes toggle)<br><span class="block mt-1 text-amber-300/90">⚠ Dynamic Chart is currently in sampling beta—feel free to toggle "Classic (v0.4)" anytime to compare.</span><span class="block mt-0.5 text-slate-400">(Local Audio &amp; Tab modes only)</span>';
           document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Live FFT Spectrum &amp; EQ Guide</span>• <b>Real-Time FFT</b>: Analyzes live audio energy (1024-pt FFT) and dominant peak Hz, automatically adapting band legends to your active 4/6-Key &amp; Full/Vocal mode.<br>• <b>Live Band EQ (-12dB to +12dB)</b>: Routed before beat detection so adjusting sliders <b>shapes both audio playback and note density</b> (double-click a slider to reset to 0dB).<br>• <b>Quick Presets</b>: Switch between <code>Flat</code>, <code>Bass+</code>, <code>Vocal+</code>, and <code>EDM</code> anytime.';
           document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Full Band Detection</span>Analyzes an <b>18-frame</b> moving average with a <b>2s</b> adaptive floor (0.45x–1.20x) and lane balancing:<br>• <b>4-Key</b>: D (20–140Hz), F (140–500Hz), J (500–2000Hz), K (2000–7500Hz)<br>• <b>6-Key</b>: S (20–100Hz), D (100–250Hz), F (250–650Hz), J (650–1800Hz), K (1800–4200Hz), L (4200–8500Hz)<br>• <b>Difficulty (Cooldown / Min-Gap / Max / Fill)</b>:<br>Easy 0.34s·0.18s (1·0.85s) / Normal 0.22s·0.11s (2·0.55s) / Hard 0.14s·0.075s (2·0.36s) / <span class="text-amber-300">Nightmare 0.10s·0.055s (3·0.24s)</span> / <span class="text-rose-400">Hell 0.08s·0.04s (4·0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">Vocal Only Detection (300–3,600 Hz)</span>Filters out sub-bass kicks and cymbals, analyzing <b>18-frame</b> vocal peaks with adaptive floor, lane balancing &amp; sparse fill:<br>• <b>4-Key</b>: D Low Vocal (300–650Hz), F Lead Mid (650–1200Hz), J High Vocal (1200–2200Hz), K Air/Consonants (2200–3600Hz)<br>• <b>6-Key</b>: S (280–520Hz), D (520–850Hz), F (850–1300Hz), J (1300–1900Hz), K (1900–2700Hz), L (2700–3600Hz)<br>(Built-in Synth mode switches to melody-driven notes)';
         } else {
+          document.getElementById('tooltipChartDesign').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">譜面設計層（開啟時）</span>• <b>段落起伏</b>：依 12 秒能量曲線區分主歌與副歌，動態調整音符密度<br>• <b>呼吸休止</b>：連續密集段落後，於能量谷值自動留出短暫喘息空檔<br>• <b>難度分層</b>：依難度調整單雙押與花樣變化（長按仍由「長按音符」開關控制）<br><span class="block mt-1 text-amber-300/90">⚠ 「動態譜面」目前仍在測試取樣中，歡迎隨時切回「經典（v0.4 原版）」對比體感。</span><span class="block mt-0.5 text-slate-400">（僅套用於本機音檔與瀏覽器分頁音訊）</span>';
           document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">即時動態 FFT 頻譜與 EQ 說明</span>• <b>即時頻譜分析</b>：透過 1024 點 FFT 即時顯示目前播放音樂的能量分佈與峰值 Hz，並依 4／6 鍵與全頻段／純人聲自動切換對應頻段說明。<br>• <b>即時 EQ 微調（-12dB ～ +12dB）</b>：濾波器串接於節拍偵測器之前，調整推桿會<b>同步改變聽感與對應軌道落鍵密度</b>（雙擊推桿可單獨歸零）。<br>• <b>一鍵預設</b>：提供 <code>Flat</code>（原音）、<code>Bass+</code>（強化低頻）、<code>Vocal+</code>（突出人聲）與 <code>EDM</code>（派對強化）。';
           document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制</span>即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>• <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>• <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜取樣機制（300–3,600 Hz）</span>過濾低頻大鼓與高頻鈸聲，僅針對人聲頻率進行 <b>18 幀</b>突波分析、動態門檻自適應、軌道均衡與稀疏補拍：<br>• <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>• <b>6 鍵</b>：S (280–520Hz)、D (520–850Hz)、F (850–1300Hz)、J (1300–1900Hz)、K (1900–2700Hz)、L (2700–3600Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span><br>（內建電音模式會同步切換為僅依主旋律音高落鍵）';
@@ -4932,6 +5171,32 @@
           });
         }
       })();
+
+      // --- Chart Design Layer Toggle (Tasks 1–4) ---
+      const designmodeBtns = document.querySelectorAll('.designmode-btn');
+      function updateChartDesignUI() {
+        designmodeBtns.forEach(b => {
+          const isOnBtn = b.dataset.design === 'on';
+          const active = isOnBtn === chartDesignEnabled;
+          if (active) {
+            b.className = isOnBtn
+              ? 'designmode-btn py-2 px-2.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-500/25 transition'
+              : 'designmode-btn py-2 px-2.5 rounded-lg text-xs font-bold bg-slate-700/70 text-slate-100 border border-slate-500 shadow-sm transition';
+          } else {
+            b.className = 'designmode-btn py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition';
+          }
+        });
+        designState.lastBadgeKey = '';
+        updateChartDesignPhaseBadge();
+      }
+      designmodeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          chartDesignEnabled = btn.dataset.design === 'on';
+          try { localStorage.setItem('pulse_chart_design_v1', chartDesignEnabled ? '1' : '0'); } catch (_) {}
+          updateChartDesignUI();
+        });
+      });
+      updateChartDesignUI();
 
       // --- End-of-Track Result Card & Offset Histogram ---
       function getTrackStorageKey() {
