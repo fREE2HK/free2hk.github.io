@@ -1,6 +1,6 @@
-# Pulse Anything Rhythm `v0.4a1214`
+# Pulse Anything Rhythm `v0.5a0117`
 
-> **Anything Can Drive the Beat** —— A pure front-end, browser-audio-driven 4-key / 6-key rhythm game with Spatial 3D highway view, toggleable Neon Boss Raid mode, real-time FFT spectrum analysis, live 6-band EQ, oscilloscope backdrop, and end-of-track offset diagnostics.
+> **Anything Can Drive the Beat** —— A pure front-end, browser-audio-driven 4-key / 6-key rhythm game featuring a toggleable **Dynamic Chart Design Layer (Sampling Beta)**, Spatial 3D highway view, toggleable Neon Boss Raid mode, real-time FFT spectrum analysis, live 6-band EQ, oscilloscope backdrop, and end-of-track offset diagnostics.
 
 [English](#features) | [繁體中文](#繁體中文說明)
 
@@ -28,7 +28,7 @@
 
   3. **Center-Right**: **Live FFT Spectrum & Real-Time Band EQ** panel positioned right beside the playfield for zero-scroll monitoring.
 
-  4. **Right**: Enlarged **Controls & Sync** panel featuring full-width Main Volume & Hit SFX sliders, 10 icon-based SFX presets, 4-beat tap calibration, difficulty selector, and transport buttons.
+  4. **Right**: Enlarged **Controls & Sync** panel featuring full-width Main Volume & Hit SFX sliders, 10 icon-based SFX presets, 4-beat tap calibration, difficulty selector, the **🎛️ Chart Design Layer** toggle (`✨ On (Dynamic)` / `🎚️ Classic (v0.4)`), and transport buttons.
 
 * **Focus Mode (`🎬 Focus Mode`)**: Collapses sidebars, header, and footer into a distraction-free centered playfield (`Esc` or top-right button to exit anytime).
 
@@ -110,11 +110,26 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 * **Shortcuts & Easter Egg**: `Shift` Fire Boss Beam, `Space` Pause/Resume, `R` Quick Restart, `Esc` Exit Focus Mode, and `[ SECRET_PROTOCOL // KONAMI CODE ]` (`↑ ↑ ↓ ↓ ← → ← → B A`) Autoplay Mode.
 
+### 7. 🎛️ Dynamic Chart Design Layer (`Sampling Beta`)
+
+Added in **`v0.5a0117`** as a toggleable design layer above the base spectral detector (leaving core hit judgment and 1024-pt FFT sampling untouched). Applies to **Local Audio** and **Browser Tab Audio** modes (Built-in Synth keeps its fixed-BPM sequencer):
+
+* **Two-Row Toggle, `Sampling Beta` Badge & Hover Guide**: Located right above the transport buttons (`localStorage` key `pulse_chart_design_v1`, default **ON**). Switch live between **`✨ On (Dynamic)`** and **`🎚️ Classic (v0.4)`** to compare pacing anytime, with a **`?`** hover tooltip and live phase badge (`Intro/Verse`, `Dynamic`, `Chorus Burst`, `Breather`, or `Classic`).
+
+* **12-Second Intensity Curve (Verse vs. Chorus Pacing)**: Samples long-window energy every `0.10s` (`120` samples = `12s`) and compares the `2s` short window against it:
+  * **Intro / Verse (`ratio < 0.88`)**: Raises onset threshold (`1.28x`) and min-gap (`1.22x`) for calmer breathing room.
+  * **Chorus Burst (`ratio > 1.14`)**: Lowers threshold (`0.78x`) and min-gap (`0.82x`) to amplify climax density.
+  * Smoothly interpolates transitions (`alpha = 0.08`) to avoid jarring density jumps.
+
+* **Energy-Gated Breather Windows**: After **`26+` notes** and **`11.0s`** since the last rest, waits for a natural energy valley (`< 0.94x` global average, or forced at **`42` notes**) to pause spawning briefly (`0.55s` Easy, `0.45s` Normal, `0.38s` Hard, `0.30s` Nightmare, `0.24s` Hell).
+
+* **Difficulty Layering & Hold Gate**: Enforces single-note caps in `Easy` and `Normal` Verse sections while scaling double-note thresholds and pattern variety in higher tiers. **Hold Notes remain strictly controlled by the `⏳ Hold Notes` toggle (default OFF)**—when enabled, hold probability scales up in Chorus (`1.45x`) and down in Verse (`0.55x`).
+
 ## How to Play
 
 1. **Choose an Audio Source**: Select **Built-in Synth**, upload a **Local Audio File**, or open the **Author's AI Playlist** in another tab and click **Capture Browser Tab Audio**.
 
-2. **Customize View & Modes**: Pick **Classic 2D** or **Spatial** view, optionally enable **⚔️ Boss Raid**, select **4-Key** or **6-Key**, **Full Band** or **Vocal Only**, theme, difficulty, **Focus Mode**, and **Live EQ**.
+2. **Customize View & Modes**: Pick **Classic 2D** or **Spatial** view, optionally enable **⚔️ Boss Raid**, select **4-Key** or **6-Key**, **Full Band** or **Vocal Only**, theme, difficulty, **Chart Design Layer (`On` / `Classic`)**, **Focus Mode**, and **Live EQ**.
 
 3. **Start Playing**: Click **▶ Start** (`▶ 開始遊戲`) and press `D F J K` / `S D F J K L` (or tap the on-screen keys) when notes reach the judgment line. In Boss Raid mode, press **`Shift`** when the beam bar reaches `100%`!
 
@@ -124,7 +139,7 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 * **Game Framework Concept**: `fREE2HK`
 
-* **Last Updated**: `2026/12/14` (`v0.4a1214`)
+* **Last Updated**: `2026/12/17` (`v0.5a0117`)
 
 * All visual effects and HTML/JS source code in this game were created by AI purely for personal entertainment and must not be used for commercial purposes.
 
@@ -132,7 +147,7 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 # 繁體中文說明
 
-> **萬物皆可擷取節奏** —— 一款純前端、由瀏覽器音訊即時驅動的 4 鍵／6 鍵音樂節奏遊戲，支援「經典 2D／空間軌道」雙視角、可選「⚔️ Boss 討伐」光束戰鬥模式、即時動態 FFT 頻譜分析、實時 6 段 EQ 調音與結算偏差診斷。
+> **萬物皆可擷取節奏** —— 一款純前端、由瀏覽器音訊即時驅動的 4 鍵／6 鍵音樂節奏遊戲，內建可切換式 **「🎛️ 動態譜面設計層（測試取樣中）」**、支援「經典 2D／空間軌道」雙視角、可選「⚔️ Boss 討伐」光束戰鬥模式、即時動態 FFT 頻譜分析、實時 6 段 EQ 調音與結算偏差診斷。
 
 * **線上遊玩**：<https://free2hk.github.io/>
 
@@ -158,7 +173,7 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
   3. **中右欄**：獨立成欄的 **即時動態 FFT 頻譜與實時 EQ 調音區**，遊玩時免捲動即可直接看圖並調音。
 
-  4. **最右側**：加寬版 **2. 按鍵模式與同步設定**，包含滿寬主音量／音效滑桿、10 種打擊音效、4 拍延遲校準、難度選擇與開始／長按／停止按鈕。
+  4. **最右側**：加寬版 **2. 按鍵模式與同步設定**，包含滿寬主音量／音效滑桿、10 種打擊音效、4 拍延遲校準、難度選擇、**🎛️ 譜面設計層（`✨ 開啟（動態譜面）`／`🎚️ 經典（v0.4 原版）`）**與開始／長按／停止按鈕。
 
 * **專注影院模式（`🎬 專注模式`）**：一鍵隱藏頁首、頁尾與左右控制欄，僅保留置中寬敞的遊玩軌道；按 `Esc` 或右上角按鈕即可隨時退出。
 
@@ -240,11 +255,26 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 * **快捷鍵與彩蛋**：`Shift` 發射 Boss 光束砲、`Space` 暫停／繼續、`R` 快速重開、`Esc` 退出專注模式，以及 `[ SECRET_PROTOCOL // KONAMI CODE ]`（`↑ ↑ ↓ ↓ ← → ← → B A`）自動遊玩彩蛋。
 
+### 7. 🎛️ 動態譜面設計層（測試取樣中）
+
+**`v0.5a0117`** 新增於基礎頻譜偵測器上方的可切換設計層，在不改動核心打擊判定（`judgeLane`）與 1024 點 FFT 採樣的前提下，讓即時生成的譜面更具歌曲段落起伏與呼吸感（主要套用於 **本機音檔** 與 **瀏覽器分頁音訊**；內建電音仍維持固定 BPM 序列器）：
+
+* **兩列式大型切換鍵、`測試取樣中` 標示與 `?` 懸浮說明**：位於右側開始鍵上方（偏好儲存於 `localStorage` 的 `pulse_chart_design_v1`，預設 **開啟**）。可隨時在 **`✨ 開啟（動態譜面）`** 與 **`🎚️ 經典（v0.4 原版）`** 之間即時切換對比體感；標題旁設有琥珀色 **`測試取樣中`** 標籤與 **`?`** 說明卡，右側徽章亦會同步顯示當前音樂段落（`前奏/主歌`、`動態段落`、`副歌爆發`、`呼吸休止`、`經典原版`）。
+
+* **12 秒強度曲線（自動區分主歌與副歌）**：每 `0.10s` 取樣一筆長窗口能量（最多 `120` 筆、約 `12 秒`），與既有 `2 秒` 短窗口均線比對：
+  * **前奏／主歌（能量比 `< 0.88`）**：適度提高觸發門檻（`1.28x`）並拉開最小間隔（`1.22x`），營造鋪陳空間。
+  * **副歌爆發（能量比 `> 1.14`）**：適度放寬門檻（`0.78x`）與縮短間隔（`0.82x`），強化高潮段落的爽快密集度。
+  * 透過平滑過渡係數（`0.08`）逐幀漸變，避免密度突然跳躍。
+
+* **能量閘控呼吸休止（Energy-Gated Breather）**：累積滿 **`26` 顆音符** 且距上次休止已過 **`11.0 秒`** 後，系統會偵測下一個自然能量谷值（低於全域平均 `0.94` 倍，或累積達 **`42` 顆音符** 時強制觸發），短暫暫停生成音符讓玩家喘息（休止時長依難度遞減：`Easy 0.55s`、`Normal 0.45s`、`Hard 0.38s`、`Nightmare 0.30s`、`Hell 0.24s`）。
+
+* **難度分層與花樣變化**：依難度調整密度偏向、雙押門檻係數與花樣變化，並強制 `Easy` 全程與 `Normal` 主歌段落維持單押手感。**長按音符權限仍完全受 `⏳ 長按音符` 開關控制（預設關閉）**；開啟後會在副歌提高出現比重（`1.45x`）、主歌降低比重（`0.55x`）。
+
 ## 玩法說明
 
 1. **選擇音樂來源**：在最左側挑選 **內建電音**、上傳 **本機音樂檔**，或切換至 **瀏覽器分頁** 點開「🎵 打開作者精選 AI 歌單」並勾選「分享分頁音訊」。
 
-2. **切換視角與模式**：可於左側挑選 **經典 2D／空間軌道**，並依喜好開啟 **⚔️ Boss 討伐**、調整 **4 鍵／6 鍵**、**全頻段／純人聲**、難度、**專注模式**與各 Hz 的 **EQ 推桿**。
+2. **切換視角與模式**：可於左側挑選 **經典 2D／空間軌道**，並依喜好開啟 **⚔️ Boss 討伐**、調整 **4 鍵／6 鍵**、**全頻段／純人聲**、難度、**🎛️ 譜面設計層（動態譜面／經典原版）**、**專注模式**與各 Hz 的 **EQ 推桿**。
 
 3. **開始遊戲**：點擊 **▶ 開始遊戲**，當音符落到下方判定線時按下對應按鍵（`D F J K` 或 `S D F J K L`）或點擊下方軌道鍵；開啟 Boss 模式時，待能量槽滿 `100%` 按下 **`Shift`** 即可發射光束砲！
 
@@ -254,7 +284,7 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 * **遊戲框架構思**：`fREE2HK`
 
-* **最後更新日期**：`2026/12/14` (`v0.4a1214`)
+* **最後更新日期**：`2026/12/17` (`v0.5a0117`)
 
 * 此遊戲呈現效果及 HTML 程式碼均由 AI 製作，純粹自娛並不能作為商業用途。
 
