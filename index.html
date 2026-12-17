@@ -141,6 +141,9 @@
             <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
             </a>
+            <a id="devlogLink" href="https://free2hk.github.io/pulse_anything_rhythm_devlog.html" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+              開發日誌
+            </a>
             <button id="btnLangToggle" type="button" title="切換語言 / Switch Language" class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/50 transition">
               繁中 / EN
             </button>
@@ -2047,11 +2050,13 @@
         longWindowMaxSamples: 120,
         minLongSamplesForCurve: 15,
         verseRatioThreshold: 0.88,
-        chorusRatioThreshold: 1.14,
+        chorusRatioThreshold: 1.20,
         verseThresholdMult: 1.28,
-        chorusThresholdMult: 0.78,
+        chorusThresholdMult: 0.88,
         verseMinGapMult: 1.22,
-        chorusMinGapMult: 0.82,
+        chorusMinGapMult: 0.94,
+        minFloorMult: 0.82,
+        chorusDoubleCooldownSec: 0.45,
         curveLerpAlpha: 0.08,
         // Task 2: Energy-Gated Breather (Rest window after sustained density)
         breatherMinNotes: 26,
@@ -2068,10 +2073,10 @@
         // Task 3 & 4: Pattern Variation & Difficulty Layering
         difficultyProfiles: {
           easy:      { densityBias: 1.12, doubleRatio: 0.0,  holdBias: 0.55 },
-          normal:    { densityBias: 1.00, doubleRatio: 0.76, holdBias: 1.00 },
-          hard:      { densityBias: 0.92, doubleRatio: 0.70, holdBias: 1.15 },
-          nightmare: { densityBias: 0.86, doubleRatio: 0.64, holdBias: 1.25 },
-          hell:      { densityBias: 0.82, doubleRatio: 0.58, holdBias: 1.35 }
+          normal:    { densityBias: 1.00, doubleRatio: 0.88, holdBias: 1.00 },
+          hard:      { densityBias: 0.92, doubleRatio: 0.82, holdBias: 1.15 },
+          nightmare: { densityBias: 0.86, doubleRatio: 0.76, holdBias: 1.25 },
+          hell:      { densityBias: 0.82, doubleRatio: 0.70, holdBias: 1.35 }
         }
       };
 
@@ -2091,6 +2096,7 @@
         notesSinceBreather: 0,
         lastBreatherAt: 0,
         breatherUntil: 0,
+        lastChorusDoubleAt: 0,
         lastBadgeKey: ''
       };
 
@@ -2104,6 +2110,7 @@
           notesSinceBreather: 0,
           lastBreatherAt: 0,
           breatherUntil: 0,
+          lastChorusDoubleAt: 0,
           lastBadgeKey: ''
         };
         updateChartDesignPhaseBadge();
@@ -2365,7 +2372,7 @@
             return;
           }
 
-          designFloorMult = designState.thresholdMult * diffProfile.densityBias;
+          designFloorMult = Math.max(CHART_DESIGN_CONFIG.minFloorMult, designState.thresholdMult * diffProfile.densityBias);
           designGapMult = designState.minGapMult;
 
           // Task 4: Difficulty Pattern Cap (Easy stays single-note; Normal verse prefers single-note)
@@ -2450,7 +2457,8 @@
           effectiveMaxSimultaneous >= 2 &&
           diffProfile.doubleRatio > 0 &&
           candidates.length === 1 &&
-          readyLanes.length > 1
+          readyLanes.length > 1 &&
+          (now - designState.lastChorusDoubleAt) >= CHART_DESIGN_CONFIG.chorusDoubleCooldownSec
         ) {
           const primaryLane = candidates[0].lane;
           const secondary = readyLanes
@@ -2458,6 +2466,7 @@
             .sort((a, b) => b.energy - a.energy)[0];
           if (secondary) {
             candidates.push({ lane: secondary.lane, score: 0.8, ratio: secondary.energy / Math.max(1, secondary.avg) });
+            designState.lastChorusDoubleAt = now;
           }
         }
 
@@ -4701,6 +4710,7 @@
       const I18N = {
         zh: {
           learnMore: '說明 (Learn more)',
+          devlog: '開發日誌',
           langBtn: '繁中 / EN',
           subtitle: '萬物皆可擷取節奏',
           capturedLabel: '擷取分頁／曲目：',
@@ -4800,6 +4810,7 @@
         },
         en: {
           learnMore: 'Learn More',
+          devlog: 'Devlog',
           langBtn: 'EN / 繁中',
           subtitle: 'Anything Can Drive the Beat',
           capturedLabel: 'Source / Track:',
@@ -4906,6 +4917,8 @@
         document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
 
         document.getElementById('learnMoreLink').textContent = t.learnMore;
+        const devlogEl = document.getElementById('devlogLink');
+        if (devlogEl) devlogEl.textContent = t.devlog;
         document.getElementById('btnLangToggle').textContent = t.langBtn;
         document.getElementById('headerSubtitle').textContent = t.subtitle;
         document.getElementById('capturedLabel').textContent = t.capturedLabel;
