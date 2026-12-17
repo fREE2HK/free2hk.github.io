@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Anything Rhythm — Devlog &amp; Progress Tracker</title>
+  <meta name="description" content="Pulse Anything Rhythm development log, roadmap, and live version progress tracker." />
+  <meta name="theme-color" content="#070a14" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background-color: #050814;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(217, 70, 239, 0.12), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.08), transparent 40%);
+      background-attachment: fixed;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .glass-panel {
+      background: rgba(11, 17, 34, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .neon-line {
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0.85) 0%, rgba(217, 70, 239, 0.55) 55%, rgba(100, 116, 139, 0.25) 100%);
+    }
+    .timeline-card[data-expanded="true"] .detail-body {
+      display: block;
+    }
+    .timeline-card[data-expanded="true"] .chevron-icon {
+      transform: rotate(180deg);
+    }
+    .chevron-icon {
+      transition: transform 180ms ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050814]/80 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="https://free2hk.github.io/" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition shrink-0">
+          <span aria-hidden="true">←</span>
+          <span id="navBackGame">返回遊戲</span>
+        </a>
+        <div class="min-w-0">
+          <h1 id="pageTitle" class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight truncate">
+            Pulse Anything Rhythm · <span class="text-cyan-300">開發日誌</span>
+          </h1>
+          <p id="pageSubtitle" class="text-[11px] text-slate-400 leading-tight truncate">任何音樂即時生成譜</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://github.com/fREE2HK/free2hk.github.io/tree/main" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          GitHub ↗
+        </a>
+        <button id="btnLangToggle" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition">
+          EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- Current Status Summary Card -->
+    <section class="glass-panel rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-sky-400 opacity-80"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="badgeCurrent" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">目前版本</span>
+            <span id="summaryVersion" class="font-mono-num text-xl sm:text-2xl font-extrabold text-white">v0.5a0117</span>
+            <span id="summaryDate" class="font-mono-num text-xs text-slate-400">2026/12/17</span>
+          </div>
+          <p id="summaryFocus" class="text-sm text-slate-300 leading-relaxed max-w-2xl"></p>
+        </div>
+
+        <div class="flex flex-wrap md:flex-col items-start md:items-end gap-2 shrink-0">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+            <span id="labelStable" class="text-emerald-200 font-semibold">穩定基準版：</span>
+            <span id="summaryStable" class="font-mono-num font-bold text-emerald-300">v0.4a1214</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="labelBetaStatus" class="text-amber-200 font-semibold">測試取樣中：動態譜面設計層</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact 3-Column Progress Board -->
+    <section aria-label="Development Roadmap" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Released -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="boardTitleDone" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            已完成 · Released
+          </h2>
+          <span id="countDone" class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0</span>
+        </div>
+        <ul id="listDone" class="space-y-2 text-xs text-slate-300"></ul>
+      </div>
+
+      <!-- Beta / Tuning -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="boardTitleBeta" class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            測試取樣中 · Beta
+          </h2>
+          <span id="countBeta" class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
+        </div>
+        <ul id="listBeta" class="space-y-2 text-xs text-slate-300"></ul>
+      </div>
+
+      <!-- Planned -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="boardTitlePlan" class="text-xs font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            規劃中 · Planned
+          </h2>
+          <span id="countPlan" class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">0</span>
+        </div>
+        <ul id="listPlan" class="space-y-2 text-xs text-slate-300"></ul>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="filterGroup" class="flex flex-wrap items-center gap-1.5"></div>
+      <div class="relative w-full sm:w-64">
+        <input id="searchInput" type="search" placeholder="搜尋版本或關鍵字..." class="w-full rounded-xl bg-slate-950/80 border border-slate-700/80 focus:border-cyan-400 focus:outline-none px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 transition" />
+      </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 id="timelineTitle" class="text-sm font-extrabold text-white tracking-tight">版本演進時間軸</h2>
+        <span id="timelineCount" class="font-mono-num text-xs text-slate-400"></span>
+      </div>
+
+      <div id="timelineContainer" class="relative pl-6 sm:pl-8 space-y-4">
+        <div class="neon-line absolute left-[7px] sm:left-[11px] top-3 bottom-3 w-[2px] rounded-full opacity-70" aria-hidden="true"></div>
+        <!-- Cards rendered by JS -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-8 mt-6 border-t border-slate-800/70 text-center text-[11px] text-slate-500 space-y-1">
+    <div id="footerCredits">
+      遊戲框架構思：<span class="text-cyan-300 font-semibold">fREE2HK</span> · Pulse Anything Rhythm Devlog
+    </div>
+    <div id="footerHint" class="text-slate-600">
+      維護提示：直接編輯檔案頂部的 DEVLOG_DATA 與 ROADMAP_DATA 即可新增紀錄。
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // =========================================================================
+      //  維護區：以後每次更新，只需要在這裡的陣列最上方新增一筆紀錄！
+      //  Maintenance Zone: Add new entries at the top of DEVLOG_DATA below.
+      // =========================================================================
+      const SITE_META = {
+        currentVersion: 'v0.5a0117',
+        lastUpdated: '2026/12/17',
+        stableBaseline: 'v0.4a1214',
+        focus: {
+          zh: '目前專注於調校「🎛️ 動態譜面設計層（測試取樣中）」的副歌爆發密度與雙押冷卻；預設維持經典（v0.4 原版），方便玩家隨時切換對比體感。',
+          en: 'Currently tuning Chorus Burst density and double-note cooldown in the Dynamic Chart Design Layer (Sampling Beta). Defaults to Classic (v0.4) so players can compare anytime.'
+        },
+        betaStatus: {
+          zh: '測試取樣中：動態譜面設計層',
+          en: 'Sampling Beta: Dynamic Chart Layer'
+        }
+      };
+
+      const ROADMAP_DATA = {
+        done: [
+          { zh: '4 鍵 / 6 鍵即時頻譜偵測與 6 段 EQ', en: '4K/6K real-time FFT detection & 6-band EQ' },
+          { zh: '雙軌道視角（經典 2D / 空間軌道）', en: 'Dual Playfield Views (Classic 2D / Spatial)' },
+          { zh: '⚔️ Boss 討伐模式與 Shift 曲線光束砲', en: '⚔️ Boss Raid mode & Shift curved laser barrage' },
+          { zh: '結算成績卡與 Early/Late 偏差直方圖', en: 'Result Card & Early/Late offset histogram' },
+          { zh: '非桌面版 / 非 Chrome/Edge 溫和提示列', en: 'Non-desktop / non-Chrome/Edge recommendation banner' }
+        ],
+        beta: [
+          { zh: '12 秒強度曲線（主歌 / 副歌密度起伏）', en: '12s intensity curve (Verse / Chorus pacing)' },
+          { zh: '副歌爆發溫和收斂與 0.45s 雙押冷卻', en: 'Chorus density softening & 0.45s double-note cooldown' },
+          { zh: '能量閘控呼吸休止窗（依難度 0.24s–0.55s）', en: 'Energy-gated breather windows (0.24s–0.55s by tier)' }
+        ],
+        planned: [
+          { zh: '多組頻譜取樣演算法 A/B 測試切換鍵', en: 'Spectrum sampling A/B test selector buttons' },
+          { zh: '收集試玩回饋並微調各難度 densityBias', en: 'Tune per-difficulty densityBias from playtest feedback' },
+          { zh: '決定動態譜面設計層是否轉正為預設開啟', en: 'Decide when to promote Dynamic Chart Layer to default ON' }
+        ]
+      };
+
+      // Available tags: 'feat' | 'tune' | 'fix' | 'ui'
+      const DEVLOG_DATA = [
+        {
+          version: 'v0.5a0117',
+          date: '2026/12/17',
+          status: 'beta',
+          tags: ['tune', 'ui'],
+          expandedByDefault: true,
+          title: {
+            zh: '副歌爆發密度收斂與 0.45s 雙押冷卻調校',
+            en: 'Chorus Burst Density Softening & 0.45s Double-Note Cooldown'
+          },
+          summary: {
+            zh: '針對動態譜面在副歌爆發時拍子過密的問題進行收斂，並加上門檻安全下限；經典（v0.4 原版）邏輯完全未受影響。',
+            en: 'Softened overly dense Chorus Burst sections in the Dynamic Chart Layer with a safety floor; Classic (v0.4) behavior remains completely untouched.'
+          },
+          details: {
+            zh: [
+              'chorusRatioThreshold：1.14 → 1.20（更明確的高潮才觸發爆發）',
+              'chorusThresholdMult：0.78 → 0.88（減少殘響與背景雜訊誤觸）',
+              'chorusMinGapMult：0.82 → 0.94（保留合理音符最小間隔）',
+              '新增 minFloorMult：0.82，防止高難度 densityBias 與副歌倍率雙重疊加爆譜',
+              '新增 chorusDoubleCooldownSec：0.45s，避免高能量段拍拍連發雙押',
+              'doubleRatio 調整：normal 0.88 / hard 0.82 / nightmare 0.76 / hell 0.70'
+            ],
+            en: [
+              'chorusRatioThreshold: 1.14 → 1.20 (stricter peak trigger)',
+              'chorusThresholdMult: 0.78 → 0.88 (reduces false reverb/noise hits)',
+              'chorusMinGapMult: 0.82 → 0.94 (prevents extreme gap compression)',
+              'Added minFloorMult: 0.82 to prevent stacking with high-tier densityBias',
+              'Added chorusDoubleCooldownSec: 0.45s to stop back-to-back forced doubles',
+              'Adjusted doubleRatio: normal 0.88 / hard 0.82 / nightmare 0.76 / hell 0.70'
+            ]
+          }
+        },
+        {
+          version: 'v0.5a0117',
+          date: '2026/12/17',
+          status: 'beta',
+          tags: ['feat', 'ui'],
+          expandedByDefault: false,
+          title: {
+            zh: '新增「🎛️ 譜面設計層（測試取樣中）」與預設經典模式',
+            en: 'Added Toggleable Chart Design Layer (Sampling Beta), Default Classic'
+          },
+          summary: {
+            zh: '於右側控制欄新增兩列式大型切換鍵、`測試取樣中` 標籤與 `?` 雙語懸浮說明；預設維持「經典（v0.4 原版）」，可隨時切換對比動態譜面。',
+            en: 'Added a two-row toggle, Sampling Beta badge, and bilingual ? hover guide above transport controls. Defaults to Classic (v0.4) for instant A/B comparison.'
+          },
+          details: {
+            zh: [
+              '12 秒強度曲線：每 0.10s 取樣長窗口（120 筆）對比 2 秒短窗口，即時顯示「前奏/主歌 / 動態段落 / 副歌爆發 / 呼吸休止」',
+              '能量閘控呼吸休止：累積 26 顆且滿 11.0s 後於能量谷值（或 42 顆強制）暫停生成 0.24s–0.55s',
+              '長按音符權限維持由「⏳ 長按音符」開關控制（預設關閉），開啟後副歌權重 1.45x、主歌 0.55x',
+              '偏好設定儲存於 localStorage（pulse_chart_design_v1）',
+              '配套文件：更新雙語 README.md 與獨立英中 CHANGELOG_v0.5a0117.md'
+            ],
+            en: [
+              '12s intensity curve: samples every 0.10s (120 max) vs 2s short window with live phase badge',
+              'Energy-gated breathers: after 26 notes & 11.0s, pauses 0.24s–0.55s at valleys (forced at 42 notes)',
+              'Hold Notes remain strictly gated by the Hold Notes toggle (default OFF); scaled 1.45x in Chorus / 0.55x in Verse',
+              'Persisted via localStorage key pulse_chart_design_v1',
+              'Docs synced: bilingual README.md and EN/ZH CHANGELOG_v0.5a0117.md'
+            ]
+          }
+        },
+        {
+          version: 'v0.4a1214',
+          date: '2026/12/14',
+          status: 'stable',
+          tags: ['feat', 'fix', 'ui'],
+          expandedByDefault: false,
+          title: {
+            zh: '⚔️ Boss 討伐模式與內建電音 FFT 修復（穩定基準版）',
+            en: '⚔️ Boss Raid Mode & Built-in Synth FFT Fix (Stable Baseline)'
+          },
+          summary: {
+            zh: '新增可切換的頂端浮空賽博 Boss 與 Shift 曲線光束砲齊射，並修復內建電音模式的即時 FFT 頻譜與波形顯示。',
+            en: 'Introduced toggleable holographic cyber Boss Raid with Shift curved laser barrage, and unified live FFT/oscilloscope analysis across Built-in Synth.'
+          },
+          details: {
+            zh: [
+              '統一三種音樂來源的 AnalyserNode 頻譜與時域波形擷取',
+              '三階進化 Boss（LV.1–LV.3），空間軌道自動預留上方空域不遮擋落鍵',
+              '每 25x Combo 充飽能量，按 Shift 射出隨機貝茲曲線電漿光束（避開瀏覽器 Ctrl 快捷鍵）',
+              '擊破加分 +5000，結算卡完整紀錄最終 Boss 等級與擊破數'
+            ],
+            en: [
+              'Unified AnalyserNode FFT & waveform capture across all 3 audio sources',
+              '3-tier evolving cyber Boss (LV.1–LV.3) with reserved sky clearance in Spatial view',
+              '25x Combo fills beam gauge; Shift fires randomized Bezier plasma beams',
+              'BOSS DEFEATED +5000 bonus and final Boss level/defeat tracking in Result Card'
+            ]
+          }
+        },
+        {
+          version: 'v0.37f3dtest',
+          date: '2026/12/13',
+          status: 'released',
+          tags: ['feat', 'ui'],
+          expandedByDefault: false,
+          title: {
+            zh: '雙軌道視角切換測試版（經典 2D / 空間軌道）',
+            en: 'Dual Playfield View Test (Classic 2D / Spatial Highway)'
+          },
+          summary: {
+            zh: '新增平滑 C1 透視曲線與 46% 遠端寬度的 3D 空間軌道視角，保留經典 2D 為預設。',
+            en: 'Added Spatial 3D perspective highway with smooth C1 curve and 46% horizon width while keeping Classic 2D as default.'
+          },
+          details: {
+            zh: [
+              '立體斜角音符、梯形長按光帶與按下微沉發光的 3D 機械鍵帽',
+              '沿軌道透視延伸的擊打閃電特效與兩側對稱頻譜條'
+            ],
+            en: [
+              'Beveled 3D notes, trapezoidal hold ribbons, and mechanical keycaps',
+              'Perspective-aligned lightning arcs and flanking side-wing spectrum bars'
+            ]
+          }
+        },
+        {
+          version: 'v0.37f0136',
+          date: '2026/12/12',
+          status: 'released',
+          tags: ['feat', 'fix', 'ui'],
+          expandedByDefault: false,
+          title: {
+            zh: '視覺沉浸、結算偏差直方圖與 4 拍延遲校準',
+            en: 'Visual Immersion, Offset Histogram & 4-Beat Calibration'
+          },
+          summary: {
+            zh: '加入 FEVER/OVERDRIVE 狀態、示波器背景、專注模式、結算成績卡與 EQ 推桿主題色修復。',
+            en: 'Added FEVER/OVERDRIVE states, oscilloscope backdrop, Focus Mode, Result Card with offset histogram, and themed EQ slider fixes.'
+          },
+          details: {
+            zh: [
+              '25+ / 50+ Combo 啟動星際光流與側邊霓虹光束',
+              '新增 🎬 專注模式（Esc 退出）與無障礙減動態開關',
+              '結算卡含 S+～C 評級、Early/Late 直方圖與 localStorage 最佳紀錄',
+              '新增 🎯 4拍校準精靈、10 ms 同步滑桿與 EQ 自訂記憶槽'
+            ],
+            en: [
+              '25+ / 50+ Combo triggers starfield streaks and pulsing side beams',
+              'Added Focus Mode (Esc to exit) and Reduced Motion accessibility toggle',
+              'Result Card with S+–C grades, Early/Late histogram, and localStorage PB',
+              'Added 4-beat tap calibration wizard, 10 ms sync slider, and custom EQ slot'
+            ]
+          }
+        },
+        {
+          version: 'v0.1 – v0.36',
+          date: 'Early Dev',
+          status: 'released',
+          tags: ['feat', 'ui'],
+          expandedByDefault: false,
+          title: {
+            zh: '初始原型、萬物音訊擷取與街機四欄排版成形',
+            en: 'Core Prototype, Live Audio Capture & 4-Column Arcade Layout'
+          },
+          summary: {
+            zh: '完成 4 鍵／6 鍵核心 엔진、本機音檔與瀏覽器分頁擷取、即時 6 段 EQ 與自動雙語介面。',
+            en: 'Built 4K/6K engine, local & browser tab audio capture, live 6-band EQ, 10 hit SFX presets, and bilingual UI.'
+          },
+          details: {
+            zh: [
+              '支援本機音檔（MP3 / WAV / OGG / M4A，純前端記憶體運算不上傳）與分頁音訊擷取',
+              '18 幀移動平均 + 2 秒動態門檻縮放 + 純人聲過濾模式（300–3,600 Hz）',
+              '四套視覺主題配色、四欄式桌面街機配置與 Konami Code 自動遊玩彩蛋'
+            ],
+            en: [
+              'Client-side local audio (MP3/WAV/OGG/M4A) & browser tab capture',
+              '18-frame moving average, 2s dynamic floor, and Vocal Only (300–3,600 Hz) mode',
+              '4 visual themes, 4-column desktop layout, and Konami Code autoplay Easter egg'
+            ]
+          }
+        }
+      ];
+
+      // Fix minor typo in early prototype zh summary
+      DEVLOG_DATA[DEVLOG_DATA.length - 1].summary.zh =
+        '完成 4 鍵／6 鍵核心引擎、本機音檔與瀏覽器分頁擷取、即時 6 段 EQ 與自動雙語介面。';
+
+      // =========================================================================
+      //  UI Text & Rendering Engine
+      // =========================================================================
+      const I18N = {
+        zh: {
+          backGame: '返回遊戲',
+          pageTitle: 'Pulse Anything Rhythm · <span class="text-cyan-300">開發日誌</span>',
+          pageSubtitle: '任何音樂即時生成譜',
+          langBtn: 'EN',
+          badgeCurrent: '目前版本',
+          labelStable: '穩定基準版：',
+          boardDone: '已完成 · Released',
+          boardBeta: '測試取樣中 · Beta',
+          boardPlan: '規劃中 · Planned',
+          timelineTitle: '版本演進時間軸',
+          searchPlaceholder: '搜尋版本或關鍵字...',
+          filters: { all: '全部', feat: '新功能', tune: '譜面調校', fix: '修復', ui: '介面' },
+          tags: { feat: 'FEAT 新增', tune: 'TUNE 調校', fix: 'FIX 修復', ui: 'UI 介面' },
+          status: { beta: '測試取樣中', stable: '穩定基準版', released: '已發布' },
+          countLabel: n => `共 ${n} 筆紀錄`,
+          empty: '找不到符合條件的開發紀錄。',
+          footerHint: '維護提示：直接編輯檔案頂部的 DEVLOG_DATA 與 ROADMAP_DATA 即可新增紀錄。',
+          toggleDetails: '展開／收合細節'
+        },
+        en: {
+          backGame: 'Back to Game',
+          pageTitle: 'Pulse Anything Rhythm · <span class="text-cyan-300">Devlog</span>',
+          pageSubtitle: 'Instant Beatmaps from Any Audio',
+          langBtn: '繁中',
+          badgeCurrent: 'Current',
+          labelStable: 'Stable Baseline:',
+          boardDone: 'Released',
+          boardBeta: 'Sampling Beta',
+          boardPlan: 'Planned',
+          timelineTitle: 'Version Timeline',
+          searchPlaceholder: 'Search version or keyword...',
+          filters: { all: 'All', feat: 'Features', tune: 'Tuning', fix: 'Fixes', ui: 'UI' },
+          tags: { feat: 'FEAT', tune: 'TUNE', fix: 'FIX', ui: 'UI' },
+          status: { beta: 'Beta', stable: 'Stable', released: 'Released' },
+          countLabel: n => `${n} entries`,
+          empty: 'No devlog entries match your filter.',
+          footerHint: 'Tip: Edit DEVLOG_DATA and ROADMAP_DATA at the top of this file to post updates.',
+          toggleDetails: 'Toggle details'
+        }
+      };
+
+      const TAG_STYLES = {
+        feat: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
+        tune: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/35',
+        fix:  'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        ui:   'bg-amber-500/15 text-amber-300 border-amber-500/35'
+      };
+
+      const STATUS_STYLES = {
+        beta:     'bg-amber-500/15 text-amber-300 border-amber-500/40',
+        stable:   'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        released: 'bg-slate-800/90 text-slate-300 border-slate-600/70'
+      };
+
+      let currentLang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      let activeFilter = 'all';
+      let searchQuery = '';
+
+      function renderBoard() {
+        const map = [
+          ['listDone', 'countDone', ROADMAP_DATA.done, 'text-emerald-400'],
+          ['listBeta', 'countBeta', ROADMAP_DATA.beta, 'text-amber-400'],
+          ['listPlan', 'countPlan', ROADMAP_DATA.planned, 'text-sky-400']
+        ];
+        map.forEach(([listId, countId, items, bulletColor]) => {
+          document.getElementById(countId).textContent = items.length;
+          document.getElementById(listId).innerHTML = items.map(item => `
+            <li class="flex items-start gap-2 leading-relaxed">
+              <span class="${bulletColor} mt-0.5 shrink-0">•</span>
+              <span>${item[currentLang]}</span>
+            </li>
+          `).join('');
+        });
+      }
+
+      function renderFilters() {
+        const t = I18N[currentLang];
+        const group = document.getElementById('filterGroup');
+        group.innerHTML = Object.entries(t.filters).map(([key, label]) => {
+          const active = key === activeFilter;
+          const cls = active
+            ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60 shadow-sm shadow-cyan-500/20'
+            : 'bg-slate-900/80 text-slate-400 border-slate-700/80 hover:text-slate-200 hover:border-slate-500';
+          return `<button type="button" data-filter="${key}" class="text-xs font-bold px-3 py-1 rounded-full border transition ${cls}">${label}</button>`;
+        }).join('');
+
+        group.querySelectorAll('button[data-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter;
+            renderFilters();
+            renderTimeline();
+          });
+        });
+      }
+
+      function renderTimeline() {
+        const t = I18N[currentLang];
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = DEVLOG_DATA.filter(entry => {
+          const matchesTag = activeFilter === 'all' || entry.tags.includes(activeFilter);
+          if (!matchesTag) return false;
+          if (!q) return true;
+          const haystack = [
+            entry.version,
+            entry.date,
+            entry.title.zh,
+            entry.title.en,
+            entry.summary.zh,
+            entry.summary.en,
+            ...(entry.details.zh || []),
+            ...(entry.details.en || [])
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        document.getElementById('timelineCount').textContent = t.countLabel(filtered.length);
+        const container = document.getElementById('timelineContainer');
+        const lineHtml = '<div class="neon-line absolute left-[7px] sm:left-[11px] top-3 bottom-3 w-[2px] rounded-full opacity-70" aria-hidden="true"></div>';
+
+        if (filtered.length === 0) {
+          container.innerHTML = lineHtml + `
+            <div class="glass-panel rounded-2xl p-6 text-center text-xs text-slate-400">
+              ${t.empty}
+            </div>`;
+          return;
+        }
+
+        const cardsHtml = filtered.map((entry, idx) => {
+          const expanded = entry.expandedByDefault ? 'true' : 'false';
+          const dotColor = entry.status === 'beta'
+            ? 'bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.85)]'
+            : entry.status === 'stable'
+              ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]'
+              : 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]';
+          const tagBadges = entry.tags.map(tag =>
+            `<span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded border ${TAG_STYLES[tag] || TAG_STYLES.feat}">${t.tags[tag] || tag}</span>`
+          ).join('');
+          const detailItems = (entry.details[currentLang] || []).map(d =>
+            `<li class="flex items-start gap-2 leading-relaxed"><span class="text-cyan-400 shrink-0">›</span><span>${d}</span></li>`
+          ).join('');
+
+          return `
+            <article class="timeline-card relative glass-panel rounded-2xl p-4 sm:p-5 transition hover:border-cyan-500/40" data-expanded="${expanded}">
+              <span class="absolute -left-[22px] sm:-left-[26px] top-6 w-3 h-3 rounded-full ring-4 ring-[#050814] ${dotColor}" aria-hidden="true"></span>
+              <button type="button" class="toggle-btn w-full text-left flex flex-col gap-2" aria-label="${t.toggleDetails}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono-num text-sm font-extrabold text-white">${entry.version}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_STYLES[entry.status] || STATUS_STYLES.released}">${t.status[entry.status] || entry.status}</span>
+                    ${tagBadges}
+                  </div>
+                  <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <span class="font-mono-num">${entry.date}</span>
+                    <svg class="chevron-icon w-4 h-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-100">${entry.title[currentLang]}</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${entry.summary[currentLang]}</p>
+              </button>
+              <div class="detail-body hidden mt-3 pt-3 border-t border-slate-800/80">
+                <ul class="space-y-1.5 text-xs text-slate-300 font-mono-num sm:font-sans">
+                  ${detailItems}
+                </ul>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.innerHTML = lineHtml + cardsHtml;
+        container.querySelectorAll('.timeline-card .toggle-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.timeline-card');
+            card.dataset.expanded = card.dataset.expanded === 'true' ? 'false' : 'true';
+          });
+        });
+      }
+
+      function applyLanguage() {
+        const t = I18N[currentLang];
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : 'en';
+        document.getElementById('navBackGame').textContent = t.backGame;
+        document.getElementById('pageTitle').innerHTML = t.pageTitle;
+        document.getElementById('pageSubtitle').textContent = t.pageSubtitle;
+        document.getElementById('btnLangToggle').textContent = t.langBtn;
+        document.getElementById('badgeCurrent').textContent = t.badgeCurrent;
+        document.getElementById('summaryVersion').textContent = SITE_META.currentVersion;
+        document.getElementById('summaryDate').textContent = SITE_META.lastUpdated;
+        document.getElementById('summaryFocus').textContent = SITE_META.focus[currentLang];
+        document.getElementById('labelStable').textContent = t.labelStable;
+        document.getElementById('summaryStable').textContent = SITE_META.stableBaseline;
+        document.getElementById('labelBetaStatus').textContent = SITE_META.betaStatus[currentLang];
+        document.getElementById('boardTitleDone').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>${t.boardDone}`;
+        document.getElementById('boardTitleBeta').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>${t.boardBeta}`;
+        document.getElementById('boardTitlePlan').innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span>${t.boardPlan}`;
+        document.getElementById('timelineTitle').textContent = t.timelineTitle;
+        document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+        document.getElementById('footerHint').textContent = t.footerHint;
+        renderBoard();
+        renderFilters();
+        renderTimeline();
+      }
+
+      document.getElementById('btnLangToggle').addEventListener('click', () => {
+        currentLang = currentLang === 'zh' ? 'en' : 'zh';
+        applyLanguage();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        searchQuery = e.target.value || '';
+        renderTimeline();
+      });
+
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
