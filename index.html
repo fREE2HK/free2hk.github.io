@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Anything Rhythm v0.5a0117 — 萬物皆可擷取節奏</title>
+  <title>Pulse Anything Rhythm v0.6a0225 — 萬物皆可擷取節奏</title>
   <meta name="description" content="萬物皆可擷取節奏 — 支援內建電音、本機音樂檔與瀏覽器分頁音訊擷取的 4 鍵／6 鍵節奏遊戲，內建即時動態 FFT 頻譜分析與實時 6 段 Web Audio EQ。" />
   <meta name="theme-color" content="#070913" />
   <link rel="canonical" href="https://free2hk.github.io/" />
@@ -136,7 +136,7 @@
               </a>
             </h1>
             <span id="appVersionBadge" title="請輸入 KONAMI CODE" class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 cursor-help">
-              v0.5a0117
+              v0.6a0225
             </span>
             <a id="learnMoreLink" href="https://github.com/fREE2HK/free2hk.github.io/blob/main/readme.md" target="_blank" rel="noopener noreferrer" class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
               說明 (Learn more)
@@ -252,7 +252,7 @@
           </label>
           <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
           <p id="fileHintText" class="text-[11px] text-slate-400 leading-relaxed">
-            系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。
+            系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。所有檔案不會上傳，只供本機運算。
           </p>
         </div>
 
@@ -727,8 +727,8 @@
                 ?
                 <span id="tooltipChartDesign" class="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus:opacity-100 group-focus:visible transition-opacity duration-150 absolute bottom-full left-0 mb-2 w-72 sm:w-80 p-3 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl text-left text-[11px] font-normal text-slate-200 leading-relaxed z-50">
                   <span class="block font-bold text-cyan-300 mb-1">譜面設計層（開啟時）</span>
-                  • <b>段落起伏</b>：依 12 秒能量曲線區分主歌與副歌，動態調整音符密度<br>
-                  • <b>呼吸休止</b>：連續密集段落後，於能量谷值自動留出短暫喘息空檔<br>
+                  • <b>即時能量狀態</b>：依 12 秒能量曲線切換「取樣緩衝／動態段落／峰值觸發」，動態微調音符密度<br>
+                  • <b>間隔冷卻</b>：連續密集觸發後，於能量谷值自動留出短暫留白空檔<br>
                   • <b>難度分層</b>：依難度調整單雙押與花樣變化（長按仍由「長按音符」開關控制）<br>
                   <span class="block mt-1 text-amber-300/90">⚠ 「動態譜面」目前仍在測試取樣中，歡迎隨時切回「經典（v0.4 原版）」對比體感。</span>
                   <span class="block mt-0.5 text-slate-400">（僅套用於本機音檔與瀏覽器分頁音訊）</span>
@@ -766,9 +766,9 @@
         <div>
           遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.5a0117</span>
+          <span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.6a0225</span>
           <span class="mx-1.5 text-slate-600">|</span>
-          <span class="font-mono-num text-slate-400">2026/12/17</span>
+          <span class="font-mono-num text-slate-400">2026/12/23</span>
         </div>
         <div class="text-slate-500">
           此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。
@@ -815,7 +815,7 @@
   <script>
     (() => {
       // --- 可自訂版本號 ---
-      const APP_VERSION = 'v0.5a0117';
+      const APP_VERSION = 'v0.6a0225';
 
       // --- 4-Key & 6-Key Lane Definitions ---
       const LANE_PRESETS = {
@@ -1520,7 +1520,11 @@
 
 
 
+      let currentAlertBi = null;
+      let currentStatusBi = { zh: '內建電音就緒', en: 'Synth Ready', active: false };
+
       function showAlert(msg, type = 'info') {
+        currentAlertBi = null;
         alertBox.textContent = msg;
         alertBox.classList.remove('hidden', 'bg-rose-950/70', 'border-rose-500/40', 'text-rose-200', 'bg-cyan-950/70', 'border-cyan-500/40', 'text-cyan-200', 'bg-amber-950/70', 'border-amber-500/40', 'text-amber-200');
         if (type === 'error') {
@@ -1532,12 +1536,27 @@
         }
       }
 
+      function showAlertBi(zhMsg, enMsg, type = 'info') {
+        showAlert(currentLang === 'en' ? enMsg : zhMsg, type);
+        currentAlertBi = { zh: zhMsg, en: enMsg, type };
+      }
+
       function hideAlert() {
+        currentAlertBi = null;
         alertBox.classList.add('hidden');
       }
 
       function setStatusBadge(text, active = false) {
+        currentStatusBi = null;
         sourceStatusBadge.textContent = text;
+        sourceStatusBadge.className = active
+          ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      function setStatusBadgeBi(zhText, enText, active = false) {
+        currentStatusBi = { zh: zhText, en: enText, active };
+        sourceStatusBadge.textContent = currentLang === 'en' ? enText : zhText;
         sourceStatusBadge.className = active
           ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
           : 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
@@ -2050,13 +2069,13 @@
         longWindowMaxSamples: 120,
         minLongSamplesForCurve: 15,
         verseRatioThreshold: 0.88,
-        chorusRatioThreshold: 1.20,
+        chorusRatioThreshold: 1.24,
         verseThresholdMult: 1.28,
-        chorusThresholdMult: 0.88,
+        chorusThresholdMult: 0.95,
         verseMinGapMult: 1.22,
-        chorusMinGapMult: 0.94,
-        minFloorMult: 0.82,
-        chorusDoubleCooldownSec: 0.45,
+        chorusMinGapMult: 1.00,
+        minFloorMult: 0.90,
+        chorusDoubleCooldownSec: 0.85,
         curveLerpAlpha: 0.08,
         // Task 2: Energy-Gated Breather (Rest window after sustained density)
         breatherMinNotes: 26,
@@ -2073,10 +2092,10 @@
         // Task 3 & 4: Pattern Variation & Difficulty Layering
         difficultyProfiles: {
           easy:      { densityBias: 1.12, doubleRatio: 0.0,  holdBias: 0.55 },
-          normal:    { densityBias: 1.00, doubleRatio: 0.88, holdBias: 1.00 },
-          hard:      { densityBias: 0.92, doubleRatio: 0.82, holdBias: 1.15 },
-          nightmare: { densityBias: 0.86, doubleRatio: 0.76, holdBias: 1.25 },
-          hell:      { densityBias: 0.82, doubleRatio: 0.70, holdBias: 1.35 }
+          normal:    { densityBias: 1.00, doubleRatio: 0.96, holdBias: 1.00 },
+          hard:      { densityBias: 0.92, doubleRatio: 0.90, holdBias: 1.15 },
+          nightmare: { densityBias: 0.86, doubleRatio: 0.84, holdBias: 1.25 },
+          hell:      { densityBias: 0.82, doubleRatio: 0.78, holdBias: 1.35 }
         }
       };
 
@@ -2128,17 +2147,24 @@
         if (designState.lastBadgeKey === keyWithLang) return;
         designState.lastBadgeKey = keyWithLang;
         const labels = {
-          zh: { classic: '經典原版', verse: '前奏/主歌', normal: '動態段落', chorus: '副歌爆發', breather: '呼吸休止' },
-          en: { classic: 'Classic', verse: 'Verse', normal: 'Dynamic', chorus: 'Chorus+', breather: 'Breather' }
+          zh: { classic: '經典原版', verse: '取樣緩衝', normal: '動態段落', chorus: '峰值觸發', breather: '間隔冷卻' },
+          en: { classic: 'Classic', verse: 'Low Energy', normal: 'Dynamic', chorus: 'Peak', breather: 'Cooldown' }
         };
         const clsMap = {
-          classic: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 shrink-0',
-          verse: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 shrink-0',
-          normal: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 shrink-0',
-          chorus: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/50 shrink-0',
-          breather: 'font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0'
+          classic: 'inline-flex items-center gap-1 font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 shrink-0',
+          verse: 'inline-flex items-center gap-1 font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 shrink-0',
+          normal: 'inline-flex items-center gap-1 font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 shrink-0',
+          chorus: 'inline-flex items-center gap-1 font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/50 shadow-sm shadow-fuchsia-500/25 shrink-0',
+          breather: 'inline-flex items-center gap-1 font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 shadow-sm shadow-amber-500/20 shrink-0'
         };
-        badge.textContent = labels[lang][key] || labels[lang].normal;
+        const labelText = (labels[lang] && labels[lang][key]) || labels.zh.normal;
+        if (key === 'chorus') {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-fuchsia-400 animate-pulse shrink-0"></span>${labelText}`;
+        } else if (key === 'breather') {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>${labelText}`;
+        } else {
+          badge.textContent = labelText;
+        }
         badge.className = clsMap[key] || clsMap.normal;
       }
 
@@ -3624,19 +3650,19 @@
           panelDemo.classList.remove('hidden');
           const track = DEMO_TRACKS[parseInt(demoSelect.value, 10) || 0];
           bpmDisplay.textContent = track.bpm + ' BPM';
-          setStatusBadge(currentLang === 'en' ? 'Synth Ready' : '內建電音就緒');
+          setStatusBadgeBi('內建電音就緒', 'Synth Ready');
           setMainVolume(0.4);
         } else if (mode === 'file') {
           tabFile.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
           panelFile.classList.remove('hidden');
-          bpmDisplay.textContent = 'LIVE 分析';
-          setStatusBadge(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded);
+          bpmDisplay.textContent = currentLang === 'en' ? 'LIVE FFT' : 'LIVE 分析';
+          setStatusBadgeBi(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded ? 'File Loaded' : 'Awaiting File', hasFileLoaded);
           setMainVolume(0.4);
         } else {
           tabBrowser.className = 'source-tab py-1.5 px-2 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition';
           panelBrowser.classList.remove('hidden');
-          bpmDisplay.textContent = 'TAB 擷取';
-          setStatusBadge(tabStream ? '分頁音訊已連線' : '等待分頁授權', Boolean(tabStream));
+          bpmDisplay.textContent = currentLang === 'en' ? 'TAB CAPTURE' : 'TAB 擷取';
+          setStatusBadgeBi(tabStream ? '分頁音訊已連線' : '等待分頁授權', tabStream ? 'Tab Audio Connected' : 'Awaiting Tab Access', Boolean(tabStream));
           setMainVolume(0);
         }
         updateCapturedHeader();
@@ -3667,14 +3693,14 @@
         localAudioEl.src = fileObjectUrl;
         hasFileLoaded = true;
         fileNameLabel.textContent = file.name;
-        setStatusBadge('音樂檔已載入', true);
+        setStatusBadgeBi('音樂檔已載入', 'File Loaded', true);
         updateCapturedHeader();
       });
 
       btnCaptureTab.addEventListener('click', async () => {
         hideAlert();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          showAlert('目前瀏覽器不支援分頁音訊擷取，請使用 Windows 版 Chrome / Edge 或改用「本機音樂檔」。', 'error');
+          showAlertBi('目前瀏覽器不支援分頁音訊擷取，請使用 Windows / macOS 版 Chrome 或 Edge，或改用「本機音樂檔」。', 'Tab audio capture is not supported in this browser. Please use desktop Chrome/Edge or switch to Local Audio File.', 'error');
           return;
         }
         try {
@@ -3694,7 +3720,7 @@
           const audioTracks = stream.getAudioTracks();
           if (audioTracks.length === 0) {
             stream.getTracks().forEach(t => t.stop());
-            showAlert('未偵測到音訊軌！請在彈出視窗中務必勾選「分享分頁音訊」。', 'warn');
+            showAlertBi('未偵測到音訊軌！請在彈出視窗中務必勾選「分享分頁音訊」。', 'No audio track detected! Please make sure to check "Share tab audio" in the popup dialog.', 'warn');
             return;
           }
 
@@ -3725,16 +3751,16 @@
 
           audioTracks[0].addEventListener('ended', () => {
             tabTrackTitle = '';
-            setStatusBadge('分頁分享已結束');
+            setStatusBadgeBi('分頁分享已結束', 'Tab Share Ended');
             updateCapturedHeader();
             if (isPlaying && sourceMode === 'browser') stopGame();
           });
 
-          setStatusBadge('分頁音訊已連線', true);
+          setStatusBadgeBi('分頁音訊已連線', 'Tab Audio Connected', true);
           updateCapturedHeader();
-          showAlert(`已成功連接分頁音訊（${tabTrackTitle}）！按下「開始遊戲」即可同步打拍子。`, 'info');
+          showAlertBi(`已成功連接分頁音訊（${tabTrackTitle}）！按下「開始遊戲」即可同步打拍子。`, `Connected to tab audio (${tabTrackTitle})! Click "Start" to play along.`, 'info');
         } catch (err) {
-          showAlert('無法擷取分頁音訊（可能已取消授權或預覽環境限制）。若要擷取其他分頁音樂，可將此 HTML 存到本機並用 Chrome / Edge 開啟，或改用「本機音樂檔」。', 'warn');
+          showAlertBi('無法擷取分頁音訊（可能已取消授權或預覽環境限制）。若要擷取其他分頁音樂，可將此 HTML 存到本機並用 Chrome / Edge 開啟，或改用「本機音樂檔」。', 'Unable to capture tab audio (permission canceled or preview restriction). Open this HTML in desktop Chrome/Edge, or use Local Audio File.', 'warn');
         }
       });
 
@@ -3744,11 +3770,11 @@
         ensureAudioContext();
 
         if (sourceMode === 'file' && !hasFileLoaded) {
-          showAlert('請先選擇一個本機音樂檔案（MP3 / WAV / OGG / M4A）。', 'warn');
+          showAlertBi('請先選擇一個本機音樂檔案（MP3 / WAV / OGG / M4A）。', 'Please select a local audio file first (MP3 / WAV / OGG / M4A).', 'warn');
           return;
         }
         if (sourceMode === 'browser' && !tabStream) {
-          showAlert('請先點擊「擷取瀏覽器分頁音訊」並選擇要同步的音樂分頁。', 'warn');
+          showAlertBi('請先點擊「擷取瀏覽器分頁音訊」並選擇要同步的音樂分頁。', 'Please click "Capture Browser Tab Audio" first and choose a tab to sync.', 'warn');
           return;
         }
 
@@ -3757,7 +3783,7 @@
           btnStart.textContent = I18N[currentLang].resume;
           if (sourceMode === 'file') localAudioEl.pause();
           if (rafId) cancelAnimationFrame(rafId);
-          setStatusBadge('已暫停');
+          setStatusBadgeBi('已暫停', 'Paused');
           return;
         }
 
@@ -3766,7 +3792,7 @@
           lastFramePerf = performance.now();
           btnStart.textContent = I18N[currentLang].pause;
           if (sourceMode === 'file') localAudioEl.play().catch(() => {});
-          setStatusBadge('遊戲進行中', true);
+          setStatusBadgeBi('遊戲進行中', 'Playing', true);
           rafId = requestAnimationFrame(drawFrame);
           return;
         }
@@ -3778,7 +3804,7 @@
         idleOverlay.classList.add('hidden');
         document.getElementById('resultOverlay').classList.add('hidden');
         btnStart.textContent = I18N[currentLang].pause;
-        setStatusBadge('遊戲進行中', true);
+        setStatusBadgeBi('遊戲進行中', 'Playing', true);
 
         if (sourceMode === 'demo') {
           startDemoSequencer();
@@ -3794,7 +3820,7 @@
           updateDelayTime();
           localAudioEl.currentTime = 0;
           localAudioEl.play().catch(() => {
-            showAlert('無法播放此音訊檔案，請確認格式是否為瀏覽器支援的音樂檔。', 'error');
+            showAlertBi('無法播放此音訊檔案，請確認格式是否為瀏覽器支援的音樂檔。', 'Unable to play this audio file. Please verify the format is supported by your browser.', 'error');
             stopGame();
           });
         } else if (sourceMode === 'browser') {
@@ -3822,9 +3848,9 @@
         }
         btnStart.textContent = I18N[currentLang].start;
         idleOverlay.classList.remove('hidden');
-        if (sourceMode === 'demo') setStatusBadge('內建電音就緒');
-        else if (sourceMode === 'file') setStatusBadge(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded);
-        else setStatusBadge(tabStream ? '分頁音訊已連線' : '等待分頁授權', Boolean(tabStream));
+        if (sourceMode === 'demo') setStatusBadgeBi('內建電音就緒', 'Synth Ready');
+        else if (sourceMode === 'file') setStatusBadgeBi(hasFileLoaded ? '音樂檔已載入' : '等待選擇檔案', hasFileLoaded ? 'File Loaded' : 'Awaiting File', hasFileLoaded);
+        else setStatusBadgeBi(tabStream ? '分頁音訊已連線' : '等待分頁授權', tabStream ? 'Tab Audio Connected' : 'Awaiting Tab Access', Boolean(tabStream));
         notes = [];
         drawFrame();
       }
@@ -3858,7 +3884,7 @@
         if (shouldShowBrowserResult && snap) {
           showResultCard(snap);
         } else if (shouldWhisper) {
-          showAlert('手速跟不上嗎？試著在開始前輸入 KONAMI CODE...', 'info');
+          showAlertBi('手速跟不上嗎？試著在開始前輸入 KONAMI CODE...', 'Too fast to keep up? Try entering the KONAMI CODE before starting...', 'info');
         }
       });
 
@@ -3910,7 +3936,7 @@
         btn.addEventListener('click', () => {
           const nextCount = parseInt(btn.dataset.keys, 10);
           if (nextCount === 4 && currentDifficulty === 'hell') {
-            showAlert('「地獄 最變態」難度限定只能在 6 鍵模式下進行；如欲切回 4 鍵，請先選擇其他難度。', 'warn');
+            showAlertBi('「地獄 最變態」難度限定只能在 6 鍵模式下進行；如欲切回 4 鍵，請先選擇其他難度。', 'Hell difficulty is exclusive to 6-Key mode. Please switch difficulty before returning to 4-Key.', 'warn');
             return;
           }
           hideAlert();
@@ -3964,7 +3990,7 @@
             btn.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-extrabold bg-rose-600/35 text-rose-200 border-2 border-rose-500 shadow-lg shadow-rose-500/30 transition';
             if (laneCount !== 6) {
               setKeyMode(6);
-              showAlert('「地獄 最變態」難度限定 6 鍵模式，已自動為您切換為 6 鍵（S D F J K L）。', 'info');
+              showAlertBi('「地獄 最變態」難度限定 6 鍵模式，已自動為您切換為 6 鍵（S D F J K L）。', 'Hell difficulty requires 6-Key mode. Automatically switched to 6-Key (S D F J K L).', 'info');
             }
           } else if (d === 'nightmare') {
             btn.className = 'diff-btn py-2.5 px-1 rounded-xl text-xs leading-tight font-bold bg-amber-500/25 text-amber-200 border border-amber-400 shadow-md shadow-amber-500/20 transition';
@@ -4123,9 +4149,9 @@
               updateAutoplayUI();
               drawFrame();
               if (autoplayMode) {
-                showAlert('已啟動自動遊玩模式 (Autoplay Mode)！按下「開始遊戲」後網頁將自動精準打擊拍子。', 'info');
+                showAlertBi('已啟動自動遊玩模式 (Autoplay Mode)！按下「開始遊戲」後網頁將自動精準打擊拍子。', 'Autoplay Mode enabled! Click "Start" and notes will be hit automatically.', 'info');
               } else {
-                showAlert('已關閉自動遊玩模式 (Autoplay Mode)，恢復手動遊玩。', 'info');
+                showAlertBi('已關閉自動遊玩模式 (Autoplay Mode)，恢復手動遊玩。', 'Autoplay Mode disabled. Manual play restored.', 'info');
               }
             }
           } else {
@@ -4254,7 +4280,7 @@
             btnCopyLink.textContent = '已複製 ✓';
             setTimeout(() => { btnCopyLink.textContent = '複製連結'; }, 2000);
           } else {
-            showAlert(`請手動複製連結：${SHARE_URL}`, 'info');
+            showAlertBi(`請手動複製連結：${SHARE_URL}`, `Please copy the link manually: ${SHARE_URL}`, 'info');
           }
         });
       }
@@ -4262,7 +4288,7 @@
       if (btnShareIg) {
         btnShareIg.addEventListener('click', async () => {
           await copyTextWithFallback(SHARE_URL);
-          showAlert('已複製遊戲連結！請開啟 Instagram 限時動態或貼文貼上分享：https://free2hk.github.io/', 'info');
+          showAlertBi('已複製遊戲連結！請開啟 Instagram 限時動態或貼文貼上分享：https://free2hk.github.io/', 'Game link copied! Paste it into your Instagram Story or post: https://free2hk.github.io/', 'info');
           window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
         });
       }
@@ -4728,7 +4754,7 @@
           demoHint: '無需上傳檔案或授權，按下開始即可直接試玩節拍同步。',
           filePick: '點擊選擇 MP3 / WAV / OGG / M4A',
           noFile: '尚未選擇檔案',
-          fileHint: '系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。',
+          fileHint: '系統會即時分析音訊頻譜能量，依所選軌道數自動產生對應的節奏音符。所有檔案不會上傳，只供本機運算。',
           captureBtn: '擷取瀏覽器分頁音訊<br><span class="text-[11px] font-medium text-indigo-100/90">（YouTube / Spotify 等）</span>',
           browserGuide: '<p class="font-semibold text-cyan-300">使用方式（建議在 Windows Chrome / Edge 開啟）：</p><p>1. 在另一個瀏覽器分頁播放想玩的音樂。</p><p>2. 點擊上方按鈕，選擇該分頁並勾選「分享分頁音訊」。</p><p class="text-amber-300/90">註：Chrome／Edge 基於跨分頁隱私限制，通常僅會回傳「Tab audio」而隱藏實際歌名；如需在上方顯示歌名，可點擊標題旁的「設定曲名」自行輸入。</p>',
           titleThemes: '視覺主題配色',
@@ -4806,7 +4832,7 @@
           stop: '⏹ 停止/重置',
           stopBrowser: '⏹ 停止/結算',
           tooltipMainVol: '預設主音量為 0%（建議在「瀏覽器分頁」時使用，避免與原分頁聲音重疊），如在「內建電音」或「本機音樂檔」使用則會自動設為 40%，亦可自行調較。',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.5a0117</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/17</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>遊戲框架構思：<span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.6a0225</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/23</span></div><div class="text-slate-500">此遊戲呈現效果及HTML程式碼均由AI製作，純粹自娛並不能作為商業用途。</div></div><div>歡迎任何人自行修改、複製或發布此 HTML 遊戲，同時請保留原遊戲框架構思者名稱（<span class="text-cyan-300 font-semibold">fREE2HK</span>）。</div></div>'
         },
         en: {
           learnMore: 'Learn More',
@@ -4828,7 +4854,7 @@
           demoHint: 'No file upload or permission needed. Press Start to play immediately.',
           filePick: 'Click to select MP3 / WAV / OGG / M4A',
           noFile: 'No file selected',
-          fileHint: 'Real-time FFT analysis automatically generates notes synced to your audio.',
+          fileHint: 'Real-time FFT analysis automatically generates notes synced to your audio. Files are never uploaded; all processing runs locally.',
           captureBtn: 'Capture Browser Tab Audio<br><span class="text-[11px] font-medium text-indigo-100/90">(YouTube / Spotify, etc.)</span>',
           browserGuide: '<p class="font-semibold text-cyan-300">How to use (Best in desktop Chrome / Edge):</p><p>1. Play music in another browser tab.</p><p>2. Click above, pick that tab, and check "Share tab audio".</p><p class="text-amber-300/90">Note: Chrome/Edge hides actual song titles for privacy and returns "Tab audio". Use "Set Name" above to customize the title.</p>',
           titleThemes: 'Visual Theme',
@@ -4906,7 +4932,7 @@
           stop: '⏹ Stop / Reset',
           stopBrowser: '⏹ Stop / Finish',
           tooltipMainVol: 'Default Main Volume is 0% for Browser Tab mode (avoids double audio). Automatically sets to 40% for Built-in Synth and Local Audio.',
-          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.5a0117</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/17</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
+          footerHtml: '<div class="max-w-[1680px] mx-auto px-10 sm:px-16 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-slate-400"><div class="space-y-0.5"><div>Game Concept: <span class="font-bold text-cyan-300">fREE2HK</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-300">Pulse Anything Rhythm v0.6a0225</span><span class="mx-1.5 text-slate-600">|</span><span class="font-mono-num text-slate-400">2026/12/23</span></div><div class="text-slate-500">Visuals &amp; HTML code created by AI for personal entertainment only; non-commercial use.</div></div><div>Feel free to modify, copy, or redistribute this HTML game while crediting the original creator (<span class="text-cyan-300 font-semibold">fREE2HK</span>).</div></div>'
         }
       };
 
@@ -5050,12 +5076,12 @@
         document.getElementById('appFooter').innerHTML = t.footerHtml;
 
         if (currentLang === 'en') {
-          document.getElementById('tooltipChartDesign').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Chart Design Layer (When On)</span>• <b>Dynamic Pacing</b>: Tracks 12s energy curves to shape Verse vs. Chorus density<br>• <b>Smart Breathers</b>: Inserts brief rest windows at energy valleys after dense runs<br>• <b>Difficulty Layering</b>: Scales double-notes and patterns by tier (Holds still follow the Hold Notes toggle)<br><span class="block mt-1 text-amber-300/90">⚠ Dynamic Chart is currently in sampling beta—feel free to toggle "Classic (v0.4)" anytime to compare.</span><span class="block mt-0.5 text-slate-400">(Local Audio &amp; Tab modes only)</span>';
+          document.getElementById('tooltipChartDesign').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Chart Design Layer (When On)</span>• <b>Live Energy State</b>: Tracks 12s energy curves across Low Energy, Dynamic, and Peak states to pace note density<br>• <b>Cooldown</b>: Inserts brief rest gaps at energy valleys after sustained dense runs<br>• <b>Difficulty Layering</b>: Scales double-notes and patterns by tier (Holds still follow the Hold Notes toggle)<br><span class="block mt-1 text-amber-300/90">⚠ Dynamic Chart is currently in sampling beta—feel free to toggle "Classic (v0.4)" anytime to compare.</span><span class="block mt-0.5 text-slate-400">(Local Audio &amp; Tab modes only)</span>';
           document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Live FFT Spectrum &amp; EQ Guide</span>• <b>Real-Time FFT</b>: Analyzes live audio energy (1024-pt FFT) and dominant peak Hz, automatically adapting band legends to your active 4/6-Key &amp; Full/Vocal mode.<br>• <b>Live Band EQ (-12dB to +12dB)</b>: Routed before beat detection so adjusting sliders <b>shapes both audio playback and note density</b> (double-click a slider to reset to 0dB).<br>• <b>Quick Presets</b>: Switch between <code>Flat</code>, <code>Bass+</code>, <code>Vocal+</code>, and <code>EDM</code> anytime.';
           document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">Full Band Detection</span>Analyzes an <b>18-frame</b> moving average with a <b>2s</b> adaptive floor (0.45x–1.20x) and lane balancing:<br>• <b>4-Key</b>: D (20–140Hz), F (140–500Hz), J (500–2000Hz), K (2000–7500Hz)<br>• <b>6-Key</b>: S (20–100Hz), D (100–250Hz), F (250–650Hz), J (650–1800Hz), K (1800–4200Hz), L (4200–8500Hz)<br>• <b>Difficulty (Cooldown / Min-Gap / Max / Fill)</b>:<br>Easy 0.34s·0.18s (1·0.85s) / Normal 0.22s·0.11s (2·0.55s) / Hard 0.14s·0.075s (2·0.36s) / <span class="text-amber-300">Nightmare 0.10s·0.055s (3·0.24s)</span> / <span class="text-rose-400">Hell 0.08s·0.04s (4·0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">Vocal Only Detection (300–3,600 Hz)</span>Filters out sub-bass kicks and cymbals, analyzing <b>18-frame</b> vocal peaks with adaptive floor, lane balancing &amp; sparse fill:<br>• <b>4-Key</b>: D Low Vocal (300–650Hz), F Lead Mid (650–1200Hz), J High Vocal (1200–2200Hz), K Air/Consonants (2200–3600Hz)<br>• <b>6-Key</b>: S (280–520Hz), D (520–850Hz), F (850–1300Hz), J (1300–1900Hz), K (1900–2700Hz), L (2700–3600Hz)<br>(Built-in Synth mode switches to melody-driven notes)';
         } else {
-          document.getElementById('tooltipChartDesign').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">譜面設計層（開啟時）</span>• <b>段落起伏</b>：依 12 秒能量曲線區分主歌與副歌，動態調整音符密度<br>• <b>呼吸休止</b>：連續密集段落後，於能量谷值自動留出短暫喘息空檔<br>• <b>難度分層</b>：依難度調整單雙押與花樣變化（長按仍由「長按音符」開關控制）<br><span class="block mt-1 text-amber-300/90">⚠ 「動態譜面」目前仍在測試取樣中，歡迎隨時切回「經典（v0.4 原版）」對比體感。</span><span class="block mt-0.5 text-slate-400">（僅套用於本機音檔與瀏覽器分頁音訊）</span>';
+          document.getElementById('tooltipChartDesign').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">譜面設計層（開啟時）</span>• <b>即時能量狀態</b>：依 12 秒能量曲線切換「取樣緩衝／動態段落／峰值觸發」，動態微調音符密度<br>• <b>間隔冷卻</b>：連續密集觸發後，於能量谷值自動留出短暫留白空檔<br>• <b>難度分層</b>：依難度調整單雙押與花樣變化（長按仍由「長按音符」開關控制）<br><span class="block mt-1 text-amber-300/90">⚠ 「動態譜面」目前仍在測試取樣中，歡迎隨時切回「經典（v0.4 原版）」對比體感。</span><span class="block mt-0.5 text-slate-400">（僅套用於本機音檔與瀏覽器分頁音訊）</span>';
           document.getElementById('tooltipFftCard').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">即時動態 FFT 頻譜與 EQ 說明</span>• <b>即時頻譜分析</b>：透過 1024 點 FFT 即時顯示目前播放音樂的能量分佈與峰值 Hz，並依 4／6 鍵與全頻段／純人聲自動切換對應頻段說明。<br>• <b>即時 EQ 微調（-12dB ～ +12dB）</b>：濾波器串接於節拍偵測器之前，調整推桿會<b>同步改變聽感與對應軌道落鍵密度</b>（雙擊推桿可單獨歸零）。<br>• <b>一鍵預設</b>：提供 <code>Flat</code>（原音）、<code>Bass+</code>（強化低頻）、<code>Vocal+</code>（突出人聲）與 <code>EDM</code>（派對強化）。';
           document.getElementById('tooltipFullBand').innerHTML = '<span class="block font-bold text-cyan-300 mb-1">全頻段取樣與判定機制</span>即時分析 <b>18 幀</b>移動平均能量，並依近 <b>2 秒</b>整體音量自動縮放門檻（0.45x–1.20x），搭配軌道負載平衡避免單鍵連發：<br>• <b>4 鍵</b>：D (20–140Hz)、F (140–500Hz)、J (500–2000Hz)、K (2000–7500Hz)<br>• <b>6 鍵</b>：S (20–100Hz)、D (100–250Hz)、F (250–650Hz)、J (650–1800Hz)、K (1800–4200Hz)、L (4200–8500Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span>';
           document.getElementById('tooltipVocalOnly').innerHTML = '<span class="block font-bold text-fuchsia-300 mb-1">純人聲頻譜取樣機制（300–3,600 Hz）</span>過濾低頻大鼓與高頻鈸聲，僅針對人聲頻率進行 <b>18 幀</b>突波分析、動態門檻自適應、軌道均衡與稀疏補拍：<br>• <b>4 鍵</b>：D 低音人聲 (300–650Hz)、F 主唱中頻 (650–1200Hz)、J 高音人聲 (1200–2200Hz)、K 咬字氣音 (2200–3600Hz)<br>• <b>6 鍵</b>：S (280–520Hz)、D (520–850Hz)、F (850–1300Hz)、J (1300–1900Hz)、K (1900–2700Hz)、L (2700–3600Hz)<br>• <b>難度（冷卻／全域間隔／上限／補拍）</b>：<br>Easy 0.34s·0.18s (1顆·補0.85s)／Normal 0.22s·0.11s (2顆·補0.55s)／Hard 0.14s·0.075s (2顆·補0.36s)／<span class="text-amber-300">惡夢 0.10s·0.055s (3顆·補0.24s)</span>／<span class="text-rose-400">地獄 0.08s·0.04s (4顆·補0.16s)</span><br>（內建電音模式會同步切換為僅依主旋律音高落鍵）';
@@ -5064,6 +5090,17 @@
         renderLaneButtons();
         updateHud();
         updateCapturedHeader();
+        if (currentAlertBi && !alertBox.classList.contains('hidden')) {
+          alertBox.textContent = currentLang === 'en' ? currentAlertBi.en : currentAlertBi.zh;
+        }
+        if (currentStatusBi) {
+          sourceStatusBadge.textContent = currentLang === 'en' ? currentStatusBi.en : currentStatusBi.zh;
+        }
+        if (sourceMode === 'file') {
+          bpmDisplay.textContent = currentLang === 'en' ? 'LIVE FFT' : 'LIVE 分析';
+        } else if (sourceMode === 'browser') {
+          bpmDisplay.textContent = currentLang === 'en' ? 'TAB CAPTURE' : 'TAB 擷取';
+        }
       }
 
       document.getElementById('btnLangToggle').addEventListener('click', () => {
@@ -5493,7 +5530,7 @@
         renderFftBandLegend();
         updateHud();
         updateCapturedHeader();
-        setStatusBadge(currentLang === 'en' ? 'Synth Ready' : '內建電音就緒');
+        setStatusBadgeBi('內建電音就緒', 'Synth Ready');
       };
     })();
   </script>
