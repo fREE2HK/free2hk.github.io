@@ -2,15 +2,15 @@
 
 > **Anything Can Drive the Beat** —— A pure front-end, browser-audio-driven 4-key / 6-key rhythm game featuring a toggleable **Dynamic Chart Design Layer (Sampling Beta)**, Spatial 3D highway view, toggleable Neon Boss Raid mode, real-time FFT spectrum analysis, live 6-band EQ, oscilloscope backdrop, and end-of-track offset diagnostics.
 
-[English](https://www.google.com/search?q=%23features) | [繁體中文](https://www.google.com/search?q=%23%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%E8%AA%AA%E6%98%8E)
+[English](#features) | [繁體中文](#繁體中文說明)
 
-* **Play Online**: [https://free2hk.github.io/](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2F)
+* **Play Online**: <https://free2hk.github.io/>
 
-* **GitHub Repository**: [https://github.com/fREE2HK/free2hk.github.io/tree/main](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FfREE2HK%2Ffree2hk.github.io%2Ftree%2Fmain)
+* **GitHub Repository**: <https://github.com/fREE2HK/free2hk.github.io/tree/main>
 
-* **Author's AI Playlist (Google Flow Music)**: [🎵 Open Author’s AI Playlist](https://www.google.com/search?q=https%3A%2F%2Fwww.flowmusic.app%2Fplaylist%2F41bf0e7d-684d-4a15-a5af-f812aafd18da)
+* **Author's AI Playlist (Google Flow Music)**: [🎵 Open Author’s AI Playlist](https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da)
 
-* **Sister Project**: [🎸 Try Guitar Anything Rhythm](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2FGuitar-Anything-Rhythm%2F)
+* **Sister Project**: [🎸 Try Guitar Anything Rhythm](https://free2hk.github.io/Guitar-Anything-Rhythm/)
 
 * **Recommended Browsers**: Desktop **Google Chrome** or **Microsoft Edge** on Windows / macOS (full support for browser tab audio capture and low-latency Web Audio API)
 
@@ -154,13 +154,13 @@ Added in `v0.5a0117` and tuned in **`v0.6a0225`** as a toggleable design layer a
 
 > **萬物皆可擷取節奏** —— 一款純前端、由瀏覽器音訊即時驅動的 4 鍵／6 鍵音樂節奏遊戲，內建可切換式 **「🎛️ 動態譜面設計層（測試取樣中）」**、支援「經典 2D／空間軌道」雙視角、可選「⚔️ Boss 討伐」光束戰鬥模式、即時動態 FFT 頻譜分析、實時 6 段 EQ 調音與結算偏差診斷。
 
-* **線上遊玩**：[https://free2hk.github.io/](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2F)
+* **線上遊玩**：<https://free2hk.github.io/>
 
-* **GitHub 專案主頁**：[https://github.com/fREE2HK/free2hk.github.io/tree/main](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FfREE2HK%2Ffree2hk.github.io%2Ftree%2Fmain)
+* **GitHub 專案主頁**：<https://github.com/fREE2HK/free2hk.github.io/tree/main>
 
-* **作者精選 AI 歌單（Google Flow Music）**：[🎵 打開作者精選 AI 歌單](https://www.google.com/search?q=https%3A%2F%2Fwww.flowmusic.app%2Fplaylist%2F41bf0e7d-684d-4a15-a5af-f812aafd18da)
+* **作者精選 AI 歌單（Google Flow Music）**：[🎵 打開作者精選 AI 歌單](https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da)
 
-* **關聯姊妹作**：[🎸 試玩 Guitar Anything Rhythm](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2FGuitar-Anything-Rhythm%2F)
+* **關聯姊妹作**：[🎸 試玩 Guitar Anything Rhythm](https://free2hk.github.io/Guitar-Anything-Rhythm/)
 
 * **建議瀏覽器**：Windows / macOS 桌面版 **Google Chrome** 或 **Microsoft Edge**（完整支援分頁音訊擷取與低延遲 Web Audio API）
 
