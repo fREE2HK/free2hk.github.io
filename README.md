@@ -1,16 +1,16 @@
-# Pulse Anything Rhythm `v0.5a0117`
+# Pulse Anything Rhythm `v0.6a0225`
 
 > **Anything Can Drive the Beat** —— A pure front-end, browser-audio-driven 4-key / 6-key rhythm game featuring a toggleable **Dynamic Chart Design Layer (Sampling Beta)**, Spatial 3D highway view, toggleable Neon Boss Raid mode, real-time FFT spectrum analysis, live 6-band EQ, oscilloscope backdrop, and end-of-track offset diagnostics.
 
-[English](#features) | [繁體中文](#繁體中文說明)
+[English](https://www.google.com/search?q=%23features) | [繁體中文](https://www.google.com/search?q=%23%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%E8%AA%AA%E6%98%8E)
 
-* **Play Online**: <https://free2hk.github.io/>
+* **Play Online**: [https://free2hk.github.io/](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2F)
 
-* **GitHub Repository**: <https://github.com/fREE2HK/free2hk.github.io/tree/main>
+* **GitHub Repository**: [https://github.com/fREE2HK/free2hk.github.io/tree/main](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FfREE2HK%2Ffree2hk.github.io%2Ftree%2Fmain)
 
-* **Author's AI Playlist (Google Flow Music)**: [🎵 Open Author’s AI Playlist](https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da)
+* **Author's AI Playlist (Google Flow Music)**: [🎵 Open Author’s AI Playlist](https://www.google.com/search?q=https%3A%2F%2Fwww.flowmusic.app%2Fplaylist%2F41bf0e7d-684d-4a15-a5af-f812aafd18da)
 
-* **Sister Project**: [🎸 Try Guitar Anything Rhythm](https://free2hk.github.io/Guitar-Anything-Rhythm/)
+* **Sister Project**: [🎸 Try Guitar Anything Rhythm](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2FGuitar-Anything-Rhythm%2F)
 
 * **Recommended Browsers**: Desktop **Google Chrome** or **Microsoft Edge** on Windows / macOS (full support for browser tab audio capture and low-latency Web Audio API)
 
@@ -98,13 +98,13 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 * **Optional Hold Notes (Default: OFF)**: Toggle **`⏳ Hold Notes`** beside Start for `0.38s–1.45s` accented holds with a lane-colored circular charge gauge (`0% → 100%`) and `HOLD +100` finish burst.
 
-| Difficulty | Lane Cooldown | Global Min-Gap | Max Notes / Frame | Sparse-Gap Fill | Default Speed | Notes |
-| ----- | ----- | ----- | ----- | ----- | ----- | ----- |
-| **Easy** | `0.34s` | `0.18s` | 1 | `0.85s` | `420 px/s` | Great for learning |
-| **Normal** | `0.22s` | `0.11s` | 2 | `0.55s` | `520 px/s` | Balanced default |
-| **Hard** | `0.14s` | `0.075s` | 2 | `0.36s` | `660 px/s` | Fast & responsive |
-| **Nightmare (惡夢)** | `0.10s` | `0.055s` | 3 | `0.24s` | `720 px/s` | High-density chords |
-| **Hell (地獄)** | `0.08s` | `0.04s` | 4 | `0.16s` | `780 px/s` | **6-Key mode only** |
+| Difficulty | Lane Cooldown | Global Min-Gap | Max Notes / Frame | Sparse-Gap Fill | Default Speed | Notes | 
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- | 
+| **Easy** | `0.34s` | `0.18s` | 1 | `0.85s` | `420 px/s` | Great for learning | 
+| **Normal** | `0.22s` | `0.11s` | 2 | `0.55s` | `520 px/s` | Balanced default | 
+| **Hard** | `0.14s` | `0.075s` | 2 | `0.36s` | `660 px/s` | Fast & responsive | 
+| **Nightmare (惡夢)** | `0.10s` | `0.055s` | 3 | `0.24s` | `720 px/s` | High-density chords | 
+| **Hell (地獄)** | `0.08s` | `0.04s` | 4 | `0.16s` | `780 px/s` | **6-Key mode only** | 
 
 * **10 Hit SFX Presets**: Woodblock (`🎵`), Kick (`🥁`), Bell (`🔔`), Laser (`⚡`), Clap (`👏`), Mech Switch (`⌨️`), 8-Bit Coin (`👾`), Hi-Hat (`💿`), Kalimba (`🎹`), and 808 Cowbell (`🛎️`), paired with independent Main Volume (`40%` Synth/File, `0%` Browser Tab) and SFX Volume sliders.
 
@@ -112,13 +112,16 @@ An optional, toggleable arcade battle mode (Default: **OFF**, saved to `localSto
 
 ### 7. 🎛️ Dynamic Chart Design Layer (`Sampling Beta`)
 
-Added in **`v0.5a0117`** as a toggleable design layer above the base spectral detector (leaving core hit judgment and 1024-pt FFT sampling untouched). Applies to **Local Audio** and **Browser Tab Audio** modes (Built-in Synth keeps its fixed-BPM sequencer):
+Added in `v0.5a0117` and tuned in **`v0.6a0225`** as a toggleable design layer above the base spectral detector (leaving core hit judgment and 1024-pt FFT sampling untouched). Applies to **Local Audio** and **Browser Tab Audio** modes (Built-in Synth keeps its fixed-BPM sequencer):
 
-* **Two-Row Toggle, `Sampling Beta` Badge & Hover Guide**: Located right above the transport buttons (`localStorage` key `pulse_chart_design_v1`, default **ON**). Switch live between **`✨ On (Dynamic)`** and **`🎚️ Classic (v0.4)`** to compare pacing anytime, with a **`?`** hover tooltip and live phase badge (`Intro/Verse`, `Dynamic`, `Chorus Burst`, `Breather`, or `Classic`).
+* **Two-Row Toggle, `Sampling Beta` Badge & Hover Guide**: Located right above the transport buttons (`localStorage` key `pulse_chart_design_v1`, default **`Classic (v0.4)`**). Switch live between **`✨ On (Dynamic)`** and **`🎚️ Classic (v0.4)`** to compare pacing anytime, with a **`?`** hover tooltip and live phase badge (`Low Energy`, `Dynamic`, `Peak`, `Cooldown`, or `Classic`).
 
 * **12-Second Intensity Curve (Verse vs. Chorus Pacing)**: Samples long-window energy every `0.10s` (`120` samples = `12s`) and compares the `2s` short window against it:
+
   * **Intro / Verse (`ratio < 0.88`)**: Raises onset threshold (`1.28x`) and min-gap (`1.22x`) for calmer breathing room.
-  * **Chorus Burst (`ratio > 1.14`)**: Lowers threshold (`0.78x`) and min-gap (`0.82x`) to amplify climax density.
+
+  * **Peak (`ratio > 1.24`)**: Gently lowers threshold (`0.95x`, safety floor `0.90x`), keeps min-gap (`1.00x`), and enforces a `0.85s` double-note cooldown to prevent note spam.
+
   * Smoothly interpolates transitions (`alpha = 0.08`) to avoid jarring density jumps.
 
 * **Energy-Gated Breather Windows**: After **`26+` notes** and **`11.0s`** since the last rest, waits for a natural energy valley (`< 0.94x` global average, or forced at **`42` notes**) to pause spawning briefly (`0.55s` Easy, `0.45s` Normal, `0.38s` Hard, `0.30s` Nightmare, `0.24s` Hell).
@@ -139,7 +142,9 @@ Added in **`v0.5a0117`** as a toggleable design layer above the base spectral de
 
 * **Game Framework Concept**: `fREE2HK`
 
-* **Last Updated**: `2026/12/17` (`v0.5a0117`)
+* **Last Updated**: `2026/12/23` (`v0.6a0225`)
+
+* **License**: [LICENSE](https://github.com/fREE2HK/free2hk.github.io/blob/main/LICENSE) (Noncommercial use only)
 
 * All visual effects and HTML/JS source code in this game were created by AI purely for personal entertainment and must not be used for commercial purposes.
 
@@ -149,13 +154,13 @@ Added in **`v0.5a0117`** as a toggleable design layer above the base spectral de
 
 > **萬物皆可擷取節奏** —— 一款純前端、由瀏覽器音訊即時驅動的 4 鍵／6 鍵音樂節奏遊戲，內建可切換式 **「🎛️ 動態譜面設計層（測試取樣中）」**、支援「經典 2D／空間軌道」雙視角、可選「⚔️ Boss 討伐」光束戰鬥模式、即時動態 FFT 頻譜分析、實時 6 段 EQ 調音與結算偏差診斷。
 
-* **線上遊玩**：<https://free2hk.github.io/>
+* **線上遊玩**：[https://free2hk.github.io/](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2F)
 
-* **GitHub 專案主頁**：<https://github.com/fREE2HK/free2hk.github.io/tree/main>
+* **GitHub 專案主頁**：[https://github.com/fREE2HK/free2hk.github.io/tree/main](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FfREE2HK%2Ffree2hk.github.io%2Ftree%2Fmain)
 
-* **作者精選 AI 歌單（Google Flow Music）**：[🎵 打開作者精選 AI 歌單](https://www.flowmusic.app/playlist/41bf0e7d-684d-4a15-a5af-f812aafd18da)
+* **作者精選 AI 歌單（Google Flow Music）**：[🎵 打開作者精選 AI 歌單](https://www.google.com/search?q=https%3A%2F%2Fwww.flowmusic.app%2Fplaylist%2F41bf0e7d-684d-4a15-a5af-f812aafd18da)
 
-* **關聯姊妹作**：[🎸 試玩 Guitar Anything Rhythm](https://free2hk.github.io/Guitar-Anything-Rhythm/)
+* **關聯姊妹作**：[🎸 試玩 Guitar Anything Rhythm](https://www.google.com/search?q=https%3A%2F%2Ffree2hk.github.io%2FGuitar-Anything-Rhythm%2F)
 
 * **建議瀏覽器**：Windows / macOS 桌面版 **Google Chrome** 或 **Microsoft Edge**（完整支援分頁音訊擷取與低延遲 Web Audio API）
 
@@ -173,7 +178,7 @@ Added in **`v0.5a0117`** as a toggleable design layer above the base spectral de
 
   3. **中右欄**：獨立成欄的 **即時動態 FFT 頻譜與實時 EQ 調音區**，遊玩時免捲動即可直接看圖並調音。
 
-  4. **最右側**：加寬版 **2. 按鍵模式與同步設定**，包含滿寬主音量／音效滑桿、10 種打擊音效、4 拍延遲校準、難度選擇、**🎛️ 譜面設計層（`✨ 開啟（動態譜面）`／`🎚️ 經典（v0.4 原版）`）**與開始／長按／停止按鈕。
+  4. **最右側**：加寬版 **2. 按鍵模式與同步設定**，包含滿寬主音量／音效滑桿、10 種打擊音效、4 拍延遲校準、難度選擇、🎛️ 譜面設計層（`✨ 開啟（動態譜面）`／`🎚️ 經典（v0.4 原版）`）與開始／長按／停止按鈕。
 
 * **專注影院模式（`🎬 專注模式`）**：一鍵隱藏頁首、頁尾與左右控制欄，僅保留置中寬敞的遊玩軌道；按 `Esc` 或右上角按鈕即可隨時退出。
 
@@ -243,13 +248,13 @@ Added in **`v0.5a0117`** as a toggleable design layer above the base spectral de
 
 * **可選點綴式「長按音符（Hold Notes）」（預設關閉）**：按住期間於判定線下方顯示圓形蓄力進度環（`0% → 100%`）與漸升音效，按滿尾端觸發全高度閃電與 28 顆粒子爆裂（`HOLD +100`）。
 
-| 難度 | 單軌冷卻 | 全域間隔 | 單幀上限 | 稀疏補拍上限 | 預設速度 | 備註 |
-| ----- | ----- | ----- | ----- | ----- | ----- | ----- |
-| **簡單 Easy** | `0.34s` | `0.18s` | 1 顆 | `0.85s` | `420 px/s` | 適合新手熟悉節奏 |
-| **標準 Normal** | `0.22s` | `0.11s` | 2 顆 | `0.55s` | `520 px/s` | 預設均衡體驗 |
-| **困難 Hard** | `0.14s` | `0.075s` | 2 顆 | `0.36s` | `660 px/s` | 高速與密集突波判定 |
-| **惡夢 Nightmare** | `0.10s` | `0.055s` | 3 顆 | `0.24s` | `720 px/s` | 高密度三鍵同時落鍵 |
-| **地獄 Hell** | `0.08s` | `0.04s` | 4 顆 | `0.16s` | `780 px/s` | **限定 6 鍵模式遊玩** |
+| 難度 | 單軌冷卻 | 全域間隔 | 單幀上限 | 稀疏補拍上限 | 預設速度 | 備註 | 
+| ----- | ----- | ----- | ----- | ----- | ----- | ----- | 
+| **簡單 Easy** | `0.34s` | `0.18s` | 1 顆 | `0.85s` | `420 px/s` | 適合新手熟悉節奏 | 
+| **標準 Normal** | `0.22s` | `0.11s` | 2 顆 | `0.55s` | `520 px/s` | 預設均衡體驗 | 
+| **困難 Hard** | `0.14s` | `0.075s` | 2 顆 | `0.36s` | `660 px/s` | 高速與密集突波判定 | 
+| **惡夢 Nightmare** | `0.10s` | `0.055s` | 3 顆 | `0.24s` | `720 px/s` | 高密度三鍵同時落鍵 | 
+| **地獄 Hell** | `0.08s` | `0.04s` | 4 顆 | `0.16s` | `780 px/s` | **限定 6 鍵模式遊玩** | 
 
 * **10 種即時試聽音效**：木魚（`🎵`）、重低鼓（`🥁`）、街機鈴（`🔔`）、雷射（`⚡`）、拍手（`👏`）、機械青軸（`⌨️`）、8-Bit（`👾`）、銅鈸（`💿`）、拇指琴（`🎹`）、808 牛鈴（`🛎️`），搭配獨立雙軌音量控制。
 
@@ -257,13 +262,16 @@ Added in **`v0.5a0117`** as a toggleable design layer above the base spectral de
 
 ### 7. 🎛️ 動態譜面設計層（測試取樣中）
 
-**`v0.5a0117`** 新增於基礎頻譜偵測器上方的可切換設計層，在不改動核心打擊判定（`judgeLane`）與 1024 點 FFT 採樣的前提下，讓即時生成的譜面更具歌曲段落起伏與呼吸感（主要套用於 **本機音檔** 與 **瀏覽器分頁音訊**；內建電音仍維持固定 BPM 序列器）：
+於 `v0.5a0117` 新增並在 **`v0.6a0225`** 調校的可切換設計層，在不改動核心打擊判定（`judgeLane`）與 1024 點 FFT 採樣的前提下，讓即時生成的譜面更具歌曲段落起伏與呼吸感（主要套用於 **本機音檔** 與 **瀏覽器分頁音訊**；內建電音仍維持固定 BPM 序列器）：
 
-* **兩列式大型切換鍵、`測試取樣中` 標示與 `?` 懸浮說明**：位於右側開始鍵上方（偏好儲存於 `localStorage` 的 `pulse_chart_design_v1`，預設 **開啟**）。可隨時在 **`✨ 開啟（動態譜面）`** 與 **`🎚️ 經典（v0.4 原版）`** 之間即時切換對比體感；標題旁設有琥珀色 **`測試取樣中`** 標籤與 **`?`** 說明卡，右側徽章亦會同步顯示當前音樂段落（`前奏/主歌`、`動態段落`、`副歌爆發`、`呼吸休止`、`經典原版`）。
+* **兩列式大型切換鍵、`測試取樣中` 標示與 `?` 懸浮說明**：位於右側開始鍵上方（偏好儲存於 `localStorage` 的 `pulse_chart_design_v1`，預設為 **`經典（v0.4 原版）`**）。可隨時在 **`✨ 開啟（動態譜面）`** 與 **`🎚️ 經典（v0.4 原版）`** 之間即時切換對比體感；標題旁設有琥珀色 **`測試取樣中`** 標籤與 **`?`** 說明卡，右側徽章亦會同步顯示當前音樂段落（`取樣緩衝`、`動態段落`、`峰值觸發`、`間隔冷卻`、`經典原版`）。
 
 * **12 秒強度曲線（自動區分主歌與副歌）**：每 `0.10s` 取樣一筆長窗口能量（最多 `120` 筆、約 `12 秒`），與既有 `2 秒` 短窗口均線比對：
+
   * **前奏／主歌（能量比 `< 0.88`）**：適度提高觸發門檻（`1.28x`）並拉開最小間隔（`1.22x`），營造鋪陳空間。
-  * **副歌爆發（能量比 `> 1.14`）**：適度放寬門檻（`0.78x`）與縮短間隔（`0.82x`），強化高潮段落的爽快密集度。
+
+  * **峰值觸發（能量比 `> 1.24`）**：溫和放寬門檻（`0.95x`、安全下限 `0.90x`），維持原本最小拍距（`1.00x`），並加入 `0.85s` 副軌補雙押冷卻，保留起伏同時防止爆譜。
+
   * 透過平滑過渡係數（`0.08`）逐幀漸變，避免密度突然跳躍。
 
 * **能量閘控呼吸休止（Energy-Gated Breather）**：累積滿 **`26` 顆音符** 且距上次休止已過 **`11.0 秒`** 後，系統會偵測下一個自然能量谷值（低於全域平均 `0.94` 倍，或累積達 **`42` 顆音符** 時強制觸發），短暫暫停生成音符讓玩家喘息（休止時長依難度遞減：`Easy 0.55s`、`Normal 0.45s`、`Hard 0.38s`、`Nightmare 0.30s`、`Hell 0.24s`）。
@@ -284,7 +292,9 @@ Added in **`v0.5a0117`** as a toggleable design layer above the base spectral de
 
 * **遊戲框架構思**：`fREE2HK`
 
-* **最後更新日期**：`2026/12/17` (`v0.5a0117`)
+* **最後更新日期**：`2026/12/23` (`v0.6a0225`)
+
+* **授權聲明**：[LICENSE](https://github.com/fREE2HK/free2hk.github.io/blob/main/LICENSE)（僅限非商業用途）
 
 * 此遊戲呈現效果及 HTML 程式碼均由 AI 製作，純粹自娛並不能作為商業用途。
 
