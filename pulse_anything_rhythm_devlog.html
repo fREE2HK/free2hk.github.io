@@ -181,8 +181,8 @@
       //  Maintenance Zone: Add new entries at the top of DEVLOG_DATA below.
       // =========================================================================
       const SITE_META = {
-        currentVersion: 'v0.5a0117',
-        lastUpdated: '2026/12/17',
+        currentVersion: 'v0.6a0225',
+        lastUpdated: '2026/12/23',
         stableBaseline: 'v0.4a1214',
         focus: {
           zh: '目前專注於調校「🎛️ 動態譜面設計層（測試取樣中）」的副歌爆發密度與雙押冷卻；預設維持經典（v0.4 原版），方便玩家隨時切換對比體感。',
@@ -204,7 +204,7 @@
         ],
         beta: [
           { zh: '12 秒強度曲線（主歌 / 副歌密度起伏）', en: '12s intensity curve (Verse / Chorus pacing)' },
-          { zh: '副歌爆發溫和收斂與 0.45s 雙押冷卻', en: 'Chorus density softening & 0.45s double-note cooldown' },
+          { zh: '峰值觸發再收斂與 0.85s 雙押冷卻（中性標籤＋圓點）', en: 'Peak density refinement, 0.85s double cooldown & neutral badges' },
           { zh: '能量閘控呼吸休止窗（依難度 0.24s–0.55s）', en: 'Energy-gated breather windows (0.24s–0.55s by tier)' }
         ],
         planned: [
@@ -217,11 +217,44 @@
       // Available tags: 'feat' | 'tune' | 'fix' | 'ui'
       const DEVLOG_DATA = [
         {
+          version: 'v0.6a0225',
+          date: '2026/12/23',
+          status: 'beta',
+          tags: ['tune', 'ui', 'fix'],
+          expandedByDefault: true,
+          title: {
+            zh: '峰值觸發再收斂、中性狀態標籤更名與全提示雙語同步',
+            en: 'Peak Density Refinement, Neutral State Badges & Full Bilingual Alerts'
+          },
+          summary: {
+            zh: '進一步收斂高能段拍子密度並拉長雙押冷卻，將狀態標籤更名為更符合即時取樣語意的中性名稱（附脈衝小圓點），同時補齊本機運算隱私說明與全部雙語提示訊息。經典（v0.4 原版）維持不變。',
+            en: 'Further tightened Peak-state note density and double-note cooldown, renamed status badges to neutral real-time labels with pulsing dots, added local-only privacy wording, and localized all status/alert messages. Classic (v0.4) remains untouched.'
+          },
+          details: {
+            zh: [
+              '參數再收斂：chorusRatioThreshold 1.24 / chorusThresholdMult 0.95 / chorusMinGapMult 1.00 / minFloorMult 0.90 / chorusDoubleCooldownSec 0.85s',
+              'doubleRatio 調升：normal 0.96 / hard 0.90 / nightmare 0.84 / hell 0.78',
+              '狀態標籤更名：取樣緩衝（藍）/ 動態段落（青）/ 峰值觸發（紫紅＋脈衝圓點）/ 間隔冷卻（琥珀＋脈衝圓點），並同步 ? 懸浮說明',
+              '本機隱私提示：於本機音檔提示補上「所有檔案不會上傳，只供本機運算」中英文說明',
+              '全面雙語化：新增 showAlertBi() 與 setStatusBadgeBi()，覆蓋 14 組提示、全部狀態徽章與模式 BPM 顯示，切換語系時即時重繪',
+              '文件同步：README.md 補上 [LICENSE](./LICENSE) 連結，並新增英中雙語 CHANGELOG_v0.6a0225.md'
+            ],
+            en: [
+              'Tightened Peak parameters: chorusRatioThreshold 1.24 / chorusThresholdMult 0.95 / chorusMinGapMult 1.00 / minFloorMult 0.90 / chorusDoubleCooldownSec 0.85s',
+              'Raised doubleRatio: normal 0.96 / hard 0.90 / nightmare 0.84 / hell 0.78',
+              'Neutral badges: Low Energy (blue) / Dynamic (cyan) / Peak (fuchsia + pulsing dot) / Cooldown (amber + pulsing dot), synced with ? tooltip',
+              'Local privacy note: added "Files are never uploaded; all processing runs locally." to fileHint',
+              'Full bilingual audit: added showAlertBi() & setStatusBadgeBi() covering 14 alerts, all status badges, and mode BPM labels with live re-render',
+              'Docs synced: added [LICENSE](./LICENSE) link to README.md and published bilingual CHANGELOG_v0.6a0225.md'
+            ]
+          }
+        },
+        {
           version: 'v0.5a0117',
           date: '2026/12/17',
           status: 'beta',
           tags: ['tune', 'ui'],
-          expandedByDefault: true,
+          expandedByDefault: false,
           title: {
             zh: '副歌爆發密度收斂與 0.45s 雙押冷卻調校',
             en: 'Chorus Burst Density Softening & 0.45s Double-Note Cooldown'
